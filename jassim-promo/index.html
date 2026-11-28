@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:B;src:url(BalooBhaijaan2.ttf)}
+:root{--navy:#0A1633;--navy2:#13265A;--or:#FF7A1A;--or2:#FFB25E;--w:#fff}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--navy);font-family:B,sans-serif;font-weight:800;color:#fff}
+#stage{position:absolute;inset:0;overflow:hidden}
+.L{position:absolute;left:0;right:0;text-align:center;will-change:transform,opacity}
+.scene{position:absolute;inset:0;opacity:0}
+.bg{position:absolute;inset:-200px}
+.t{line-height:1.15;text-shadow:0 10px 0 rgba(0,0,0,.25)}
+.or{color:var(--or)}
+.pill{display:inline-block;background:var(--or);color:var(--navy);border-radius:999px;padding:10px 46px 22px}
+.card{position:absolute;width:300px;height:520px;border-radius:44px;background:var(--navy2);border:8px solid var(--or);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;font-size:64px;box-shadow:0 30px 60px rgba(0,0,0,.4)}
+.sw{position:absolute;left:0;top:0;width:120px;height:120px;border-radius:50%;border:8px solid #fff}
+.contact{display:flex;align-items:center;justify-content:center;gap:28px;margin:0 auto;width:880px;height:150px;border-radius:40px;background:var(--navy);color:#fff;font-size:66px;direction:ltr}
+.contact svg{width:90px;height:90px}
+</style></head><body><div id="stage">
+
+<!-- S1 hook -->
+<div class="scene" id="s1">
+  <div class="bg" style="background:radial-gradient(circle at 50% 55%,#1a2b55 0,#060d20 60%)"></div>
+  <div class="L" id="shop1" style="top:760px"></div>
+  <div class="L t" id="h1" style="top:300px;font-size:118px">عندك محل حلو…</div>
+  <div class="L t or" id="h2" style="top:470px;font-size:118px">بس محد يدري عنه؟</div>
+  <div class="L" id="q" style="top:1500px;font-size:200px;color:#ffffff30">؟ ؟ ؟</div>
+</div>
+
+<!-- S2 slam -->
+<div class="scene" id="s2">
+  <div class="bg" id="rays"></div>
+  <div class="L" id="shop2" style="top:820px"></div>
+  <div class="L t" id="slam" style="top:250px;font-size:150px">خلّه يتكلم<br><span class="pill">عن نفسه!</span></div>
+</div>
+
+<!-- S3 name -->
+<div class="scene" id="s3">
+  <div class="bg" style="background:radial-gradient(circle at 50% 30%,#1c3270 0,var(--navy) 65%)"></div>
+  <div class="L t" id="ana" style="top:300px;font-size:90px;color:var(--or2)">أنا</div>
+  <div class="L t" id="name" style="top:400px;font-size:190px">جاسم المهنا</div>
+  <div class="L" id="uline" style="top:650px"><div style="margin:0 auto;width:700px;height:22px;border-radius:11px;background:var(--or)"></div></div>
+  <div class="L t" id="sub" style="top:720px;font-size:72px">فيديوهات دعائية<br><span class="or">للمحلات والمشاريع</span></div>
+  <div class="L t" id="eye" style="top:1130px;font-size:100px"></div>
+  <div class="L t" id="heart" style="top:1440px;font-size:100px"></div>
+</div>
+
+<!-- S4 formats -->
+<div class="scene" id="s4">
+  <div class="bg" style="background:repeating-linear-gradient(135deg,#0d1b3e 0 60px,var(--navy) 60px 120px)"></div>
+  <div class="card" id="c1" style="left:700px;top:330px">▶<span>ريلز</span></div>
+  <div class="card" id="c2" style="left:390px;top:300px">◉<span>ستوري</span></div>
+  <div class="card" id="c3" style="left:80px;top:330px">★<span>إعلانات</span></div>
+  <div class="L t" id="style" style="top:1020px;font-size:120px">بستايلك<br><span class="or">وبألوانك</span></div>
+  <div id="sws"></div>
+</div>
+
+<!-- S5 showcase -->
+<div class="scene" id="s5">
+  <div class="bg" style="background:radial-gradient(circle at 50% 55%,#24407f 0,var(--navy) 60%)"></div>
+  <div class="L t" id="mine" style="top:140px;font-size:110px">من <span class="or">شغلي</span></div>
+  <div id="phone" style="position:absolute;left:285px;top:380px;width:510px;height:1010px;border-radius:70px;background:#000;padding:22px;box-shadow:0 0 0 10px var(--or),0 40px 90px rgba(0,0,0,.5)">
+    <canvas id="kr" width="540" height="960" style="width:466px;height:966px;border-radius:50px;display:block"></canvas>
+  </div>
+  <div class="L" id="badge" style="top:1470px"><span class="pill" style="font-size:80px">كوخ روزا ✓</span></div>
+</div>
+
+<!-- S6 CTA -->
+<div class="scene" id="s6">
+  <div class="bg" style="background:radial-gradient(circle at 50% 35%,var(--or2) 0,var(--or) 55%,#e25e00 100%)"></div>
+  <div class="L t" id="cta1" style="top:230px;font-size:160px;color:var(--navy);text-shadow:none">راسلني الحين</div>
+  <div class="L t" id="cta2" style="top:450px;font-size:86px;color:#fff;text-shadow:0 6px 0 rgba(10,22,51,.3)">وخلّ محلك حديث الناس!</div>
+  <div class="L" id="ig" style="top:760px"><div class="contact">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#FF7A1A" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1" fill="#FF7A1A"/></svg>
+    <span>@jassim.almuhanna</span></div></div>
+  <div class="L" id="wa" style="top:960px"><div class="contact">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#25D366" stroke-width="2.2"><path d="M4 20l1.3-4A8.5 8.5 0 1 1 8.4 19z"/><path d="M9 8.5c0 3 2.5 6 6 6.5l1.2-1.4-2-1-1 .9c-1-.5-2-1.5-2.4-2.5l.9-1-1-2z" fill="#25D366" stroke="none"/></svg>
+    <span>3342 2488</span></div></div>
+  <div class="L t" id="sign" style="top:1300px;font-size:120px;color:var(--navy);text-shadow:none">جاسم المهنا</div>
+  <div class="L" id="sign2" style="top:1460px;font-size:64px;color:#fff">فيديوهات دعائية تلفت العين ❤</div>
+</div>
+
+<div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0"></div>
+<div id="wipe" style="position:absolute;top:-400px;left:0;width:2400px;height:2800px;background:var(--or);transform:translateX(3000px) rotate(12deg)"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const p=(t,a,d)=>cl((t-a)/d);
+const eo=x=>1-Math.pow(1-x,3);
+const eb=x=>{const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const ee=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function shopSVG(lit){
+  const aw=lit?['#FF7A1A','#fff']:['#3a4566','#252f4d'];
+  let s='';for(let i=0;i<8;i++)s+=`<path d="M${40+i*80} 120h80v70a40 40 0 0 1-80 0z" fill="${aw[i%2]}"/>`;
+  return `<svg width="720" height="620" viewBox="0 0 720 620">
+  <rect x="60" y="180" width="600" height="420" rx="18" fill="${lit?'#1d3a7a':'#1a2236'}"/>
+  <rect x="20" y="40" width="680" height="90" rx="20" fill="${lit?'#13265A':'#151c2e'}" stroke="${lit?'#FF7A1A':'#2b3450'}" stroke-width="8"/>
+  <text x="360" y="105" text-anchor="middle" font-family="B" font-size="60" fill="${lit?'#fff':'#3d4766'}">محلك</text>
+  ${s}
+  <rect x="110" y="290" width="240" height="200" rx="14" fill="${lit?'#FFE2B8':'#0f1526'}"/>
+  <rect x="410" y="290" width="200" height="310" rx="14" fill="${lit?'#FFB25E':'#0f1526'}"/>
+  <circle cx="440" cy="450" r="10" fill="${lit?'#13265A':'#2b3450'}"/>
+  ${lit?'<path d="M150 470l40-90 40 60 30-40 50 70z" fill="#FF7A1A"/>':''}
+  </svg>`;
+}
+$('shop1').innerHTML=shopSVG(false);$('shop2').innerHTML=shopSVG(true);
+let rays='';for(let i=0;i<24;i++)rays+=`<path d="M0 0L${Math.cos(i*Math.PI/12)*2000} ${Math.sin(i*Math.PI/12)*2000}L${Math.cos((i+.5)*Math.PI/12)*2000} ${Math.sin((i+.5)*Math.PI/12)*2000}z" fill="${i%2?'#FF7A1A':'#ff8f3d'}"/>`;
+$('rays').innerHTML=`<svg width="1480" height="2320" viewBox="-740 -1160 1480 2320" style="background:#FF8A2E"><g id="rg">${rays}</g></svg>`;
+$('eye').innerHTML=`<span style="display:inline-flex;align-items:center;gap:30px"><svg width="130" height="130" viewBox="0 0 24 24"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" fill="#fff"/><circle cx="12" cy="12" r="4" fill="#FF7A1A"/><circle cx="12" cy="12" r="1.8" fill="#0A1633"/></svg>يلفت العين</span>`;
+$('heart').innerHTML=`<span style="display:inline-flex;align-items:center;gap:30px"><svg id="hs" width="130" height="130" viewBox="0 0 24 24"><path d="M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12z" fill="#FF7A1A"/></svg>ويوصل للقلب</span>`;
+const SW=['#FF7A1A','#A9D9D6','#F2A9A0','#FFD23F','#7B61FF','#25D366'];
+$('sws').innerHTML=SW.map((c,i)=>`<div class="sw" id="sw${i}" style="background:${c}"></div>`).join('');
+const imgs=[];for(let i=1;i<=148;i++){const im=new Image();im.src=`kr/${String(i).padStart(3,'0')}.jpg`;imgs.push(im)}
+window.ready=Promise.all([document.fonts.load('800 80px B'),...imgs.map(im=>im.decode())]);
+const kr=$('kr').getContext('2d');
+
+function pop(el,t,a,{d=.35,from=.3,y=0,x=0,rot=0}={}){
+  const k=p(t,a,d),e=eb(k);
+  el.style.opacity=k>0?Math.min(1,k*3):0;
+  el.style.transform=`translate(${x*(1-e)}px,${y*(1-e)}px) scale(${from+(1-from)*e}) rotate(${rot*(1-e)}deg)`;
+}
+function show(id,t,a,b){$(id).style.opacity=(t>=a&&t<b)?1:0}
+const S=[0,3.25,4.9,10.85,14.85,19.6,26];
+window.render=function(t){
+  for(let i=1;i<=6;i++)show('s'+i,t,S[i-1],S[i]);
+  // shake
+  let sh=0;[[3.3,.35],[19.65,.3]].forEach(([a,d])=>{const k=p(t,a,d);if(k>0&&k<1)sh=(1-k)*28});
+  $('stage').style.transform=sh?`translate(${Math.sin(t*90)*sh}px,${Math.cos(t*70)*sh}px)`:'';
+  // flash
+  let f=0;[3.25,19.6].forEach(a=>{const k=p(t,a,.25);if(k>0&&k<1)f=Math.max(f,1-k)});$('flash').style.opacity=f*.9;
+  // wipes at 4.9, 10.85, 14.85
+  let w=3000;[4.9,10.85,14.85].forEach(a=>{const k=p(t,a-.22,.44);if(k>0&&k<1)w=3000-ee(k)*6000});
+  $('wipe').style.transform=`translateX(${w-600}px) rotate(12deg)`;
+  // S1
+  if(t<S[1]){
+    pop($('h1'),t,.35,{y:80});pop($('h2'),t,1.65,{from:1.6});
+    const fl=(Math.sin(t*23)>.6||Math.sin(t*7)>.95)?.55:.35;
+    $('shop1').style.opacity=fl;$('shop1').style.transform=`scale(${1+t*.03})`;
+    $('h2').style.transform+=` rotate(${Math.sin(t*14)*2*p(t,1.65,.3)}deg)`;
+    $('q').style.opacity=p(t,2.1,.4);
+  }
+  // S2
+  if(t>=S[1]&&t<S[2]){
+    pop($('slam'),t,3.28,{d:.3,from:2.4});
+    pop($('shop2'),t,3.25,{d:.45,from:.6});
+    $('shop2').style.transform+=` translateY(${Math.sin(t*9)*10}px)`;
+    document.getElementById('rg').setAttribute('transform',`rotate(${t*40})`);
+  }
+  // S3
+  if(t>=S[2]&&t<S[3]){
+    pop($('ana'),t,5.0,{y:-60});
+    const k=eo(p(t,5.35,.55));$('name').style.opacity=k>0?1:0;
+    $('name').style.clipPath=`inset(0 0 0 ${100-k*100}%)`;$('name').style.transform=`scale(${1.1-.1*k})`;
+    const u=eo(p(t,5.75,.45));$('uline').style.transform=`scaleX(${u})`;$('uline').style.opacity=u>0?1:0;
+    pop($('sub'),t,6.5,{y:60});
+    pop($('eye'),t,7.85,{x:-700});
+    pop($('heart'),t,9.0,{x:700});
+    const hb=t>9.3?1+.12*Math.max(0,Math.sin((t-9.3)*9)):1;
+    $('hs').style.transform=`scale(${hb})`;$('hs').style.transformOrigin='center';
+  }
+  // S4
+  if(t>=S[3]&&t<S[4]){
+    pop($('c1'),t,11.0,{y:-900,rot:-30});pop($('c2'),t,11.55,{y:-900,rot:20});pop($('c3'),t,12.1,{y:-900,rot:-20});
+    ['c1','c2','c3'].forEach((c,i)=>{if(p(t,11+i*.55,.35)>=1)$(c).style.transform=`rotate(${[-6,0,6][i]+Math.sin(t*3+i)*2}deg) translateY(${Math.sin(t*4+i)*10}px)`});
+    pop($('style'),t,12.95,{from:.2});
+    SW.forEach((c,i)=>{const k=eb(p(t,13.2+i*.09,.4)),a=i/SW.length*Math.PI*2+t*1.4,r=330;
+      const el=$('sw'+i);el.style.opacity=k>0?1:0;
+      el.style.transform=`translate(${480+Math.cos(a)*r*k}px,${1520+Math.sin(a)*r*.4*k}px) scale(${k})`});
+  }
+  // S5
+  if(t>=S[4]&&t<S[5]){
+    pop($('mine'),t,14.95,{y:-80});
+    pop($('phone'),t,14.9,{d:.45,y:600,rot:8});
+    const fi=cl(Math.floor((t-15.0)*30),0,147);kr.drawImage(imgs[fi],0,0,540,960);
+    pop($('badge'),t,15.9,{from:.2});
+  }
+  // S6
+  if(t>=S[5]){
+    pop($('cta1'),t,19.62,{d:.3,from:2.2});
+    pop($('cta2'),t,20.9,{y:60});
+    pop($('ig'),t,22.3,{x:-1100});pop($('wa'),t,22.6,{x:1100});
+    pop($('sign'),t,23.1,{from:.3});pop($('sign2'),t,23.4,{y:50});
+    const pl=t>23.8?1+.04*Math.sin((t-23.8)*6):1;
+    if(t>23.8)$('cta1').style.transform=`scale(${pl})`;
+  }
+};
+</script></body></html>
