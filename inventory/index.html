@@ -118,7 +118,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
 .view{display:flex;flex-direction:column;gap:16px}
 .datebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 .datebar label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
-.datebar input{flex:1;min-width:0;font-size:1rem;font-weight:600;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface-2);color:var(--fg)}
+.datebar input{flex:1 1 150px;min-width:0;font-size:1rem;font-weight:600;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface-2);color:var(--fg)}
 .backtoday{border:0;border-radius:10px;padding:9px 12px;background:var(--accent);color:var(--accent-fg);font-weight:600;font-size:.9rem}
 .pastnote{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:.92rem;text-align:center}
 .pastmode .outbox input{border-color:var(--warn)}
@@ -163,7 +163,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
   <header>
     <div>
       <h1>Alf3</h1>
-      <div class="date" id="date"></div>
+      <div class="date" id="date" hidden></div>
     </div>
     <div class="hbtns">
       <span class="ro" id="ro" hidden>View only</span>
@@ -284,6 +284,11 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
       '</div>').join('');
   }
 
+  function nearestExp(id){
+    let best='';
+    for(const m of state.ins){ if(m.itemId!==id||!m.exp||m.exp<today) continue; if(!best||m.exp<best) best=m.exp; }
+    return best;
+  }
   function render(){
     if(!(state.ready.items && state.ready.ins && state.ready.outs)) return;
     paintSel();
@@ -303,6 +308,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
         tile.className='tile '+cls;
         tile.querySelector('.stock .n').textContent=fmt(s.bal);
         tile.querySelector('.bar i').style.width=pct+'%';
+        const ex=nearestExp(it.id); tile.querySelector('.stock .k').textContent='In stock'+(ex?' · expires '+ex:'');
         tile.querySelector('.tagslot').innerHTML = cls==='zero'?'<span class="tag zero">Out</span>':cls==='low'?'<span class="tag low">Low</span>':'';
         const inp=tile.querySelector('input');
         if(document.activeElement!==inp) inp.value = s.todayOut ? s.todayOut : '';
@@ -317,7 +323,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     const names=Object.fromEntries(state.items.map(i=>[i.id,i.name]));
     const added=state.ins.filter(m=>m.date===sel && names[m.itemId]!==undefined).sort((a,b)=>b.at-a.at);
     $('#inLog').innerHTML = added.length ? added.map(m=>
-      '<div class="row"><span class="q num">+'+fmt(m.qty)+'</span><span class="what"><b>'+esc(names[m.itemId])+'</b><div class="t num">'+timeOf(m.at)+'</div></span>'+
+      '<div class="row"><span class="q num">+'+fmt(m.qty)+'</span><span class="what"><b>'+esc(names[m.itemId])+'</b><div class="t num">'+timeOf(m.at)+(m.exp?' · expires '+esc(m.exp):'')+'</div></span>'+
       (state.canWrite?'<button class="undo" data-undo="'+esc(m.id)+'">Undo</button>':'')+'</div>').join('')
       : '<div class="none">'+(isToday()?'Nothing added today.':'Nothing added on this day.')+'</div>';
     renderMonth();
@@ -368,8 +374,10 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     shell('<div class="sh-head"><h2>Add stock · '+esc(it.name)+'</h2><button class="x" data-close aria-label="Close">×</button></div>'+
       '<div class="hint">In stock now: <b class="num">'+fmt(s.bal)+'</b></div>'+
       '<div class="stepper"><button data-step="-1" aria-label="Less">−</button><input id="qty" class="num" type="number" inputmode="numeric" min="1" step="1" value="1" aria-label="Quantity"><button data-step="1" aria-label="More">+</button></div>'+
+      '<label class="hint" for="exp">Expiry date (optional)</label>'+
+      '<input id="exp" type="date" style="font:inherit;width:100%;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg)">'+
       '<div class="err" id="err"></div>'+
-      '<button class="btn primary" data-addok="'+esc(id)+'">Add to stock</button>');
+      '<button class="btn primary" data-addok=""'+esc(id)+'">Add to stock</button>');
     setTimeout(()=>{ const q=$('#qty'); q && (q.focus(), q.select()); }, 60);
   }
 
@@ -567,7 +575,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
       const qty=parseInt($('#qty').value,10);
       if(!(qty>0)){ $('#err').textContent='Enter a number above 0'; return; }
       const id=ok.dataset.addok; const it=state.items.find(i=>i.id===id);
-      guard(async()=>{ await state.db.collection('ins').add({itemId:id, qty, date:sel, at:Date.now()}); toast('Added '+fmt(qty)+' to '+it.name+(isToday()?'':' ('+selShort()+')')); closeSheet(); });
+      guard(async()=>{ await state.db.collection('ins').add({itemId:id, qty, date:sel, at:Date.now(), exp:(($('#exp')&&$('#exp').value)||'')}); toast('Added '+fmt(qty)+' to '+it.name+(isToday()?'':' ('+selShort()+')')); closeSheet(); });
       return;
     }
     const undo=t.closest('[data-undo]');
@@ -612,7 +620,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     const settle=snap=>{ if(!snap.metadata.fromCache){ clearTimeout(timer); banner.hidden=true; } };
     const onErr=()=>{ clearTimeout(timer); banner.textContent='Could not load the data. Reopen the page.'; banner.hidden=false; };
     db.collection('items').onSnapshot(s=>{ state.items=s.docs.map(d=>({id:d.id,...d.data()})); state.ready.items=true; settle(s); render(); }, onErr);
-    db.collection('ins').onSnapshot(s=>{ state.ins=s.docs.map(d=>{const x=d.data(); return {id:d.id,itemId:x.itemId,qty:Number(x.qty)||0,date:x.date,at:x.at||0};}); state.ready.ins=true; settle(s); render(); }, onErr);
+    db.collection('ins').onSnapshot(s=>{ state.ins=s.docs.map(d=>{const x=d.data(); return {id:d.id,itemId:x.itemId,qty:Number(x.qty)||0,date:x.date,at:x.at||0,exp:x.exp||''};}); state.ready.ins=true; settle(s); render(); }, onErr);
     db.collection('outs').onSnapshot(s=>{ state.outs=s.docs.map(d=>{const x=d.data(); return {id:d.id,itemId:x.itemId,qty:Number(x.qty)||0,date:x.date};}); state.ready.outs=true; settle(s); render(); }, onErr);
   }
   boot();
