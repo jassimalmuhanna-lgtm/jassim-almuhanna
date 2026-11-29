@@ -95,15 +95,99 @@ const COMMON_DEFS = `${DEFS}
   <radialGradient id="bg" cx="${C}" cy="${C}" r="1010" gradientUnits="userSpaceOnUse">
     <stop offset="0" stop-color="#0d1a3d"/><stop offset=".45" stop-color="#060b1c"/><stop offset=".8" stop-color="#020308"/><stop offset="1" stop-color="#000"/>
   </radialGradient>
-  <filter id="ringGlow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>`;
+  <filter id="ringGlow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="padGlow" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="6"/></filter>`;
+
+// توزيع الحروف على قوس بتداخل (overlap بالبكسل)
+function placeArc(keys, r, center, s, top, overlap) {
+  const widths = keys.map((k) => G[k].w * s);
+  const len = widths.reduce((a, b) => a + b, 0) - (widths[0] + widths[widths.length - 1]) / 2 - overlap * (keys.length - 1);
+  const span = (len / r) * (180 / Math.PI);
+  let pos = 0; const out = [];
+  keys.forEach((k, i) => {
+    if (i > 0) pos += widths[i - 1] / 2 - overlap + widths[i] / 2;
+    const deg = (pos / r) * (180 / Math.PI);
+    const th = top ? center - span / 2 + deg : center + span / 2 - deg;
+    const halfDeg = (widths[i] / 2 / r) * (180 / Math.PI);
+    out.push({ k, th, halfDeg, x: C + r * Math.cos(rad(th)), y: C + r * Math.sin(rad(th)), rot: top ? th + 90 : th - 90 });
+  });
+  return { list: out, span };
+}
+const FRONT = new Set(['A_tripod', 'S_cable', 'M_clap', 'M_chip', 'H_slider', 'N_pen', 'A_arm']);
+const P = (r, th) => [C + r * Math.cos(rad(th)), C + r * Math.sin(rad(th))];
+const pt = (q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`;
+const cablePipe = (d, w) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path d="${d}" stroke="#1c0e04" stroke-width="${w + 3}" transform="translate(0,4)" opacity=".6"/>
+  <path d="${d}" stroke="#5c3216" stroke-width="${w}"/>
+  <path d="${d}" stroke="#B87333" stroke-width="${w * 0.72}"/>
+  <path d="${d}" stroke="#E8A66B" stroke-width="${w * 0.36}" transform="translate(${-w * 0.08},${-w * 0.1})"/>
+  <path d="${d}" stroke="#FBE3C4" stroke-width="${Math.max(w * 0.1, 1)}" stroke-opacity=".8" transform="translate(${-w * 0.14},${-w * 0.17})"/>
+</g>`;
+const pad = (q, r = 7, glow = false) => `${glow ? `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r * 2.2}" fill="#FFC98F" opacity=".35" filter="url(#padGlow)"/>` : ''}<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r}" fill="#0A1633" stroke="#E8A66B" stroke-width="${r * 0.45}"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${r * 0.3}" fill="${glow ? '#FFF3E4' : '#E8A66B'}"/>`;
 
 function fullLogo() {
-  const R_IN = 584, R_OUT = 912, R_TXT = 750;
-  const top = arc(TOP, R_TXT, 112, 270, 1.8, true);
-  const bot = arc(BOTTOM, R_TXT, 152, 90, 1.56, false);
-  // النجوم في نص الفراغ بين القوسين
-  const sx = (a) => C + R_TXT * Math.cos(rad(a)), sy = (a) => C + R_TXT * Math.sin(rad(a));
-  const rightGap = 360, leftGap = 180;
+  const R_IN = 584, R_OUT = 912, R_TXT = 748, R_LENS = 430 * 1.16;
+  const sT = 2.15, sB = 1.85, hT = 140 * sT, hB = 140 * sB;
+  const top = placeArc(TOP, R_TXT, 270, sT, true, 4);
+  const bot = placeArc(BOTTOM, R_TXT, 90, sB, false, -10);
+  const tS = 270 - top.span / 2, tE = 270 + top.span / 2;
+  const bS = 90 + bot.span / 2, bE = 90 - bot.span / 2; // bS يسار، bE يمين
+  // ١. الكيبل اللي يربط الكل: يمشي على قاعدة الحروف، ويلف بين القوسين
+  const rT = R_TXT - 0.36 * hT, rB = R_TXT + 0.36 * hB, mT = 4;
+  const sm = (u) => u * u * (3 - 2 * u);
+  const rAt = (th) => {
+    th = ((th % 360) + 360) % 360;
+    if (th >= tS - mT && th <= tE + mT) return rT;
+    if (th <= bS + mT && th >= bE - mT) return rB;
+    if (th > tE + mT || th < bE - mT) { // الفراغ اليمين
+      const a = tE + mT, bb = 360 + bE - mT; const t = th < 90 ? th + 360 : th;
+      return rT + (rB - rT) * sm((t - a) / (bb - a));
+    }
+    const a = bS + mT, bb = tS - mT; return rB + (rT - rB) * sm((th - a) / (bb - a)); // الفراغ اليسار
+  };
+  const cablePts = []; for (let t = 0; t <= 360; t += 1) cablePts.push(P(rAt(t), t));
+  const cableD = 'M' + cablePts.map(pt).join(' L') + ' Z';
+  // قطع قدام الحروف (تداخل الكيبل: مرة ورا ومرة قدام)
+  const front = [];
+  [...top.list, ...bot.list].forEach((L, i) => {
+    if (FRONT.has(L.k)) {
+      const pts = []; for (let t = L.th - L.halfDeg * 0.55; t <= L.th + L.halfDeg * 0.55; t += 0.5) pts.push(P(rAt(t), t));
+      front.push(cablePipe('M' + pts.map(pt).join(' L'), 13));
+    }
+  });
+  // ٢. شبكة الدوائر: من كل حرف للعدسة، وشريحة AI نقطة التقاء
+  const traces = []; const pads = [];
+  const all = [...top.list.map((l) => ({ ...l, h: hT })), ...bot.list.map((l) => ({ ...l, h: hB }))];
+  all.forEach((L, i) => {
+    const r0 = R_TXT - (top.list.includes(L) ? 0.42 : 0.3) * L.h;
+    const sideways = (i % 2 ? 1 : -1) * 2.2;
+    const legs = L.k === 'M_chip' ? [-5, -2.5, 0, 2.5, 5] : [0];
+    legs.forEach((o) => {
+      const th = L.th + o * 0.9;
+      const a = P(r0, th), b = P(R_IN + 22, th), c = P(R_IN - 34, th + (L.k === 'M_chip' ? o * 0.6 : sideways)), d = P(R_LENS + 8, th + (L.k === 'M_chip' ? o * 0.6 : sideways));
+      traces.push(`M${pt(a)} L${pt(b)} L${pt(c)} L${pt(d)}`);
+      pads.push(pad(d, L.k === 'M_chip' ? 6 : 5.5, L.k === 'M_chip'));
+      if (L.k !== 'M_chip') { pads.push(pad(b, 4.5)); pads.push(pad(a, 5)); }
+    });
+  });
+  // خطوط من النجوم بعد
+  const starR = (th) => rAt(th);
+  const midR = (tE + 360 + bE) / 2, midL = (bS + tS) / 2;
+  [midR, midL].forEach((th) => {
+    const a = P(starR(th) - 40, th), d = P(R_LENS + 8, th);
+    traces.push(`M${pt(a)} L${pt(d)}`); pads.push(pad(d, 6, true));
+  });
+  // حلقة دوائر حول العدسة
+  const busR = R_LENS + 8;
+  const draw = (list, s) => list.map((L, i) => `<g filter="url(#metal)">${glyph(L.k, L.x, L.y, L.rot, s)}</g>`);
+  const topSvg = draw(top.list, sT), botSvg = draw(bot.list, sB);
+  // ترتيب الرسم: الحروف بالترتيب، والقطع الأمامية للكيبل فوق الحروف الفردية
+  let letterLayer = '';
+  const seq = [...top.list.map((l, i) => ({ svg: topSvg[i] })), ...bot.list.map((l, i) => ({ svg: botSvg[i] }))];
+  let fi = 0;
+  const allL = [...top.list, ...bot.list];
+  seq.forEach((o, i) => { letterLayer += o.svg; if (FRONT.has(allL[i].k)) letterLayer += front[fi++]; });
+  const star = (th, sc) => { const q = P(rAt(th), th); return `<g filter="url(#metal)">${pad(q, 16, true)}${sparkle(q[0], q[1], sc)}</g>`; };
   return `<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="2048" viewBox="0 0 2048 2048">
   <defs>${COMMON_DEFS}</defs>
   <circle cx="${C}" cy="${C}" r="1012" fill="url(#bg)"/>
@@ -111,19 +195,16 @@ function fullLogo() {
   <circle cx="${C}" cy="${C}" r="${R_OUT}" fill="none" stroke="url(#cuG)" stroke-width="7"/>
   <circle cx="${C}" cy="${C}" r="${R_IN}" fill="none" stroke="url(#cuG)" stroke-width="7"/>
   <circle cx="${C}" cy="${C}" r="${R_OUT + 18}" fill="none" stroke="#B87333" stroke-opacity=".35" stroke-width="2"/>
-  <circle cx="${C}" cy="${C}" r="${R_IN - 18}" fill="none" stroke="#B87333" stroke-opacity=".35" stroke-width="2"/>
-  <!-- رينق لايت -->
   <circle cx="${C}" cy="${C}" r="992" fill="none" stroke="#FFD7AE" stroke-width="16" opacity=".55" filter="url(#ringGlow)"/>
   <circle cx="${C}" cy="${C}" r="992" fill="none" stroke="#FFF3E4" stroke-width="5"/>
   ${lens(C, C, 430, { id: 'F' })}
-  <g filter="url(#metal)">
-    ${top.svg}
-    ${bot.svg}
-  </g>
-  <g filter="url(#metal)">
-    ${sparkle(sx(rightGap), sy(rightGap), 1.35)}
-    ${sparkle(sx(leftGap), sy(leftGap), 1.35)}
-  </g>
+  <circle cx="${C}" cy="${C}" r="${busR}" fill="none" stroke="#E8A66B" stroke-width="3" stroke-dasharray="2 10" opacity=".8"/>
+  <g fill="none" stroke="#1c0e04" stroke-width="7" stroke-linejoin="round" opacity=".7">${traces.map((d) => `<path d="${d}"/>`).join('')}</g>
+  <g fill="none" stroke="#C98245" stroke-width="3.6" stroke-linejoin="round">${traces.map((d) => `<path d="${d}"/>`).join('')}</g>
+  ${pads.join('')}
+  ${cablePipe(cableD, 13)}
+  ${letterLayer}
+  ${star(midR, 1.15)}${star(midL, 1.15)}
 </svg>`;
 }
 
@@ -160,17 +241,45 @@ function profileLogo() {
 }
 
 function wideLogo() {
-  const s = 2.4, gap = 26, wordGap = 150, padX = 60, H = 140 * s + 120;
-  let x = padX; const parts = [];
-  const place = (k) => { const w = G[k].w * s; parts.push(glyph(k, x + w / 2, H / 2, 0, s)); x += w + gap; };
+  const s = 2.4, ov = 16, wordGap = 130, padX = 70, h = 140 * s, top = 50, cy = top + 70 * s, H = Math.round(top + h + 110);
+  let x = padX; const L = [];
+  const place = (k) => { const w = G[k].w * s; L.push({ k, x: x + w / 2, w }); x += w - ov; };
   TOP.forEach(place);
-  x += wordGap - gap;
-  const starX = x - wordGap / 2;
+  x += wordGap + ov;
+  const starX = x - wordGap / 2 - ov / 2;
   BOTTOM.forEach(place);
-  const W = Math.round(x - gap + padX);
+  const W = Math.round(x + ov + padX);
+  // الكيبل الموجي على قاعدة الحروف
+  const base = cy + 0.36 * h, amp = 9;
+  const yAt = (xx) => base + amp * Math.sin((xx - padX) / 95);
+  const pts = []; for (let xx = padX - 30; xx <= W - padX + 30; xx += 4) pts.push([xx, yAt(xx)]);
+  const cableD = 'M' + pts.map(pt).join(' L');
+  const frontSeg = (Lt) => { const p = []; for (let xx = Lt.x - Lt.w * 0.28; xx <= Lt.x + Lt.w * 0.28; xx += 3) p.push([xx, yAt(xx)]); return cablePipe('M' + p.map(pt).join(' L'), 12); };
+  // شبكة دوائر تحت الحروف تلتقي في شريحة AI
+  const chip = L.find((l) => l.k === 'M_chip');
+  const yb = cy + h / 2 + 34, yb2 = yb + 34;
+  const traces = []; const pads = [];
+  L.forEach((l, i) => {
+    if (l === chip) return;
+    const dir = l.x < chip.x ? 1 : -1;
+    traces.push(`M${pt([l.x, cy + h / 2 - 20])} L${pt([l.x, yb])} L${pt([l.x + dir * 26, yb + 26])}`);
+    pads.push(pad([l.x, yb], 5));
+  });
+  traces.push(`M${pt([L[0].x + 26, yb + 26])} L${pt([chip.x - 40, yb + 26])} L${pt([chip.x - 14, yb])} L${pt([chip.x - 14, cy + h / 2 - 16])}`);
+  traces.push(`M${pt([L[L.length - 1].x - 26, yb + 26])} L${pt([chip.x + 40, yb + 26])} L${pt([chip.x + 14, yb])} L${pt([chip.x + 14, cy + h / 2 - 16])}`);
+  traces.push(`M${pt([chip.x, cy + h / 2 - 16])} L${pt([chip.x, yb2 + 20])}`);
+  pads.push(pad([chip.x, yb2 + 20], 9, true), pad([starX, yb + 26], 6, true));
+  let layer = '';
+  L.forEach((l, i) => { layer += `<g filter="url(#metal)">${glyph(l.k, l.x, cy, 0, s)}</g>`; if (FRONT.has(l.k)) layer += frontSeg(l); });
   return { W, H, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>${COMMON_DEFS}</defs>
-  <g filter="url(#metal)">${parts.join('')}${sparkle(starX, H / 2, 1.1)}</g>
+  <g fill="none" stroke="#1c0e04" stroke-width="7" stroke-linejoin="round" opacity=".6">${traces.map((d) => `<path d="${d}"/>`).join('')}</g>
+  <g fill="none" stroke="#C98245" stroke-width="3.6" stroke-linejoin="round">${traces.map((d) => `<path d="${d}"/>`).join('')}</g>
+  ${pads.join('')}
+  ${cablePipe(cableD, 12)}
+  ${pad([padX - 30, yAt(padX - 30)], 11, true)}${pad([W - padX + 30, yAt(W - padX + 30)], 11, true)}
+  ${layer}
+  <g filter="url(#metal)">${sparkle(starX, cy - 10, 1.2)}</g>
 </svg>` };
 }
 
