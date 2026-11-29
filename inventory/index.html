@@ -116,6 +116,14 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
 .hint{font-size:.85rem;color:var(--muted);text-align:center}
 .shot{width:100%;border-radius:12px;border:1px solid var(--line);display:block;-webkit-touch-callout:default}
 .view{display:flex;flex-direction:column;gap:16px}
+.datebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.datebar label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.datebar input{flex:1;min-width:0;font-size:1rem;font-weight:600;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface-2);color:var(--fg)}
+.backtoday{border:0;border-radius:10px;padding:9px 12px;background:var(--accent);color:var(--accent-fg);font-weight:600;font-size:.9rem}
+.pastnote{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:.92rem;text-align:center}
+.pastmode .outbox input{border-color:var(--warn)}
+.mtable tbody tr.pick{cursor:pointer}
+.mtable tr.sel td{background:var(--warn-soft)}
 [hidden]{display:none!important}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:8px;background:var(--surface);border-top:1px solid var(--line);
   padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom,0px));
@@ -166,21 +174,27 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
   <div class="banner" id="banner" hidden></div>
 
   <div class="view" id="viewToday">
+  <div class="datebar">
+    <label for="selDate">Entry date</label>
+    <input type="date" id="selDate">
+    <button class="backtoday" id="backToday" hidden>Back to today</button>
+  </div>
+  <div class="pastnote" id="pastNote" hidden></div>
   <div class="grid" id="grid">
     <div class="empty">Loading stock…</div>
   </div>
 
   <section>
-    <h3>Today's summary</h3>
+    <h3 id="sumTitle">Today's summary</h3>
     <table>
-      <thead><tr><th>Item</th><th>Bought (all time)</th><th>Discharge today</th><th>Left now</th></tr></thead>
+      <thead><tr><th>Item</th><th>Bought (all time)</th><th id="thDis">Discharge today</th><th>Left now</th></tr></thead>
       <tbody id="tbody"></tbody>
       <tfoot><tr><td>All items</td><td class="num" id="fIn">0</td><td class="num o" id="fOut">0</td><td class="num b" id="fBal">0</td></tr></tfoot>
     </table>
   </section>
 
   <section>
-    <h3>Stock added today</h3>
+    <h3 id="inTitle">Stock added today</h3>
     <div class="log" id="inLog"><div class="none">Nothing added today.</div></div>
   </section>
   </div>
@@ -221,22 +235,38 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
   const timeOf = ms => { const d=new Date(ms); return pad(d.getHours())+':'+pad(d.getMinutes()); };
 
   let today = dayKey();
+  let sel = today;
+  const isToday = () => sel===today;
+  const keyDate = k => { const [y,m,d]=k.split('-').map(Number); return new Date(y,m-1,d); };
+  const selLong = () => keyDate(sel).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const selShort = () => keyDate(sel).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+  function setSel(k){ if(!k || k>today) k=today; sel=k; state.built=''; render(); }
+  function paintSel(){
+    const t=isToday(), inp=$('#selDate');
+    inp.max=today; if(document.activeElement!==inp) inp.value=sel;
+    $('#backToday').hidden=t; $('#pastNote').hidden=t;
+    if(!t) $('#pastNote').innerHTML='Entering numbers for <b>'+esc(selLong())+'</b>';
+    $('#viewToday').classList.toggle('pastmode', !t);
+    $('#sumTitle').textContent = t ? "Today's summary" : 'Summary · '+selShort();
+    $('#thDis').textContent = t ? 'Discharge today' : 'Discharge '+selShort();
+    $('#inTitle').textContent = t ? 'Stock added today' : 'Stock added · '+selShort();
+  }
   function paintDate(){
     const d=new Date();
     $('#date').innerHTML = esc(d.toLocaleDateString('en-GB',{weekday:'long'}))+
       '<small>'+esc(d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}))+'</small>';
   }
   paintDate();
-  setInterval(()=>{ const k=dayKey(); if(k!==today){ today=k; paintDate(); state.built=''; render(); } }, 30000);
-  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ const k=dayKey(); if(k!==today){ today=k; paintDate(); state.built=''; render(); } } });
+  setInterval(()=>{ const k=dayKey(); if(k!==today){ if(sel===today) sel=k; today=k; paintDate(); state.built=''; render(); } }, 30000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ const k=dayKey(); if(k!==today){ if(sel===today) sel=k; today=k; paintDate(); state.built=''; render(); } } });
 
   let toastT;
   function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true, 2200); }
 
   function stats(id){
     let inn=0,out=0,todayOut=0,todayIn=0;
-    for(const m of state.ins){ if(m.itemId!==id) continue; inn+=m.qty; if(m.date===today) todayIn+=m.qty; }
-    for(const o of state.outs){ if(o.itemId!==id) continue; out+=o.qty; if(o.date===today) todayOut+=o.qty; }
+    for(const m of state.ins){ if(m.itemId!==id) continue; inn+=m.qty; if(m.date===sel) todayIn+=m.qty; }
+    for(const o of state.outs){ if(o.itemId!==id) continue; out+=o.qty; if(o.date===sel) todayOut+=o.qty; }
     return {inn,out,bal:inn-out,todayOut,todayIn};
   }
   const sorted = () => [...state.items].sort((a,b)=>(a.order||0)-(b.order||0));
@@ -256,10 +286,11 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
 
   function render(){
     if(!(state.ready.items && state.ready.ins && state.ready.outs)) return;
+    paintSel();
     const items=sorted();
     if(!items.length){ $('#grid').innerHTML='<div class="empty">No items yet.</div>'; state.built=''; }
     else {
-      const sig=items.map(i=>i.id+':'+i.name).join('|')+'|'+state.canWrite+'|'+today;
+      const sig=items.map(i=>i.id+':'+i.name).join('|')+'|'+state.canWrite+'|'+sel;
       if(sig!==state.built){ buildGrid(items); state.built=sig; }
     }
     let tIn=0,tOut=0,tBal=0; const rows=[];
@@ -284,11 +315,11 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     $('#shareBtn').hidden=!items.length;
 
     const names=Object.fromEntries(state.items.map(i=>[i.id,i.name]));
-    const added=state.ins.filter(m=>m.date===today && names[m.itemId]!==undefined).sort((a,b)=>b.at-a.at);
+    const added=state.ins.filter(m=>m.date===sel && names[m.itemId]!==undefined).sort((a,b)=>b.at-a.at);
     $('#inLog').innerHTML = added.length ? added.map(m=>
       '<div class="row"><span class="q num">+'+fmt(m.qty)+'</span><span class="what"><b>'+esc(names[m.itemId])+'</b><div class="t num">'+timeOf(m.at)+'</div></span>'+
       (state.canWrite?'<button class="undo" data-undo="'+esc(m.id)+'">Undo</button>':'')+'</div>').join('')
-      : '<div class="none">Nothing added today.</div>';
+      : '<div class="none">'+(isToday()?'Nothing added today.':'Nothing added on this day.')+'</div>';
     renderMonth();
   }
 
@@ -314,12 +345,12 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     if(qty===s.todayOut) return;
     const maxToday = s.bal + s.todayOut;
     if(qty>maxToday){ err.textContent='Only '+fmt(maxToday)+' available'; inp.value=s.todayOut||''; return; }
-    const ref=state.db.doc('outs/'+id+'_'+today);
-    const ok=await guard(async()=>{ if(qty===0) await ref.delete(); else await ref.set({itemId:id, date:today, qty, at:Date.now()}); });
-    if(ok){ const it=state.items.find(i=>i.id===id); toast(it.name+': discharge '+fmt(qty)+' · left '+fmt(maxToday-qty)); }
+    const day=sel; const ref=state.db.doc('outs/'+id+'_'+day);
+    const ok=await guard(async()=>{ if(qty===0) await ref.delete(); else await ref.set({itemId:id, date:day, qty, at:Date.now()}); });
+    if(ok){ const it=state.items.find(i=>i.id===id); toast(it.name+(day===today?'':' ('+selShort()+')')+': discharge '+fmt(qty)+' · left '+fmt(maxToday-qty)); }
   }
 
-  document.addEventListener('change', e=>{ const inp=e.target.closest('[data-out]'); if(inp && state.canWrite) saveOut(inp.dataset.out, inp); });
+  document.addEventListener('change', e=>{ if(e.target.id==='selDate'){ setSel(e.target.value); return; } const inp=e.target.closest('[data-out]'); if(inp && state.canWrite) saveOut(inp.dataset.out, inp); });
   document.addEventListener('keydown', e=>{
     const inp=e.target.closest && e.target.closest('[data-out]');
     if(inp && e.key==='Enter'){ inp.blur(); }
@@ -349,7 +380,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     const F='"IBM Plex Sans", Arial, sans-serif', M='"IBM Plex Mono", Menlo, monospace';
     const rows=sorted().map(it=>({name:it.name,...stats(it.id)}));
     const names=Object.fromEntries(state.items.map(i=>[i.id,i.name]));
-    const added=state.ins.filter(m=>m.date===today && names[m.itemId]!==undefined).sort((a,b)=>b.at-a.at);
+    const added=state.ins.filter(m=>m.date===sel && names[m.itemId]!==undefined).sort((a,b)=>b.at-a.at);
     const W=1080, P=60, G=30, tw=(W-2*P-G)/2, th=500;
     const tileRows=Math.ceil(rows.length/2);
     const yTiles=300, ySum=yTiles+tileRows*(th+G)+40;
@@ -364,8 +395,9 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     x.textBaseline='alphabetic';
     const d=new Date();
     T('Alf3',P,130,'700 92px '+M,K.fg);
-    T(d.toLocaleDateString('en-GB',{weekday:'long'}),P,195,'700 40px '+F,K.fg);
-    T(d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),P,245,'400 32px '+F,K.mu);
+    const sd=keyDate(sel);
+    T(sd.toLocaleDateString('en-GB',{weekday:'long'}),P,195,'700 40px '+F,K.fg);
+    T(sd.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),P,245,'400 32px '+F,K.mu);
     T('Updated '+pad(d.getHours())+':'+pad(d.getMinutes()),W-P,130,'600 30px '+F,K.mu,'right');
     // tiles
     rows.forEach((r,i)=>{
@@ -394,7 +426,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     x.fillStyle=K.s2; x.fillRect(P,ty0,cw,70); x.fillRect(P,ty0+tableH-80,cw,80);
     x.fillStyle=K.ln; for(let k=0;k<=rows.length;k++){ x.fillRect(P,ty0+70+k*80-1,cw,2); }
     x.restore(); x.strokeStyle=K.ln; x.lineWidth=2; rr(x,P,ty0,cw,tableH,30); x.stroke();
-    ['ITEM','BOUGHT','DISCHARGE TODAY','LEFT NOW'].forEach((h,j)=>T(h,[P+36,cIn,cDis,cRem][j],ty0+45,'600 24px '+F,K.mu,j?'right':'left'));
+    ['ITEM','BOUGHT',isToday()?'DISCHARGE TODAY':'DISCHARGE','LEFT NOW'].forEach((h,j)=>T(h,[P+36,cIn,cDis,cRem][j],ty0+45,'600 24px '+F,K.mu,j?'right':'left'));
     let tI=0,tD=0,tB=0;
     rows.forEach((r,k)=>{ const yy=ty0+70+k*80+52; tI+=r.inn; tD+=r.todayOut; tB+=r.bal;
       T(r.name,P+36,yy,'700 34px '+M,K.fg); T(fmt(r.inn),cIn,yy,'400 32px '+F,K.fg,'right');
@@ -403,10 +435,10 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     T('All items',P+36,fy,'700 32px '+F,K.fg); T(fmt(tI),cIn,fy,'700 32px '+F,K.fg,'right');
     T(fmt(tD),cDis,fy,'700 32px '+F,K.out,'right'); T(fmt(tB),cRem,fy,'700 32px '+F,K.fg,'right');
     // stock added today
-    T('STOCK ADDED TODAY',P,yLog+30,'600 26px '+F,K.mu);
+    T(isToday()?'STOCK ADDED TODAY':'STOCK ADDED THIS DAY',P,yLog+30,'600 26px '+F,K.mu);
     const ly=yLog+60;
     x.fillStyle=K.sf; rr(x,P,ly,cw,logH,30); x.fill(); x.strokeStyle=K.ln; x.lineWidth=2; x.stroke();
-    if(!added.length) T('Nothing added today.',P+36,ly+56,'400 30px '+F,K.mu);
+    if(!added.length) T(isToday()?'Nothing added today.':'Nothing added on this day.',P+36,ly+56,'400 30px '+F,K.mu);
     added.forEach((m,k)=>{ const yy=ly+k*90;
       if(k){ x.fillStyle=K.ln; x.fillRect(P,yy-1,cw,2); }
       x.fillStyle=K.acs; rr(x,P+30,yy+20,130,50,14); x.fill();
@@ -422,7 +454,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
       return 'Alf3 · '+mi.name+' · Discharge\nDate | '+items.map(i=>i.name).join(' | ')+'\n'+
         rows.filter(r=>!r.future).map(r=>pad(r.d)+' '+r.wd+' | '+r.vals.map(fmt).join(' | ')).join('\n')+
         '\nMonth total | '+tot.map(fmt).join(' | '); }
-    return 'Alf3 · '+d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'\n'+
+    return 'Alf3 · '+keyDate(sel).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'\n'+
       sorted().map(it=>{const s=stats(it.id); return it.name+': discharge '+fmt(s.todayOut)+' · remaining '+fmt(s.bal);}).join('\n');
   }
   let shotBlob=null;
@@ -450,8 +482,8 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     $('#mName').textContent=mi.name; $('#mNext').disabled = mOff>=0;
     $('#mHeadRow').innerHTML='<th>Date</th>'+items.map(i=>'<th>'+esc(i.name)+'</th>').join('');
     $('#mBody').innerHTML=rows.map(r=>{
-      const cls=r.now?'now':r.future?'future':(r.dow===5||r.dow===6)?'fri':'';
-      return '<tr class="'+cls+'"><td class="d"><b class="num">'+pad(r.d)+'</b> '+r.wd+'</td>'+
+      const cls=(r.now?'now':r.future?'future':(r.dow===5||r.dow===6)?'fri':'')+(r.future?'':' pick')+(r.key===sel&&!r.now?' sel':'');
+      return '<tr class="'+cls+'"'+(r.future?'':' data-day="'+r.key+'"')+'><td class="d"><b class="num">'+pad(r.d)+'</b> '+r.wd+'</td>'+
         r.vals.map(v=> r.future ? '<td class="z">·</td>' : v ? '<td class="num v">'+fmt(v)+'</td>' : '<td class="num z">0</td>').join('')+'</tr>';
     }).join('');
     $('#mFoot').innerHTML='<td>Month total</td>'+tot.map(v=>'<td class="num v">'+fmt(v)+'</td>').join('');
@@ -523,6 +555,8 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     if(t.closest('[data-close]')){ closeSheet(); return; }
     if(t.closest('#shareBtn')){ openShare(); return; }
     const tab=t.closest('.tab'); if(tab){ setView(tab.dataset.view); return; }
+    if(t.closest('#backToday')){ setSel(today); return; }
+    const dayRow=t.closest('[data-day]'); if(dayRow){ setSel(dayRow.dataset.day); setView('today'); toast('Now entering for '+selShort()); return; }
     if(t.closest('#mPrev')){ mOff--; renderMonth(); return; }
     if(t.closest('#mNext')){ if(mOff<0){ mOff++; renderMonth(); } return; }
     const plus=t.closest('[data-plus]'); if(plus){ openPlus(plus.dataset.plus); return; }
@@ -533,7 +567,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
       const qty=parseInt($('#qty').value,10);
       if(!(qty>0)){ $('#err').textContent='Enter a number above 0'; return; }
       const id=ok.dataset.addok; const it=state.items.find(i=>i.id===id);
-      guard(async()=>{ await state.db.collection('ins').add({itemId:id, qty, date:today, at:Date.now()}); toast('Added '+fmt(qty)+' to '+it.name); closeSheet(); });
+      guard(async()=>{ await state.db.collection('ins').add({itemId:id, qty, date:sel, at:Date.now()}); toast('Added '+fmt(qty)+' to '+it.name+(isToday()?'':' ('+selShort()+')')); closeSheet(); });
       return;
     }
     const undo=t.closest('[data-undo]');
@@ -541,7 +575,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     if(t.closest('[data-sendimg]')){
       (async()=>{
         if(!shotBlob){ $('#err').textContent='Image not ready yet.'; return; }
-        const file=new File([shotBlob],(view==='month'?'Alf3-'+monthInfo().y+'-'+pad(monthInfo().m+1)+'-monthly':'Alf3-'+today)+'.png',{type:'image/png'});
+        const file=new File([shotBlob],(view==='month'?'Alf3-'+monthInfo().y+'-'+pad(monthInfo().m+1)+'-monthly':'Alf3-'+sel)+'.png',{type:'image/png'});
         try{
           if(navigator.canShare && navigator.canShare({files:[file]})){
             await navigator.share({files:[file], title:'Alf3', text:shareText()});
@@ -554,7 +588,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
       (async()=>{
         const dl = window.claude ? await window.claude.use('downloads') : null;
         if(!dl || !shotBlob){ $('#err').textContent='Saving is not available here. Press and hold the image instead.'; return; }
-        try{ await dl.save({filename:(view==='month'?'Alf3-'+monthInfo().y+'-'+pad(monthInfo().m+1)+'-monthly':'Alf3-'+today)+'.png', data:shotBlob}); toast('Image saved'); }
+        try{ await dl.save({filename:(view==='month'?'Alf3-'+monthInfo().y+'-'+pad(monthInfo().m+1)+'-monthly':'Alf3-'+sel)+'.png', data:shotBlob}); toast('Image saved'); }
         catch(err){ if(!err||err.code!=='declined') $('#err').textContent='Not saved. Press and hold the image instead.'; }
       })();
       return;
