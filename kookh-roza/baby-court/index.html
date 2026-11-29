@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'Baloo';src:url('BalooBhaijaan2.ttf');font-weight:100 900}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#FFF9F2}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+#art{position:absolute;left:0;top:0}
+#cap{position:absolute;left:40px;right:40px;top:170px;display:flex;justify-content:center}
+.box{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 26px;direction:rtl;
+ background:#fff;border:6px solid #A9D9D6;border-radius:56px;padding:18px 48px 22px;max-width:1000px;
+ box-shadow:0 12px 0 #BFE3E0;font-family:'Baloo';font-weight:800;font-size:90px;line-height:1.25;color:#0F5C63}
+.w{display:inline-block;white-space:nowrap}
+.w.pk{color:#E8857A}
+.ic{display:inline-block;width:100px;height:100px;vertical-align:middle}
+#warm{font-family:'Baloo';position:absolute;opacity:0}
+</style></head>
+<body>
+<div id="warm">محكمة المواليد ؟</div>
+<div id="stage"><svg id="art" width="1080" height="1920" viewBox="0 0 1080 1920"></svg><div id="cap"></div></div>
+<script>
+const TEAL='#0F5C63', PEACH='#F2A9A0', MINT='#BFE3E0', MINT2='#A9D9D6', CREAM='#FFF9F2', INK='#0B4A50', SKIN='#F9DAC4', LIP='#E8857A';
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const seg=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eob=x=>{const c1=2.2,c3=c1+1;return x<=0?0:1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function kf(t,k){ if(t<=k[0][0])return k[0][1]; for(let i=1;i<k.length;i++){ if(t<=k[i][0]){const p=(t-k[i-1][0])/(k[i][0]-k[i-1][0]);const e=k[i][2]==='lin'?p:eio(p);return k[i-1][1]+(k[i][1]-k[i-1][1])*e;} } return k[k.length-1][1]; }
+const R=d=>d*Math.PI/180;
+
+// ---------- timeline (synced to the narration, voice placed at 0.15 s) ----------
+const S=[0,2.15,5.1,8.8,10.55,12.6,15.0];
+const HITS=[0.55,1.15,1.75,10.8];
+
+// ---------- primitives ----------
+function heart(x,y,s,fill,op=1,rot=0){return `<path transform="translate(${x},${y}) rotate(${rot}) scale(${s})" opacity="${op}" fill="${fill}" d="M0,-0.2 C0,-0.6 -0.55,-0.62 -0.55,-0.18 C-0.55,0.15 -0.15,0.35 0,0.55 C0.15,0.35 0.55,0.15 0.55,-0.18 C0.55,-0.62 0,-0.6 0,-0.2Z"/>`}
+function star(x,y,r,fill,op=1,rot=0,stroke=''){let p='';for(let i=0;i<10;i++){const a=R(-90+i*36);const rr=i%2?r*0.45:r;p+=(i?'L':'M')+(rr*Math.cos(a)).toFixed(1)+','+(rr*Math.sin(a)).toFixed(1);}return `<path transform="translate(${x},${y}) rotate(${rot})" opacity="${op}" fill="${fill}" ${stroke} stroke-linejoin="round" d="${p}Z"/>`}
+function sparkle(x,y,r,fill,op=1){return `<path transform="translate(${x},${y})" opacity="${op}" fill="${fill}" d="M0,${-r} Q${r*.15},${-r*.15} ${r},0 Q${r*.15},${r*.15} 0,${r} Q${-r*.15},${r*.15} ${-r},0 Q${-r*.15},${-r*.15} 0,${-r}Z"/>`}
+const OL=`stroke="${INK}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"`;
+
+function envelope(x,y,s,rot=0){return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">
+<rect x="-80" y="-55" width="160" height="110" rx="16" fill="${PEACH}" ${OL}/>
+<path d="M-74,-48 L0,12 L74,-48" fill="none" ${OL}/>
+${heart(0,14,34,'#fff')}${heart(0,14,20,LIP)}</g>`}
+function onesie(x,y,s,rot=0){return `<g transform="translate(${x},${y}) rotate(${rot}) scale(${s})">
+<path d="M-38,-72 Q0,-48 38,-72 L88,-44 L72,-6 L50,-16 L50,48 Q50,78 22,84 L12,66 L-12,66 L-22,84 Q-50,78 -50,48 L-50,-16 L-72,-6 L-88,-44 Z" fill="${TEAL}" ${OL}/>
+<path d="M-38,-72 Q0,-38 38,-72" fill="none" stroke="${MINT2}" stroke-width="12" stroke-linecap="round"/>
+${heart(0,8,40,PEACH)}${star(-26,40,8,MINT)}${star(28,36,7,MINT)}</g>`}
+function camera(x,y,s){return `<g transform="translate(${x},${y}) scale(${s})">
+<rect x="-70" y="-42" width="140" height="96" rx="20" fill="${MINT2}" ${OL}/><rect x="-30" y="-62" width="56" height="26" rx="8" fill="${MINT2}" ${OL}/>
+<circle cx="0" cy="6" r="30" fill="#fff" ${OL}/><circle cx="0" cy="6" r="14" fill="${TEAL}"/><circle cx="46" cy="-22" r="7" fill="${PEACH}"/></g>`}
+function scales(x,y,s,c=TEAL){return `<g transform="translate(${x},${y}) scale(${s})" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0,-60 L0,60 M-40,60 L40,60 M-70,-40 L70,-40"/><circle cx="0" cy="-62" r="8" fill="${c}"/>
+<path d="M-70,-40 L-95,10 L-45,10 Z M70,-40 L45,10 L95,10 Z"/><path d="M-98,10 Q-70,38 -42,10 M42,10 Q70,38 98,10" /></g>`}
+function pacifier(len=1){ // drawn along +x from the hand (x=0)
+ return `<g transform="scale(${len})"><circle cx="-10" cy="0" r="34" fill="none" stroke="${MINT2}" stroke-width="18"/><circle cx="-10" cy="0" r="34" fill="none" stroke="${INK}" stroke-width="4" opacity=".6"/>
+<rect x="20" y="-14" width="50" height="28" rx="10" fill="${MINT2}" ${OL}/>
+<ellipse cx="78" cy="0" rx="26" ry="78" fill="${PEACH}" ${OL}/>${heart(78,0,34,'#fff',.9,90)}
+<path d="M100,-26 Q160,-34 162,0 Q160,34 100,26 Z" fill="#FFE6D2" ${OL}/></g>`}
+function spiral(cx,cy,r,rot){let p='';for(let i=0;i<=60;i++){const a=i/60*Math.PI*5;const rr=r*i/60;p+=(i?'L':'M')+(cx+rr*Math.cos(a+rot)).toFixed(1)+','+(cy+rr*Math.sin(a+rot)).toFixed(1);}return `<path d="${p}" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`}
+
+// ---------- background ----------
+function bg(t,variant=0){
+ let s=`<rect width="1080" height="1920" fill="${CREAM}"/>`;
+ s+=`<path d="M90,1700 L90,820 Q90,560 540,540 Q990,560 990,820 L990,1700 Z" fill="${MINT}" opacity=".75"/>`;
+ // curtains swags
+ s+=`<path d="M0,0 L1080,0 L1080,90 Q945,190 810,90 Q675,190 540,90 Q405,190 270,90 Q135,190 0,90 Z" fill="${PEACH}" opacity=".9"/>`;
+ for(const x of [135,405,675,945]) s+=`<circle cx="${x}" cy="112" r="14" fill="${MINT2}"/>`;
+ // floor
+ s+=`<rect x="0" y="1700" width="1080" height="220" fill="#FBE3DA"/><path d="M0,1700 L1080,1700" stroke="${PEACH}" stroke-width="8"/>`;
+ // floating confetti
+ const pts=[[80,620,0],[1000,700,1],[150,1180,2],[960,1250,3],[60,1480,4],[1020,1560,5],[230,520,6],[860,520,7],[520,1820,8],[300,1860,9],[790,1840,10]];
+ for(const [x,y,i] of pts){const b=Math.sin(t*2+i)*10;const sh=i%3;
+  if(sh===0) s+=heart(x,y+b,40,PEACH,.75,Math.sin(t+i)*10);
+  else if(sh===1) s+=star(x,y+b,18,MINT2,.95,t*30+i*20);
+  else s+=sparkle(x,y+b,16,'#fff',.95);}
+ return s;
+}
+
+// ---------- characters ----------
+function judge(t,o){ // origin head centre
+ const look=o.look||0, sc=o.s||1;
+ let s=`<g transform="translate(${o.x},${o.y}) rotate(${o.rot||0}) scale(${sc})">`;
+ // robe
+ s+=`<path d="M-120,80 Q0,40 120,80 L215,440 Q0,470 -215,440 Z" fill="${TEAL}" ${OL}/>`;
+ s+=`<path d="M-40,92 L0,170 L40,92 Z" fill="#fff" ${OL}/><path d="M0,170 L0,420" stroke="${MINT2}" stroke-width="10"/>`;
+ // left hand resting
+ if(o.handY!==null) s+=`<circle cx="-150" cy="${o.handY||250}" r="34" fill="${SKIN}" ${OL}/>`;
+ // head
+ s+=`<circle cx="-118" cy="10" r="28" fill="${SKIN}" ${OL}/><circle cx="118" cy="10" r="28" fill="${SKIN}" ${OL}/>`;
+ s+=`<circle cx="0" cy="0" r="122" fill="${SKIN}" ${OL}/>`;
+ s+=`<path d="M-8,-120 Q2,-170 40,-150 Q50,-128 26,-128" fill="none" ${OL}/>`;
+ s+=`<ellipse cx="-74" cy="48" rx="24" ry="15" fill="${PEACH}" opacity=".8"/><ellipse cx="74" cy="48" rx="24" ry="15" fill="${PEACH}" opacity=".8"/>`;
+ for(const ex of [-46,46]){
+  s+=`<ellipse cx="${ex}" cy="-6" rx="27" ry="31" fill="#fff" stroke="${INK}" stroke-width="4"/>`;
+  if(o.dizzy) s+=spiral(ex,-6,22,t*10*(ex>0?1:-1));
+  else s+=`<circle cx="${ex+look*11}" cy="-2" r="15" fill="${INK}"/><circle cx="${ex+look*11+5}" cy="-8" r="5" fill="#fff"/>`;
+  s+=`<circle cx="${ex}" cy="-6" r="40" fill="#fff" fill-opacity=".12" stroke="${TEAL}" stroke-width="7"/>`;
+ }
+ s+=`<path d="M-8,-8 Q0,-16 8,-8" fill="none" stroke="${TEAL}" stroke-width="7"/>`;
+ // brows
+ const bl=o.brow||0; s+=`<path d="M-70,${-58-bl} L-26,${-52+bl*0.3}" ${OL} fill="none"/><path d="M70,${-58-bl} L26,${-52+bl*0.3}" ${OL} fill="none"/>`;
+ // mouth
+ const m=o.mouth||'smile';
+ if(m==='o') s+=`<ellipse cx="0" cy="66" rx="16" ry="20" fill="${LIP}" ${OL}/>`;
+ else if(m==='wavy') s+=`<path d="M-30,68 Q-20,56 -10,68 Q0,80 10,68 Q20,56 30,68" fill="none" ${OL}/>`;
+ else if(m==='stern') s+=`<path d="M-26,70 Q0,60 26,70" fill="none" ${OL}/>`;
+ else s+=`<path d="M-30,58 Q0,92 30,58 Q0,74 -30,58Z" fill="${LIP}" ${OL}/>`;
+ // pacifier arm
+ if(o.arm!==undefined){const a=o.arm;
+  s+=`<g transform="translate(110,130) rotate(${a})"><path d="M0,0 L120,0" stroke="${INK}" stroke-width="66" stroke-linecap="round"/><path d="M0,0 L120,0" stroke="${TEAL}" stroke-width="52" stroke-linecap="round"/>
+  <g transform="translate(150,0)">${pacifier(1.25)}<circle cx="0" cy="0" r="32" fill="${SKIN}" ${OL}/></g></g>`;}
+ return s+'</g>';
+}
+function aunt(t,o){ // origin head centre
+ const sh=o.shayla, f=o.flip?-1:1;
+ let s=`<g transform="translate(${o.x},${o.y}) rotate(${o.rot||0}) scale(${o.s||1})">`;
+ s+=`<path d="M-125,120 Q0,70 125,120 L235,640 Q0,680 -235,640 Z" fill="${TEAL}" ${OL}/>`;
+ s+=`<path d="M0,170 L0,650" stroke="${sh}" stroke-width="16"/>`;
+ s+=`<circle cx="0" cy="-4" r="152" fill="${sh}" ${OL}/>`;
+ s+=`<path d="M-150,10 Q-150,190 0,200 Q150,190 150,10 Z" fill="${sh}" ${OL}/>`;
+ s+=`<ellipse cx="0" cy="14" rx="102" ry="112" fill="${SKIN}" ${OL}/>`;
+ s+=`<path d="M-112,20 Q-118,-118 0,-122 Q118,-118 112,20 Q100,-62 0,-70 Q-100,-62 -112,20Z" fill="${sh}" ${OL}/>`;
+ s+=`<ellipse cx="-62" cy="60" rx="22" ry="13" fill="${PEACH}" opacity=".85"/><ellipse cx="62" cy="60" rx="22" ry="13" fill="${PEACH}" opacity=".85"/>`;
+ const lid=o.lid||0, look=(o.look||0)*f;
+ for(const ex of [-40,40]){
+  s+=`<ellipse cx="${ex}" cy="10" rx="25" ry="29" fill="#fff" stroke="${INK}" stroke-width="4"/>`;
+  s+=`<circle cx="${ex+look*9}" cy="14" r="14" fill="${INK}"/><circle cx="${ex+look*9+5}" cy="8" r="5" fill="#fff"/>`;
+  if(lid>0) s+=`<path d="M${ex-27},${10} A27,31 0 0 1 ${ex+27},10 L${ex+27},${10-31+lid*36} Q${ex},${-14+lid*36} ${ex-27},${10-31+lid*36} Z" fill="${SKIN}"/><path d="M${ex-28},${-21+lid*36} Q${ex},${-14+lid*36} ${ex+28},${-21+lid*36}" fill="none" ${OL}/>`;
+  const side=ex<0?-1:1; s+=`<path d="M${ex+side*20},${-14+lid*30} l${side*14},-10 M${ex+side*26},${-4+lid*30} l${side*16},-4" ${OL} stroke-width="5"/>`;
+ }
+ const br=o.brow||0; // raised one brow (cheeky)
+ s+=`<path d="M${-70*f},${-40} Q${-44*f},${-54} ${-18*f},${-42}" fill="none" ${OL}/><path d="M${18*f},${-44-br} Q${44*f},${-64-br*1.4} ${70*f},${-48-br}" fill="none" ${OL}/>`;
+ s+=`<path d="M-8,28 Q0,40 8,30" fill="none" ${OL} stroke-width="5"/>`;
+ if(o.mouth==='open') s+=`<path d="M-40,70 Q0,128 40,70 Z" fill="${LIP}" ${OL}/><path d="M-26,74 L26,74" stroke="#fff" stroke-width="8"/>`;
+ else s+=`<path d="M${-38*f},74 Q${0},106 ${40*f},64" fill="none" stroke="${LIP}" stroke-width="12" stroke-linecap="round"/>`;
+ // arms: item arm (shoulder on -x side), pointing arm (+x side)
+ const ia=o.itemArm, pa=o.pointArm;
+ const arm=(sx,sy,ang,len,extra)=>{const hx=sx+len*Math.cos(R(ang)),hy=sy+len*Math.sin(R(ang));
+   return `<path d="M${sx},${sy} L${hx},${hy}" stroke="${INK}" stroke-width="64" stroke-linecap="round"/><path d="M${sx},${sy} L${hx},${hy}" stroke="${TEAL}" stroke-width="50" stroke-linecap="round"/>`+extra(hx,hy)};
+ s+=arm(150*f,230,f>0?pa:180-pa,170,(hx,hy)=>{const a=f>0?pa:180-pa;const fx=hx+52*Math.cos(R(a)),fy=hy+52*Math.sin(R(a));
+   return `<path d="M${hx},${hy} L${fx},${fy}" stroke="${INK}" stroke-width="26" stroke-linecap="round"/><path d="M${hx},${hy} L${fx},${fy}" stroke="${SKIN}" stroke-width="14" stroke-linecap="round"/><circle cx="${hx}" cy="${hy}" r="30" fill="${SKIN}" ${OL}/>`});
+ s+=arm(-150*f,230,f>0?ia:180-ia,175,(hx,hy)=>o.item(hx,hy)+`<circle cx="${hx}" cy="${hy+30}" r="30" fill="${SKIN}" ${OL}/>`);
+ return s+'</g>';
+}
+
+function podium(x,y,label,col){return `<g transform="translate(${x},${y})"><rect x="-330" y="0" width="660" height="330" rx="40" fill="${col}" ${OL}/>
+<rect x="-290" y="40" width="580" height="140" rx="70" fill="#fff" ${OL} stroke-width="5"/>
+<text x="0" y="140" text-anchor="middle" font-family="Baloo" font-weight="800" font-size="82" fill="${TEAL}" direction="rtl">${label}</text>
+${heart(-230,250,50,'#fff',.9)}${heart(230,250,50,'#fff',.9)}${star(0,255,26,'#fff',.9)}</g>`}
+
+// ---------- scenes ----------
+function scene1(t){ // judge bangs the pacifier
+ let s=bg(t);
+ s+=scales(540,470,0.9,TEAL);
+ const arm=kf(t,[[0,-40],[0.35,-95],[0.55,22],[0.72,5],[0.95,-95],[1.15,22],[1.32,5],[1.55,-95],[1.75,22],[1.95,5],[2.4,-20]]);
+ const bounce=Math.sin(t*9)*4;
+ s+=judge(t,{x:540,y:830+bounce,mouth:(t>0.5&&t<2.0)?'o':'smile',brow:6,look:0,handY:220});
+ // bench
+ s+=`<rect x="150" y="1060" width="780" height="470" rx="30" fill="${PEACH}" ${OL}/><rect x="120" y="1030" width="840" height="60" rx="24" fill="${TEAL}" ${OL}/>`;
+ s+=`<rect x="230" y="1150" width="620" height="290" rx="40" fill="${CREAM}" ${OL} stroke-width="5"/>`;
+ s+=scales(540,1270,0.95,TEAL);
+ s+=`<g>${star(300,1210,22,PEACH)}${star(780,1210,22,PEACH)}${heart(300,1380,46,MINT2)}${heart(780,1380,46,MINT2)}</g>`;
+ // re-draw the pacifier arm above the bench
+ s+=`<g>${judgeArmOnly(540,830+bounce,arm)}</g>`;
+ for(const h of HITS.slice(0,3)){const p=seg(t,h,h+0.35);if(p>0&&p<1){const r=40+p*130;
+   for(let i=0;i<8;i++){const a=R(i*45+10);s+=`<path d="M${790+r*Math.cos(a)},${1020+r*Math.sin(a)*0.6} l${22*Math.cos(a)},${22*Math.sin(a)*0.6}" stroke="${PEACH}" stroke-width="12" stroke-linecap="round" opacity="${1-p}"/>`;}
+   s+=star(790,1010,30+40*eo(p),'#fff',1-p,0,`stroke="${PEACH}" stroke-width="6"`);}}
+ return s;
+}
+function judgeArmOnly(x,y,a){return `<g transform="translate(${x},${y}) translate(110,130) rotate(${a})"><path d="M0,0 L120,0" stroke="${INK}" stroke-width="66" stroke-linecap="round"/><path d="M0,0 L120,0" stroke="${TEAL}" stroke-width="52" stroke-linecap="round"/><g transform="translate(150,0)">${pacifier(1.25)}<circle cx="0" cy="0" r="32" fill="${SKIN}" ${OL}/></g></g>`}
+
+function scene2(t){ // team cash gift (nqoot)
+ const lt=t-S[1]; let s=bg(t);
+ const pump=Math.sin(lt*7.5); const enter=eob(seg(lt,0,0.4));
+ s+=aunt(t,{x:540+ (1-enter)*500,y:880+Math.abs(pump)*-10,s:1.12,shayla:PEACH,rot:Math.sin(lt*3)*3,
+   itemArm:-112+pump*8,pointArm:-28+Math.sin(lt*11)*7,lid:0.45,brow:12+8*Math.max(0,Math.sin(lt*5)),look:1,
+   mouth:(lt>0.1&&lt<2.8&&Math.sin(lt*16)>0)?'open':'smirk',
+   item:(hx,hy)=>envelope(hx,hy-40,1.25,-8+pump*6)});
+ // sparkles around the envelope
+ for(let i=0;i<4;i++){const a=lt*2+i*1.57;s+=sparkle(250+Math.cos(a)*170,600+Math.sin(a)*110,22+6*Math.sin(lt*6+i),'#fff');s+=sparkle(250+Math.cos(a+0.8)*200,600+Math.sin(a+0.8)*130,12,PEACH);}
+ s+=podium(540,1390,'فريق النقوط',PEACH);
+ return s;
+}
+function scene3(t){ // team outfit, camera flash + photo frame
+ const lt=t-S[2]; let s=bg(t); const FL=1.55; // flash at 6.65s
+ const pump=Math.sin(lt*6.5); const enter=eob(seg(lt,0,0.4)); const after=seg(lt,FL,FL+0.45);
+ s+=aunt(t,{x:540-(1-enter)*500,y:880-Math.abs(pump)*8,s:1.12,shayla:MINT2,flip:true,rot:Math.sin(lt*3)*-3,
+   itemArm:-105+pump*6,pointArm:-30+Math.sin(lt*10)*6,lid:lt>FL&&lt<FL+0.25?0.9:0.3,brow:10,look:-1,
+   mouth:(Math.sin(lt*15)>0&&lt<3.3)?'open':'smirk',
+   item:(hx,hy)=>after>0?'':onesie(hx,hy-60,1.35,6+pump*5)});
+ if(after>0){ // polaroid with the onesie, pops out of the flash
+  const p=eob(after); s+=`<g transform="translate(790,640) rotate(${8-4*p}) scale(${0.3+0.7*p})">
+  <rect x="-185" y="-205" width="370" height="420" rx="18" fill="#fff" ${OL}/><rect x="-155" y="-175" width="310" height="290" rx="10" fill="${MINT}"/>
+  ${heart(-110,-130,38,'#fff',.9)}${star(115,-135,16,'#fff')}${star(-120,80,12,'#fff')}${onesie(0,-25,1.45,0)}${heart(0,170,44,PEACH)}</g>`;
+  s+=camera(240,640,1.1+0.1*Math.sin(lt*8));
+ }
+ s+=podium(540,1390,'فريق الطقم',MINT2);
+ const fp=seg(lt,FL,FL+0.5); if(fp>0&&fp<1){
+  s+=`<rect width="1080" height="1920" fill="#fff" opacity="${(1-fp)*0.85}"/>`;
+  for(let i=0;i<12;i++){const a=R(i*30);const r1=80+300*eo(fp),r2=r1+90;s+=`<path d="M${790+r1*Math.cos(a)},${640+r1*Math.sin(a)} L${790+r2*Math.cos(a)},${640+r2*Math.sin(a)}" stroke="${PEACH}" stroke-width="14" stroke-linecap="round" opacity="${1-fp}"/>`;}
+ }
+ return s;
+}
+function scene4(t){ // confused judge
+ const lt=t-S[3]; let s=bg(t); const DZ=1.15;
+ const dizzy=lt>DZ;
+ const look=dizzy?0:Math.sign(Math.sin(lt*Math.PI/0.28+0.3))*cl(Math.abs(Math.sin(lt*Math.PI/0.28+0.3))*3);
+ const rot=dizzy?Math.sin(lt*9)*9:look*-4;
+ s+=envelope(190,860,1.1,-10+Math.sin(lt*5)*5);
+ s+=onesie(890,860,1.15,10+Math.sin(lt*5+1)*5);
+ if(!dizzy){ s+=`<circle cx="${look<0?190:890}" cy="860" r="${130+8*Math.sin(lt*20)}" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="20 18" opacity=".95"/>`; }
+ s+=judge(t,{x:540,y:1040,s:1.5,rot:rot,look:look,dizzy:dizzy,mouth:dizzy?'wavy':'o',brow:dizzy?-4:8,handY:null});
+ // question mark
+ const q=eob(seg(lt,0.1,0.4)); const qx=540+rot*6, qy=700;
+ s+=`<g transform="translate(${qx},${qy}) scale(${q}) rotate(${Math.sin(lt*7)*10})"><circle r="82" fill="#fff" ${OL}/><text x="0" y="44" text-anchor="middle" font-family="Baloo" font-weight="800" font-size="140" fill="${LIP}">؟</text></g>`;
+ if(dizzy){ const dp=seg(lt,DZ,DZ+0.2); for(let i=0;i<5;i++){const a=lt*7+i*Math.PI*2/5;const x=540+Math.cos(a)*230,y=800+Math.sin(a)*55;
+   s+=(i%2?star(x,y,26*dp,PEACH,1,a*40,`stroke="${INK}" stroke-width="4"`):heart(x,y,48*dp,MINT2,1));}}
+ return s;
+}
+function scene5(t){ // verdict
+ const lt=t-S[4]; let s=bg(t); const hit=HITS[3]-S[4];
+ const drop=lt<hit?eio(seg(lt,0,hit)):1;
+ const lift=seg(lt,hit+0.15,hit+0.5);
+ // giant pacifier hammer
+ const py=-300+drop*760-lift*50, pr=-50+drop*50;
+ s+=`<g transform="translate(560,${py}) rotate(${90+pr})">${pacifier(1.9)}</g>`;
+ const ip=seg(lt,hit,hit+0.4); if(ip>0&&ip<1) for(let i=0;i<10;i++){const a=R(i*36);const r=60+ip*240;s+=`<path d="M${540+r*Math.cos(a)},${790+r*Math.sin(a)*0.5} l${30*Math.cos(a)},${30*Math.sin(a)*0.5}" stroke="${PEACH}" stroke-width="14" stroke-linecap="round" opacity="${1-ip}"/>`;}
+ // scroll unrolls
+ const u=eo(seg(lt,hit+0.1,hit+0.5)); if(u>0){
+  const h=640*u;
+  s+=`<g><rect x="150" y="${820}" width="780" height="${h}" rx="30" fill="#fff" ${OL}/><rect x="180" y="${850}" width="720" height="${Math.max(0,h-60)}" rx="20" fill="none" stroke="${PEACH}" stroke-width="6" stroke-dasharray="18 14"/>
+  <rect x="120" y="785" width="840" height="70" rx="35" fill="${PEACH}" ${OL}/><rect x="120" y="${785+h}" width="840" height="70" rx="35" fill="${PEACH}" ${OL}/></g>`;
+  if(u>0.95){const tp=eob(seg(lt,hit+0.45,hit+0.75));
+   s+=`<g transform="translate(540,1130) scale(${tp})">${scales(0,-150,0.55,TEAL)}
+   <text x="0" y="20" text-anchor="middle" font-family="Baloo" font-weight="800" font-size="104" fill="${TEAL}" direction="rtl">الحكم لكم</text>
+   <text x="0" y="160" text-anchor="middle" font-family="Baloo" font-weight="800" font-size="104" fill="${LIP}" direction="rtl">بالكومنتات</text></g>`;
+   const ap=seg(lt,hit+0.7,hit+0.9); const b=Math.abs(Math.sin(lt*7))*28;
+   if(ap>0) s+=`<g transform="translate(540,${1580+b}) scale(${eob(ap)})"><path d="M-40,-90 L40,-90 L40,0 L90,0 L0,95 L-90,0 L-40,0 Z" fill="${PEACH}" ${OL}/></g>`;
+   s+=envelope(160,1600,0.8,-12)+onesie(920,1600,0.85,12);
+  }
+ }
+ return s;
+}
+function scene6(t){ // logo end card
+ const lt=t-S[5]; let s=`<rect width="1080" height="1920" fill="${CREAM}"/>`;
+ s+=`<circle cx="540" cy="880" r="${560*eo(seg(lt,0,0.5))}" fill="${MINT}" opacity=".8"/>`;
+ for(let i=0;i<14;i++){const x=(i*157+60)%1080, y=1900-((lt*160+i*190)%2000); s+=i%2?heart(x,y,36+i%3*10,PEACH,.8,Math.sin(lt*2+i)*15):star(x,y,16,MINT2,.9,lt*40+i*30);}
+ const p=eob(seg(lt,0.05,0.5));
+ s+=`<defs><clipPath id="lc"><rect x="-300" y="-300" width="600" height="600" rx="70"/></clipPath></defs>
+ <g transform="translate(540,860) scale(${p}) rotate(${(1-p)*-8})"><rect x="-325" y="-325" width="650" height="650" rx="88" fill="#fff" stroke="${MINT2}" stroke-width="14"/>
+ <image href="logo.png" x="-300" y="-300" width="600" height="600" preserveAspectRatio="xMidYMid slice" clip-path="url(#lc)"/></g>`;
+ // little pacifier charm
+ s+=`<g transform="translate(860,560) rotate(${-30+Math.sin(lt*4)*8}) scale(${0.55*p})">${pacifier(1)}</g>`;
+ const w1=eob(seg(lt,0.18,0.45)), w2=eob(seg(lt,0.85,1.1));
+ s+=`<g font-family="Baloo" font-weight="800" text-anchor="middle" direction="rtl">
+ <text x="540" y="1370" font-size="150" fill="${TEAL}" transform="translate(540,1320) scale(${w1}) translate(-540,-1320)">كوخ روزا،</text>
+ <g transform="translate(540,1520) scale(${w2}) translate(-540,-1520)"><rect x="340" y="1430" width="400" height="180" rx="90" fill="${PEACH}" ${OL}/><text x="540" y="1558" font-size="112" fill="#fff">عالي</text></g></g>`;
+ return s;
+}
+const SC=[scene1,scene2,scene3,scene4,scene5,scene6];
+
+// ---------- captions (HTML, word by word) ----------
+const ICON={
+ env:`<svg class="ic" viewBox="-100 -80 200 160">${envelope(0,0,1)}</svg>`,
+ cam:`<svg class="ic" viewBox="-100 -90 200 170">${camera(0,0,1.1)}</svg>`,
+ sc:`<svg class="ic" viewBox="-110 -80 220 160">${scales(0,0,0.95)}</svg>`,
+ dz:`<svg class="ic" viewBox="-50 -50 100 100">${spiral(0,0,40,0).replace('stroke-width="5"','stroke-width="8"')}</svg>`,
+};
+const CAPS=[
+ {a:0.0,b:2.15,w:[['محكمة',0.15],['المواليد',0.55,'pk'],['#sc',0.9]]},
+ {a:2.15,b:5.1,w:[['النقوط:',2.25,'pk'],['عملية',3.55],['وتنفع',4.15],['#env',4.4]]},
+ {a:5.1,b:8.8,fs:80,w:[['الطقم:',5.2,'pk'],['يبقى',6.6],['ذكرى',7.0],['بالصور',7.4]]},
+ {a:8.8,b:10.55,w:[['القاضي…',8.9],['محتار',9.95,'pk'],['#dz',10.1]]},
+ {a:10.55,b:12.6,w:[['احكموا',10.65],['انتوا!',10.95,'pk']]},
+];
+function caption(t){
+ const c=CAPS.find(c=>t>=c.a&&t<c.b); if(!c) return '';
+ const bp=eob(seg(t,c.a+0.02,c.a+0.28));
+ let h=`<div class="box" style="transform:scale(${bp.toFixed(3)});${c.fs?`font-size:${c.fs}px;padding-left:36px;padding-right:36px`:""}">`;
+ for(const [w,tw,cls] of c.w){if(t<tw)continue;const p=eob(seg(t,tw,tw+0.25));const op=cl(p*3);
+  const inner=w[0]==='#'?ICON[w.slice(1)]:w;
+  h+=`<span class="w ${cls||''}" style="opacity:${op.toFixed(3)};transform:translateY(${((1-p)*40).toFixed(1)}px) scale(${(0.4+0.6*p).toFixed(3)})">${inner}</span>`;}
+ return h+'</div>';
+}
+
+// ---------- compositor ----------
+function shake(t){let x=0,y=0;for(const h of HITS){const d=t-h;if(d>=0&&d<0.35){const a=(1-d/0.35)*16;x+=Math.sin(d*90)*a;y+=Math.cos(d*77)*a;}}return [x,y];}
+window.render=function(t){
+ let i=0; while(i<SC.length-1&&t>=S[i+1]) i++;
+ let svg=`<g>${SC[i](t)}</g>`;
+ // iris transition into the next scene over 0.25 s
+ const ti=0.25;
+ if(i>0 && t<S[i]+ti){const p=eo(seg(t,S[i],S[i]+ti));
+  svg=`<defs><clipPath id="iris"><circle cx="540" cy="960" r="${(p*1150).toFixed(1)}"/></clipPath></defs><g>${SC[i-1](t)}</g><g clip-path="url(#iris)">${SC[i](t)}</g><circle cx="540" cy="960" r="${(p*1150).toFixed(1)}" fill="none" stroke="${PEACH}" stroke-width="${(30*(1-p)).toFixed(1)}"/>`;}
+ // fade to cream at the very end? keep the end card steady
+ document.getElementById('art').innerHTML=svg;
+ document.getElementById('cap').innerHTML=caption(t);
+ const [sx,sy]=shake(t); document.getElementById('stage').style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`;
+};
+window.render(0);
+</script></body></html>
