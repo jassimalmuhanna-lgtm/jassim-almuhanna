@@ -99,16 +99,16 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const team={
-  bukhalaf:{name:"بوخلف",role:"المدير والمدقق الأخير",color:"#f4f4f4",
+  bukhalaf:{name:"بوخلف",role:"المدير والمدقق الأخير · قط راغدول بالثوب والغترة",svg:'<svg width="38" height="38" viewBox="-14 -14 28 28" aria-hidden="true"><ellipse cx="0" cy="2" rx="12" ry="10" fill="#f3e6cf"/><ellipse cx="0" cy="3" rx="7" ry="6" fill="#7a5a43"/><path d="M-13 3Q-13 -13 0 -13Q13 -13 13 3L10 -2Q0 -9 -10 -2Z" fill="#fff"/><rect x="-10" y="-8" width="20" height="2.4" rx="1.2" fill="#111"/><circle cx="-4" cy="1.5" r="1.8" fill="#4fa3ff"/><circle cx="4" cy="1.5" r="1.8" fill="#4fa3ff"/></svg>',color:"#f4f4f4",
     tasks:["صاحب الأفكار الكبيرة","يحط الخطة ويوزع الشغل","يدقق كل شي قبل لا يوصلك","يمنع الأسعار المخترعة والخلط مع كوخ روزا"],
     now:"يراجع خطة الأسبوع",bonus:"⭐ بونس: دقق محكمة المواليد"},
-  alzatni:{name:"الزتني",role:"كاتبة أفكار مبدعة",color:"#c2185b",
+  alzatni:{name:"الزتني",role:"كاتبة أفكار مبدعة · سكوتش فولد بالعباية",svg:'<svg width="38" height="38" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M-11 -5L-6 -10L-3 -6ZM11 -5L6 -10L3 -6Z" fill="#8d8a86"/><ellipse cx="0" cy="1" rx="12" ry="10" fill="#f7f4ee"/><ellipse cx="4" cy="-4" rx="5" ry="4" fill="#8d8a86"/><circle cx="-4.5" cy="0" r="2" fill="#e8a838"/><circle cx="4.5" cy="0" r="2" fill="#e8a838"/><path d="M-1.2 4h2.4L0 5.4Z" fill="#d97a8a"/></svg>',color:"#c2185b",
     tasks:["تدور الترند آخر ٣٠ يوم (Last30days)","٣ أفكار لكل طلب: آمنة، جريئة، ومجنونة","هوك أول ٣ ثواني","سكربتات وكابشنات بالبحريني"],
     now:"جربت أداة الترندات على كوخ روزا",bonus:"⭐ بونس: فكرة محكمة المواليد"},
-  khadija:{name:"خديجة بنت صالح",role:"منفذة مونتاج خارقة",color:"#1b1b1b",
+  khadija:{name:"خديجة بنت صالح",role:"منفذة مونتاج خارقة · قطوة شوارع أبيض وأسود",svg:'<svg width="38" height="38" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M-11 -4L-9 -13L-3 -8ZM11 -4L9 -13L3 -8Z" fill="#141414"/><ellipse cx="0" cy="1" rx="12" ry="10" fill="#141414"/><ellipse cx="0" cy="4" rx="6" ry="5" fill="#fff"/><circle cx="-4.5" cy="0" r="2" fill="#7cd36b"/><circle cx="4.5" cy="0" r="2" fill="#7cd36b"/><path d="M-1.2 4h2.4L0 5.4Z" fill="#d97a8a"/></svg>',color:"#1b1b1b",
     tasks:["تحول الفكرة لتصميم أو فيديو جاهز","ريلز 1080×1920 وبوست 1080×1350","صوت خليجي (مجاني)","تشيك اللقطات قبل التسليم"],
     now:"تقص فيديو إعلان",bonus:"⭐ بونس: نفذت محكمة المواليد"},
-  ahmed:{name:"أحمد اللي يغسل سيايير",role:"المطوّر",color:"#FF7A1A",
+  ahmed:{name:"أحمد اللي يغسل سيايير",role:"المطوّر",svg:'<svg width="38" height="38" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M-12 14Q-12 6 0 6Q12 6 12 14Z" fill="#7fb2e0"/><circle cx="0" cy="-2" r="8" fill="#8a5a3c"/><path d="M-8 -3Q-8 -11 0 -11Q8 -11 8 -3Q4 -7 -8 -3Z" fill="#111"/><rect x="-3" y="1.5" width="6" height="1.4" rx=".7" fill="#111"/></svg>',color:"#FF7A1A",
     tasks:["شغله بس التطوير","يدور أدوات مجانية دايماً","ثبّت Taste وHyperFrames وLast30days وSEO","يفحص أمان أي أداة قبل التثبيت"],
     now:"ثبّت ٤ أدوات جديدة، ينتظر رأي جاسم بالبونس 🧽"}
 };
@@ -118,7 +118,7 @@ let current="bukhalaf", focusTo=null;
 order.forEach(id=>{const b=document.createElement("button");b.type="button";b.textContent=team[id].name;b.dataset.id=id;b.addEventListener("click",()=>select(id,true));pick.appendChild(b)});
 function renderCard(id){
   const m=team[id];
-  card.innerHTML=`<div class="who"><div class="av"><svg width="32" height="32" viewBox="-12 -16 24 26" aria-hidden="true"><path d="M-10 8Q-11 -14 0 -14Q11 -14 10 8Z" fill="${m.color}"/><circle cx="0" cy="-3" r="6" fill="#d9a77f"/></svg></div><div><h2>${m.name}</h2><div class="role">${m.role}</div></div></div>
+  card.innerHTML=`<div class="who"><div class="av">${m.svg}</div><div><h2>${m.name}</h2><div class="role">${m.role}</div></div></div>
   <ul>${m.tasks.map(t=>`<li>${t}</li>`).join("")}</ul>
   ${m.bonus?`<div class="role">${m.bonus}</div>`:""}
   <div class="status"><i class="dot"></i> الحين: <b>${m.now}</b></div>`;
@@ -224,34 +224,68 @@ document.getElementById("copy").addEventListener("click",()=>{
     add(new THREE.Mesh(new THREE.BoxGeometry(.5,.02,.18),M(0x222222)),0,1.11,.15);
     // chair
     add(new THREE.Mesh(new THREE.BoxGeometry(.7,.12,.65),chairM),0,.62,.85);
-    add(new THREE.Mesh(new THREE.BoxGeometry(.7,.8,.1),chairM),0,1.05,1.18);
     add(new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.5),deskLeg),0,.33,.85);
     return g;
   }
-  // person
-  const skinM=M(0xd9a77f,{roughness:.7});
-  function person(kind,color){
+  // characters: three cats and Ahmed
+  function eyes(g,y,z,col,sx=.085){[-1,1].forEach(k=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.055,12,12),new THREE.MeshStandardMaterial({color:col,roughness:.2,emissive:col,emissiveIntensity:.25}));e.position.set(k*sx,y,z);e.scale.z=.6;g.add(e);
+    const pu=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),M(0x050505));pu.position.set(k*sx,y,z+.03);g.add(pu)})}
+  function catHead(o){ // o: {fur, mask, ear, eye, fold, patch}
+    const h=new THREE.Group();
+    const head=new THREE.Mesh(new THREE.SphereGeometry(.27,24,24),M(o.fur,{roughness:.9}));head.scale.set(1.08,.95,1);head.castShadow=true;h.add(head);
+    if(o.mask){const m=new THREE.Mesh(new THREE.SphereGeometry(.2,20,20),M(o.mask,{roughness:.9}));m.position.set(0,-.02,.12);m.scale.set(1,.85,.7);h.add(m)}
+    if(o.patch){const pt=new THREE.Mesh(new THREE.SphereGeometry(.16,16,16),M(o.patch,{roughness:.9}));pt.position.set(.1,.1,.14);pt.scale.set(1,.8,.6);h.add(pt)}
+    const muz=new THREE.Mesh(new THREE.SphereGeometry(.1,16,16),M(o.muzzle||0xfaf6ef,{roughness:.9}));muz.position.set(0,-.08,.22);muz.scale.set(1.3,.8,.7);h.add(muz);
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(.03,8,8),M(0xd97a8a));nose.position.set(0,-.04,.29);h.add(nose);
+    eyes(h,.04,.22,o.eye);
+    const wh=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.7});
+    [-1,1].forEach(k=>[0,1].forEach(j=>{const g=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(k*.08,-.08+j*.03,.28),new THREE.Vector3(k*.32,-.1+j*.07,.24)]);h.add(new THREE.Line(g,wh))}));
+    [-1,1].forEach(k=>{const ear=new THREE.Mesh(new THREE.ConeGeometry(.1,o.fold?.1:.2,4),M(o.ear,{roughness:.9}));
+      if(o.fold){ear.position.set(k*.14,.22,.06);ear.rotation.set(1.1,0,k*-.3)}else{ear.position.set(k*.16,.27,0);ear.rotation.z=k*-.35}
+      ear.castShadow=true;h.add(ear)});
+    return h;
+  }
+  function catBody(fur,dress){
+    const g=new THREE.Group();
+    const bodyM=dress?M(dress,{roughness:.85}):M(fur,{roughness:.9});
+    const body=new THREE.Mesh(new THREE.CylinderGeometry(.24,.36,.72,20),bodyM);body.position.y=.98;body.castShadow=true;g.add(body);
+    const tail=new THREE.Mesh(new THREE.TorusGeometry(.28,.05,8,20,Math.PI*1.1),M(fur,{roughness:.9}));tail.position.set(.25,.75,-.15);tail.rotation.set(0,Math.PI/2,0);g.add(tail);
+    [-1,1].forEach(k=>{const paw=new THREE.Mesh(new THREE.SphereGeometry(.08,10,10),M(fur,{roughness:.9}));paw.position.set(k*.18,1.08,.28);paw.scale.z=1.4;g.add(paw)});
+    return g;
+  }
+  function person(kind){
     const p=new THREE.Group();
-    const bodyCol=kind==="man"?0xf2f2f2:(kind==="dev"?0x1f3d7a:0x111111);
-    const body=new THREE.Mesh(new THREE.CylinderGeometry(.26,.34,.75,16),M(bodyCol,{roughness:.8}));body.position.y=.95;body.castShadow=true;p.add(body);
-    const head=new THREE.Mesh(new THREE.SphereGeometry(.2,20,20),skinM);head.position.y=1.5;head.castShadow=true;p.add(head);
-    if(kind==="man"){
-      const gh=new THREE.Mesh(new THREE.ConeGeometry(.36,.6,20,1,true),M(0xffffff,{side:THREE.DoubleSide,roughness:.9}));gh.position.set(0,1.42,.05);p.add(gh);
-      const cap=new THREE.Mesh(new THREE.SphereGeometry(.215,20,12,0,Math.PI*2,0,Math.PI/2),M(0xffffff,{roughness:.9}));cap.position.y=1.52;p.add(cap);
-      const agal=new THREE.Mesh(new THREE.TorusGeometry(.2,.035,8,24),M(0x111111));agal.rotation.x=Math.PI/2;agal.position.y=1.62;p.add(agal);
-    }else if(kind==="dev"){
-      const cap=new THREE.Mesh(new THREE.SphereGeometry(.215,20,12,0,Math.PI*2,0,Math.PI/2),M(0xff7a1a));cap.position.y=1.55;p.add(cap);
-      const brim=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.03,16,1,false,0,Math.PI),M(0xff7a1a));brim.position.set(0,1.56,-.18);brim.rotation.y=Math.PI/2;p.add(brim);
-    }else{
-      const hij=new THREE.Mesh(new THREE.SphereGeometry(.26,20,20,0,Math.PI*2,0,Math.PI*.72),M(color,{roughness:.85}));hij.position.y=1.5;hij.rotation.x=.35;p.add(hij);
-      const drape=new THREE.Mesh(new THREE.ConeGeometry(.36,.5,20,1,true),M(color,{side:THREE.DoubleSide,roughness:.85}));drape.position.y=1.3;p.add(drape);
+    if(kind==="bukhalaf"){ // Ragdoll cat in white thobe, ghutra and agal
+      p.add(catBody(0xf3e6cf,0xffffff));
+      const hd=catHead({fur:0xf3e6cf,mask:0x7a5a43,ear:0x6b4c38,eye:0x4fa3ff,muzzle:0xf6ecdc});hd.position.y=1.58;p.add(hd);
+      const gh=new THREE.Mesh(new THREE.SphereGeometry(.31,24,16,0,Math.PI*2,0,Math.PI*.55),M(0xffffff,{roughness:.95}));gh.position.y=1.6;gh.rotation.x=-.15;p.add(gh);
+      const drape=new THREE.Mesh(new THREE.ConeGeometry(.42,.6,24,1,true,Math.PI*.15,Math.PI*1.7),M(0xffffff,{side:THREE.DoubleSide,roughness:.95}));drape.position.set(0,1.42,-.05);drape.rotation.y=Math.PI;p.add(drape);
+      const agal=new THREE.Mesh(new THREE.TorusGeometry(.24,.035,8,28),M(0x111111));agal.rotation.x=Math.PI/2-.15;agal.position.y=1.74;p.add(agal);
+      [-1,1].forEach(k=>{const ear=new THREE.Mesh(new THREE.ConeGeometry(.08,.16,4),M(0x6b4c38));ear.position.set(k*.15,1.9,0);ear.rotation.z=k*-.35;p.add(ear)});
+    }else if(kind==="alzatni"){ // Scottish Fold, splash coat, black abaya
+      p.add(catBody(0xd9d4cc,0x0d0d0f));
+      const hd=catHead({fur:0xf7f4ee,patch:0x8d8a86,ear:0x8d8a86,eye:0xe8a838,fold:true});hd.position.y=1.58;p.add(hd);
+      const trim=new THREE.Mesh(new THREE.TorusGeometry(.25,.02,6,24),M(0xe9b872,{metalness:.8,roughness:.3}));trim.rotation.x=Math.PI/2;trim.position.y=1.33;p.add(trim);
+    }else if(kind==="khadija"){ // black and white street cat
+      p.add(catBody(0xffffff,null));
+      const bp=new THREE.Mesh(new THREE.SphereGeometry(.2,14,14),M(0x111111,{roughness:.9}));bp.position.set(-.12,1.1,-.1);bp.scale.set(1,1.2,.9);p.add(bp);
+      const hd=catHead({fur:0x141414,mask:null,ear:0x141414,eye:0x7cd36b,muzzle:0xffffff});hd.position.y=1.58;p.add(hd);
+      const blaze=new THREE.Mesh(new THREE.SphereGeometry(.09,10,10),M(0xffffff,{roughness:.9}));blaze.position.set(0,1.62,.26);blaze.scale.set(.7,1.3,.4);p.add(blaze);
+    }else{ // Ahmed: shirt and trousers
+      const legs=new THREE.Mesh(new THREE.CylinderGeometry(.22,.24,.4,16),M(0x3b3f4a,{roughness:.8}));legs.position.y=.72;p.add(legs);
+      const shirt=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.6,16),M(0x7fb2e0,{roughness:.8}));shirt.position.y=1.15;shirt.castShadow=true;p.add(shirt);
+      const collar=new THREE.Mesh(new THREE.ConeGeometry(.14,.1,3),M(0xf2f2f2));collar.position.set(0,1.42,.12);collar.rotation.x=Math.PI;p.add(collar);
+      const head=new THREE.Mesh(new THREE.SphereGeometry(.2,20,20),M(0x8a5a3c,{roughness:.7}));head.position.y=1.62;head.castShadow=true;p.add(head);
+      const hair=new THREE.Mesh(new THREE.SphereGeometry(.205,20,12,0,Math.PI*2,0,Math.PI*.45),M(0x111111));hair.position.y=1.63;p.add(hair);
+      const mus=new THREE.Mesh(new THREE.BoxGeometry(.14,.03,.03),M(0x111111));mus.position.set(0,1.57,.19);p.add(mus);
+      eyes(p,1.66,.17,0x2a1a10,.07);
     }
     return p;
   }
   const seats={};
   function station(id,x,z,rot,kind,color,two){
     const d=desk(x,z,rot,2.6,two);
-    const p=person(kind,color);p.position.set(0,0,.75);p.rotation.y=Math.PI;d.add(p);
+    const p=person(id);p.position.set(0,0,.85);d.add(p);
     pendant(x,z,0.75);
     const hit=new THREE.Mesh(new THREE.BoxGeometry(2.8,2.2,2.6),new THREE.MeshBasicMaterial({visible:false}));hit.position.set(0,1,.3);hit.userData.id=id;d.add(hit);
     seats[id]={group:d,person:p,hit,phase:Math.random()*6};
@@ -259,7 +293,7 @@ document.getElementById("copy").addEventListener("click",()=>{
   station("bukhalaf",-6.6,-5.6,0,"man",0xffffff,false);
   station("alzatni",-0.6,-0.6,0,"woman",0xb2186a,false);
   station("khadija",3.6,-0.6,0,"woman",0x151515,true);
-  station("ahmed",1.5,4.4,Math.PI,"dev",0xff7a1a,false);
+  station("ahmed",1.5,3.6,0,"dev",0xff7a1a,false);
   // ahmed's bucket
   const bucket=new THREE.Mesh(new THREE.CylinderGeometry(.22,.17,.35,16),M(0x2fa4e7,{roughness:.4}));bucket.position.set(3.2,.18,4.6);bucket.castShadow=true;scene.add(bucket);
   const sponge=new THREE.Mesh(new THREE.BoxGeometry(.22,.1,.14),M(0xffd54f));sponge.position.set(3.2,.42,4.6);scene.add(sponge);
@@ -312,7 +346,7 @@ document.getElementById("copy").addEventListener("click",()=>{
     const t=clock.getElapsedTime();
     if(focusTo){controls.target.lerp(focusTo.target,.08);camera.position.lerp(focusTo.pos,.06);if(camera.position.distanceTo(focusTo.pos)<.05)focusTo=null}
     controls.update();
-    if(!reduce)Object.values(seats).forEach(s=>{s.person.position.y=Math.sin(t*2+s.phase)*.02;s.person.rotation.y=Math.PI+Math.sin(t*.7+s.phase)*.15;
+    if(!reduce)Object.values(seats).forEach(s=>{s.person.position.y=Math.sin(t*2+s.phase)*.02;s.person.rotation.y=Math.sin(t*.7+s.phase)*.2;
       (s.group.userData.screens||[]).forEach(sc=>sc.material.color.setHSL(.07,1,.5+Math.sin(t*3+s.phase)*.05))});
     renderer.render(scene,camera);
     const w=stage.clientWidth,h=stage.clientHeight;
