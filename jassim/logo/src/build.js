@@ -128,27 +128,33 @@ function fullLogo() {
 }
 
 function profileLogo() {
-  // 1024: عدسة باهتة وراء + J (مايك بوم) و A (ترايبود) كبار
-  const c = 512;
-  const s = 3.35;
-  const gJ = G.J_boom, gA = G.A_tripod;
-  const total = gJ.w * s + gA.w * s + 24;
-  const x0 = c - total / 2;
+  // 1024: JA كبار وعريضين، عدسة خفيفة جداً وراهم، وحلقات عريضة
+  const s = 3.25, gapL = 22;
+  const gJ = G.J_bold, gA = G.A_bold;
+  const total = gJ.w * s + gA.w * s + gapL;
+  const x0 = 512 - total / 2;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>${COMMON_DEFS}
     <radialGradient id="bgp" cx="512" cy="512" r="512" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#11214a"/><stop offset=".6" stop-color="#060b1c"/><stop offset="1" stop-color="#000"/>
+      <stop offset="0" stop-color="#13265a"/><stop offset=".7" stop-color="#0A1633"/><stop offset="1" stop-color="#050a18"/>
     </radialGradient>
-    <filter id="ringGlowP" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="ringGlowP" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="metalP" x="-10%" y="-10%" width="120%" height="125%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/>
+      <feFlood flood-color="#120802"/><feComposite in2="d" operator="in" result="outline"/>
+      <feOffset in="d" dx="0" dy="10" result="o"/><feGaussianBlur in="o" stdDeviation="8" result="b"/>
+      <feFlood flood-color="#000" flood-opacity=".8"/><feComposite in2="b" operator="in" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="outline"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
   </defs>
-  <circle cx="512" cy="512" r="508" fill="url(#bgp)"/>
-  <g opacity=".26">${lens(512, 512, 360, { id: 'P' })}</g>
-  <circle cx="512" cy="512" r="398" fill="none" stroke="url(#cuG)" stroke-width="10"/>
-  <circle cx="512" cy="512" r="492" fill="none" stroke="#FFD7AE" stroke-width="12" opacity=".5" filter="url(#ringGlowP)"/>
-  <circle cx="512" cy="512" r="492" fill="none" stroke="#FFF3E4" stroke-width="5"/>
-  <g filter="url(#metal)">
-    ${glyph('J_boom', x0 + (gJ.w * s) / 2, 520, 0, s)}
-    ${glyph('A_tripod', x0 + gJ.w * s + 24 + (gA.w * s) / 2, 520, 0, s)}
+  <circle cx="512" cy="512" r="510" fill="url(#bgp)"/>
+  <g opacity=".16">${lens(512, 512, 330, { id: 'P' })}</g>
+  <circle cx="512" cy="512" r="452" fill="none" stroke="url(#cuG)" stroke-width="26"/>
+  <circle cx="512" cy="512" r="494" fill="none" stroke="#FFD7AE" stroke-width="20" opacity=".55" filter="url(#ringGlowP)"/>
+  <circle cx="512" cy="512" r="494" fill="none" stroke="#FFF3E4" stroke-width="12"/>
+  <g filter="url(#metalP)">
+    ${glyph('J_bold', x0 + (gJ.w * s) / 2, 520, 0, s)}
+    ${glyph('A_bold', x0 + gJ.w * s + gapL + (gA.w * s) / 2, 520, 0, s)}
   </g>
 </svg>`;
 }

@@ -174,6 +174,21 @@ G.A_arm = { w: 116, svg: `
   <circle cx="58" cy="20" r="5.5" fill="${NAVY}"/>
 `};
 
+// نسخ مبسطة وعريضة للبروفايل (تنقرا بحجم ٤٠ بكسل)
+G.J_bold = { w: 96, svg: `
+  ${st('M34,12 H90', 20)}
+  ${st('M66,12 V96 Q66,128 40,128 Q24,128 22,112', 28)}
+  <rect x="2" y="70" width="38" height="52" rx="19" fill="${CU}"/>
+  ${nv('M10,86 H32 M10,100 H32', 5)}
+`};
+G.A_bold = { w: 116, svg: `
+  ${st('M50,30 L16,132', 26)}
+  ${st('M66,30 L100,132', 26)}
+  ${st('M32,98 H84', 18)}
+  <rect x="30" y="8" width="56" height="34" rx="8" fill="${CU}"/>
+  <circle cx="58" cy="25" r="8" fill="${NAVY}"/><rect x="70" y="3" width="10" height="7" rx="2" fill="${CU}"/>
+`};
+
 const DEFS = `
   <linearGradient id="cu" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="30" y2="140">
     <stop offset="0" stop-color="#E8A66B"/>
