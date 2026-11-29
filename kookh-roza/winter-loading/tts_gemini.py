@@ -1,9 +1,9 @@
 """Gemini TTS (Zephyr) for the winter-loading reel -> voice/vo.wav (24 kHz mono). The proxy injects the key."""
 import json, base64, wave, urllib.request, time, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-TEXT = "تجهيز بيبي للشتا… البدي، البنطلون، الجونتيات، والطاقية. جاهز للشتا! قطع تركية ناعمة على بشرته… كوخ روزا، عالي."
+TEXT = "البدي، البنطلون، الجونتيات، والطاقية. جاهز للشتا! قطع تركية، ناعمة على بشرته. اطلبي من الواتساب… كوخ روزا، عالي."
 STYLE = ("Read aloud ONLY the Arabic text after the colon, in a warm, soft, cheerful young Bahraini (Gulf Arabic) "
-         "female voice, like a loving mother, smiling, with a short clear pause after each comma, at a brisk natural pace. "
+         "female voice, like a loving mother, smiling, with a short clear pause after each comma, energetic and upbeat, at a brisk natural pace. "
          "Do not read this instruction. Text: ")
 M = "gemini-2.5-flash-preview-tts"
 body = {"contents": [{"parts": [{"text": STYLE + TEXT}]}],
