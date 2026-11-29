@@ -74,6 +74,8 @@ header h1{margin:0;font-family:var(--mono);font-size:2rem;font-weight:700;letter
   background:var(--out-soft);border:1.5px solid transparent;border-radius:10px;padding:6px}
 .outbox input:focus{border-color:var(--out);outline:none}
 .outbox .err{font-size:.75rem;color:var(--empty);min-height:1em}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.split small{display:block;text-align:center;font-size:.72rem;font-weight:700;letter-spacing:.08em;color:var(--out);margin-bottom:2px}
 .saved{position:absolute;inset-inline-end:12px;bottom:12px;font-size:.7rem;color:var(--accent);font-weight:600}
 
 table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:.95rem}
@@ -187,9 +189,9 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
   <section>
     <h3 id="sumTitle">Today's summary</h3>
     <table>
-      <thead><tr><th>Item</th><th>Bought (all time)</th><th id="thDis">Discharge today</th><th>Left now</th></tr></thead>
+      <thead><tr><th>Item</th><th>Bought (all time)</th><th id="thDis">OS</th><th>NS</th><th>Left now</th></tr></thead>
       <tbody id="tbody"></tbody>
-      <tfoot><tr><td>All items</td><td class="num" id="fIn">0</td><td class="num o" id="fOut">0</td><td class="num b" id="fBal">0</td></tr></tfoot>
+      <tfoot><tr><td>All items</td><td class="num" id="fIn">0</td><td class="num o" id="fOS">0</td><td class="num o" id="fNS">0</td><td class="num b" id="fBal">0</td></tr></tfoot>
     </table>
   </section>
 
@@ -248,7 +250,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     if(!t) $('#pastNote').innerHTML='Entering numbers for <b>'+esc(selLong())+'</b>';
     $('#viewToday').classList.toggle('pastmode', !t);
     $('#sumTitle').textContent = t ? "Today's summary" : 'Summary · '+selShort();
-    $('#thDis').textContent = t ? 'Discharge today' : 'Discharge '+selShort();
+    $('#thDis').textContent = 'OS';
     $('#inTitle').textContent = t ? 'Stock added today' : 'Stock added · '+selShort();
   }
   function paintDate(){
@@ -278,9 +280,10 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
         (state.canWrite?'<button class="plus" data-plus="'+esc(it.id)+'" aria-label="Add stock to '+esc(it.name)+'">+</button>':'')+'</div>'+
         '<div class="stock"><div class="k">In stock</div><div class="n num"></div></div>'+
         '<div class="bar"><i></i></div>'+
-        '<div class="outbox"><label for="out-'+esc(it.id)+'">Discharge</label>'+
-        '<input id="out-'+esc(it.id)+'" class="num" type="number" inputmode="numeric" min="0" step="1" data-out="'+esc(it.id)+'"'+(state.canWrite?'':' readonly')+'>'+
-        '<span class="err"></span></div>'+
+        '<div class="outbox"><label>Discharge</label><div class="split">'+
+        '<div><small>OS</small><input class="num" type="number" inputmode="numeric" min="0" step="1" data-out="'+esc(it.id)+'" data-part="os" aria-label="OS discharge"'+(state.canWrite?'':' readonly')+'></div>'+
+        '<div><small>NS</small><input class="num" type="number" inputmode="numeric" min="0" step="1" data-out="'+esc(it.id)+'" data-part="ns" aria-label="NS discharge"'+(state.canWrite?'':' readonly')+'></div>'+
+        '</div><span class="err"></span></div>'+
       '</div>').join('');
   }
 
@@ -288,6 +291,15 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     let best='';
     for(const m of state.ins){ if(m.itemId!==id||!m.exp||m.exp<today) continue; if(!best||m.exp<best) best=m.exp; }
     return best;
+  }
+  function partsOf(id, day){
+    let os=0, ns=0;
+    for(const o of state.outs){ if(o.itemId!==id||o.date!==day) continue; if(o.os!==undefined){ os+=o.os; ns+=o.ns||0; } else { os+=o.qty; } }
+    return {os, ns};
+  }
+  function setTileParts(tile,id){
+    const tp=partsOf(id, sel);
+    tile.querySelectorAll('[data-part]').forEach(el=>{ el.value=(el.dataset.part==='os'?tp.os:tp.ns)||''; });
   }
   function render(){
     if(!(state.ready.items && state.ready.ins && state.ready.outs)) return;
@@ -298,7 +310,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
       const sig=items.map(i=>i.id+':'+i.name).join('|')+'|'+state.canWrite+'|'+sel;
       if(sig!==state.built){ buildGrid(items); state.built=sig; }
     }
-    let tIn=0,tOut=0,tBal=0; const rows=[];
+    let tIn=0,tOut=0,tBal=0,tOS=0,tNS=0; const rows=[];
     for(const it of items){
       const s=stats(it.id); tIn+=s.inn; tOut+=s.todayOut; tBal+=s.bal;
       const pct = s.inn>0 ? Math.max(0,Math.min(100, s.bal/s.inn*100)) : 0;
@@ -310,14 +322,14 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
         tile.querySelector('.bar i').style.width=pct+'%';
         const ex=nearestExp(it.id); tile.querySelector('.stock .k').textContent='In stock'+(ex?' · expires '+ex:'');
         tile.querySelector('.tagslot').innerHTML = cls==='zero'?'<span class="tag zero">Out</span>':cls==='low'?'<span class="tag low">Low</span>':'';
-        const inp=tile.querySelector('input');
-        if(document.activeElement!==inp) inp.value = s.todayOut ? s.todayOut : '';
-        inp.placeholder='0';
+        if(!tile.querySelector('[data-part]:focus')) setTileParts(tile,it.id);
+        tile.querySelectorAll('[data-part]').forEach(el=>{ el.placeholder='0'; });
       }
-      rows.push('<tr><td class="item">'+esc(it.name)+'</td><td class="num">'+fmt(s.inn)+'</td><td class="num o">'+fmt(s.todayOut)+'</td><td class="num b">'+fmt(s.bal)+'</td></tr>');
+      const tp=partsOf(it.id,sel); tOS+=tp.os; tNS+=tp.ns;
+      rows.push('<tr><td class="item">'+esc(it.name)+'</td><td class="num">'+fmt(s.inn)+'</td><td class="num o">'+fmt(tp.os)+'</td><td class="num o">'+fmt(tp.ns)+'</td><td class="num b">'+fmt(s.bal)+'</td></tr>');
     }
     $('#tbody').innerHTML=rows.join('');
-    $('#fIn').textContent=fmt(tIn); $('#fOut').textContent=fmt(tOut); $('#fBal').textContent=fmt(tBal);
+    $('#fIn').textContent=fmt(tIn); $('#fOS').textContent=fmt(tOS); $('#fNS').textContent=fmt(tNS); $('#fBal').textContent=fmt(tBal);
     $('#shareBtn').hidden=!items.length;
 
     const names=Object.fromEntries(state.items.map(i=>[i.id,i.name]));
@@ -345,14 +357,20 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
 
   async function saveOut(id, inp){
     const tile=inp.closest('.tile'); const err=tile.querySelector('.outbox .err'); err.textContent='';
-    const raw=inp.value.trim(); const qty = raw==='' ? 0 : parseInt(raw,10);
+    const part={};
+    for(const p of ['os','ns']){
+      const raw=tile.querySelector('[data-part="'+p+'"]').value.trim();
+      if(raw!=='' && !/^\d+$/.test(raw)){ err.textContent='Whole number only'; return; }
+      part[p]= raw==='' ? 0 : parseInt(raw,10);
+    }
+    const qty=part.os+part.ns;
     const s=stats(id);
-    if(!(qty>=0) || String(qty)!==String(parseInt(raw||'0',10))){ err.textContent='Whole number only'; return; }
-    if(qty===s.todayOut) return;
+    const cur=partsOf(id, sel);
+    if(cur.os===part.os && cur.ns===part.ns) return;
     const maxToday = s.bal + s.todayOut;
-    if(qty>maxToday){ err.textContent='Only '+fmt(maxToday)+' available'; inp.value=s.todayOut||''; return; }
+    if(qty>maxToday){ err.textContent='Only '+fmt(maxToday)+' available'; setTileParts(tile,id); return; }
     const day=sel; const ref=state.db.doc('outs/'+id+'_'+day);
-    const ok=await guard(async()=>{ if(qty===0) await ref.delete(); else await ref.set({itemId:id, date:day, qty, at:Date.now()}); });
+    const ok=await guard(async()=>{ if(qty===0) await ref.delete(); else await ref.set({itemId:id, date:day, os:part.os, ns:part.ns, qty, at:Date.now()}); });
     if(ok){ const it=state.items.find(i=>i.id===id); toast(it.name+(day===today?'':' ('+selShort()+')')+': discharge '+fmt(qty)+' · left '+fmt(maxToday-qty)); }
   }
 
@@ -377,7 +395,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
       '<label class="hint" for="exp">Expiry date (optional)</label>'+
       '<input id="exp" type="date" style="font:inherit;width:100%;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--fg)">'+
       '<div class="err" id="err"></div>'+
-      '<button class="btn primary" data-addok=""'+esc(id)+'">Add to stock</button>');
+      '<button class="btn primary" data-addok="'+esc(id)+'">Add to stock</button>');
     setTimeout(()=>{ const q=$('#qty'); q && (q.focus(), q.select()); }, 60);
   }
 
@@ -386,7 +404,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     try{ await Promise.all([document.fonts.load('700 40px "IBM Plex Sans"'),document.fonts.load('600 40px "IBM Plex Sans"'),document.fonts.load('700 40px "IBM Plex Mono"')]); }catch(_){}
     const K={bg:'#eef2f0',sf:'#ffffff',s2:'#f4f7f5',ln:'#d9e2dd',fg:'#15201b',mu:'#5d6b64',ac:'#0d7556',acs:'#dcefe7',out:'#b8430f',outs:'#fbe6da',wa:'#a86b00',was:'#fbefd2',em:'#b42318',ems:'#fbe0dd'};
     const F='"IBM Plex Sans", Arial, sans-serif', M='"IBM Plex Mono", Menlo, monospace';
-    const rows=sorted().map(it=>({name:it.name,...stats(it.id)}));
+    const rows=sorted().map(it=>({name:it.name,...stats(it.id),...partsOf(it.id,sel)}));
     const names=Object.fromEntries(state.items.map(i=>[i.id,i.name]));
     const added=state.ins.filter(m=>m.date===sel && names[m.itemId]!==undefined).sort((a,b)=>b.at-a.at);
     const W=1080, P=60, G=30, tw=(W-2*P-G)/2, th=500;
@@ -424,24 +442,29 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
       if(pct>0){ x.fillStyle=barc; rr(x,tx+36,ty+292,Math.max(12,(tw-72)*pct),12,6); x.fill(); }
       x.setLineDash([8,8]); x.strokeStyle=K.ln; x.beginPath(); x.moveTo(tx+36,ty+334); x.lineTo(tx+tw-36,ty+334); x.stroke(); x.setLineDash([]);
       T('DISCHARGE',tx+36,ty+376,'600 26px '+F,K.out);
-      x.fillStyle=K.outs; rr(x,tx+36,ty+394,tw-72,80,20); x.fill();
-      T(fmt(r.todayOut),tx+tw/2,ty+452,'700 50px '+F,K.out,'center');
+      const bw=(tw-72-16)/2;
+      [['OS',r.os],['NS',r.ns]].forEach(([lab,v],q)=>{ const bx=tx+36+q*(bw+16);
+        x.fillStyle=K.outs; rr(x,bx,ty+394,bw,80,20); x.fill();
+        T(lab,bx+18,ty+442,'700 22px '+F,K.out);
+        T(fmt(v),bx+bw/2+16,ty+450,'700 44px '+F,K.out,'center'); });
     });
     // summary table
     T("TODAY'S SUMMARY",P,ySum+30,'600 26px '+F,K.mu);
-    const ty0=ySum+60, cw=W-2*P, cIn=P+cw*0.48, cDis=P+cw*0.74, cRem=P+cw-36;
+    const ty0=ySum+60, cw=W-2*P, cIn=P+cw*0.42, cOS=P+cw*0.60, cNS=P+cw*0.77, cRem=P+cw-36;
     x.save(); rr(x,P,ty0,cw,tableH,30); x.fillStyle=K.sf; x.fill(); x.clip();
     x.fillStyle=K.s2; x.fillRect(P,ty0,cw,70); x.fillRect(P,ty0+tableH-80,cw,80);
     x.fillStyle=K.ln; for(let k=0;k<=rows.length;k++){ x.fillRect(P,ty0+70+k*80-1,cw,2); }
     x.restore(); x.strokeStyle=K.ln; x.lineWidth=2; rr(x,P,ty0,cw,tableH,30); x.stroke();
-    ['ITEM','BOUGHT',isToday()?'DISCHARGE TODAY':'DISCHARGE','LEFT NOW'].forEach((h,j)=>T(h,[P+36,cIn,cDis,cRem][j],ty0+45,'600 24px '+F,K.mu,j?'right':'left'));
-    let tI=0,tD=0,tB=0;
-    rows.forEach((r,k)=>{ const yy=ty0+70+k*80+52; tI+=r.inn; tD+=r.todayOut; tB+=r.bal;
+    ['ITEM','BOUGHT','OS','NS','LEFT NOW'].forEach((h,j)=>T(h,[P+36,cIn,cOS,cNS,cRem][j],ty0+45,'600 24px '+F,K.mu,j?'right':'left'));
+    let tI=0,tO=0,tN=0,tB=0;
+    rows.forEach((r,k)=>{ const yy=ty0+70+k*80+52; tI+=r.inn; tO+=r.os; tN+=r.ns; tB+=r.bal;
       T(r.name,P+36,yy,'700 34px '+M,K.fg); T(fmt(r.inn),cIn,yy,'400 32px '+F,K.fg,'right');
-      T(fmt(r.todayOut),cDis,yy,'600 32px '+F,K.out,'right'); T(fmt(r.bal),cRem,yy,'700 32px '+F,K.fg,'right'); });
+      T(fmt(r.os),cOS,yy,'600 32px '+F,K.out,'right'); T(fmt(r.ns),cNS,yy,'600 32px '+F,K.out,'right');
+      T(fmt(r.bal),cRem,yy,'700 32px '+F,K.fg,'right'); });
     const fy=ty0+tableH-28;
     T('All items',P+36,fy,'700 32px '+F,K.fg); T(fmt(tI),cIn,fy,'700 32px '+F,K.fg,'right');
-    T(fmt(tD),cDis,fy,'700 32px '+F,K.out,'right'); T(fmt(tB),cRem,fy,'700 32px '+F,K.fg,'right');
+    T(fmt(tO),cOS,fy,'700 32px '+F,K.out,'right'); T(fmt(tN),cNS,fy,'700 32px '+F,K.out,'right');
+    T(fmt(tB),cRem,fy,'700 32px '+F,K.fg,'right');
     // stock added today
     T(isToday()?'STOCK ADDED TODAY':'STOCK ADDED THIS DAY',P,yLog+30,'600 26px '+F,K.mu);
     const ly=yLog+60;
@@ -459,11 +482,12 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
   function shareText(){
     const d=new Date();
     if(view==='month'){ const {mi,items,rows,tot}=monthData();
-      return 'Alf3 · '+mi.name+' · Discharge\nDate | '+items.map(i=>i.name).join(' | ')+'\n'+
-        rows.filter(r=>!r.future).map(r=>pad(r.d)+' '+r.wd+' | '+r.vals.map(fmt).join(' | ')).join('\n')+
-        '\nMonth total | '+tot.map(fmt).join(' | '); }
+      const fo=items.map((_,j)=>rows.reduce((a,r)=>a+r.parts[j].os,0)), fn=items.map((_,j)=>rows.reduce((a,r)=>a+r.parts[j].ns,0));
+      return 'Alf3 · '+mi.name+' · Discharge\nDate | '+items.map(i=>i.name+' OS | '+i.name+' NS').join(' | ')+'\n'+
+        rows.filter(r=>!r.future).map(r=>pad(r.d)+' '+r.wd+' | '+r.parts.map(p=>fmt(p.os)+' | '+fmt(p.ns)).join(' | ')).join('\n')+
+        '\nMonth total | '+items.map((_,j)=>fmt(fo[j])+' | '+fmt(fn[j])).join(' | '); }
     return 'Alf3 · '+keyDate(sel).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'\n'+
-      sorted().map(it=>{const s=stats(it.id); return it.name+': discharge '+fmt(s.todayOut)+' · remaining '+fmt(s.bal);}).join('\n');
+      sorted().map(it=>{const s=stats(it.id), p=partsOf(it.id,sel); return it.name+': OS '+fmt(p.os)+' · NS '+fmt(p.ns)+' · left '+fmt(s.bal);}).join('\n');
   }
   let shotBlob=null;
   // ---------- monthly view ----------
@@ -475,12 +499,12 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
   }
   function monthData(){
     const mi=monthInfo(), items=sorted(), map={};
-    for(const o of state.outs) map[o.itemId+'|'+o.date]=o.qty;
+    for(const o of state.outs) map[o.itemId+'|'+o.date]={qty:o.qty, os:(o.os!==undefined?o.os:o.qty), ns:(o.os!==undefined?(o.ns||0):0)};
     const tot=items.map(()=>0), rows=[];
     for(let d=1; d<=mi.days; d++){
       const key=mi.y+'-'+pad(mi.m+1)+'-'+pad(d), dt=new Date(mi.y, mi.m, d);
-      const vals=items.map((it,j)=>{ const v=map[it.id+'|'+key]||0; tot[j]+=v; return v; });
-      rows.push({d, key, wd:dt.toLocaleDateString('en-GB',{weekday:'short'}), dow:dt.getDay(), vals, future:key>today, now:key===today});
+      const vals=items.map((it,j)=>{ const v=(map[it.id+'|'+key]||{qty:0}).qty; tot[j]+=v; return v; });
+      rows.push({d, key, wd:dt.toLocaleDateString('en-GB',{weekday:'short'}), dow:dt.getDay(), vals, parts:items.map(it=>map[it.id+'|'+key]||{qty:0,os:0,ns:0}), future:key>today, now:key===today});
     }
     return {mi, items, rows, tot};
   }
@@ -488,13 +512,14 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     if(!(state.ready.items && state.ready.outs)) return;
     const {mi,items,rows,tot}=monthData();
     $('#mName').textContent=mi.name; $('#mNext').disabled = mOff>=0;
-    $('#mHeadRow').innerHTML='<th>Date</th>'+items.map(i=>'<th>'+esc(i.name)+'</th>').join('');
+    $('#mHeadRow').innerHTML='<th>Date</th>'+items.map(i=>'<th>'+esc(i.name)+' OS</th><th>'+esc(i.name)+' NS</th>').join('');
     $('#mBody').innerHTML=rows.map(r=>{
       const cls=(r.now?'now':r.future?'future':(r.dow===5||r.dow===6)?'fri':'')+(r.future?'':' pick')+(r.key===sel&&!r.now?' sel':'');
       return '<tr class="'+cls+'"'+(r.future?'':' data-day="'+r.key+'"')+'><td class="d"><b class="num">'+pad(r.d)+'</b> '+r.wd+'</td>'+
-        r.vals.map(v=> r.future ? '<td class="z">·</td>' : v ? '<td class="num v">'+fmt(v)+'</td>' : '<td class="num z">0</td>').join('')+'</tr>';
+        r.parts.map(p=> r.future ? '<td class="z">·</td><td class="z">·</td>' : [p.os,p.ns].map(v=> v ? '<td class="num v">'+fmt(v)+'</td>' : '<td class="num z">0</td>').join('')).join('')+'</tr>';
     }).join('');
-    $('#mFoot').innerHTML='<td>Month total</td>'+tot.map(v=>'<td class="num v">'+fmt(v)+'</td>').join('');
+    const fo=items.map((_,j)=>rows.reduce((s,r)=>s+r.parts[j].os,0)), fn=items.map((_,j)=>rows.reduce((s,r)=>s+r.parts[j].ns,0));
+    $('#mFoot').innerHTML='<td>Month total</td>'+items.map((_,j)=>'<td class="num v">'+fmt(fo[j])+'</td><td class="num v">'+fmt(fn[j])+'</td>').join('');
   }
   function setView(v){
     view=v;
@@ -511,7 +536,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     const K={bg:'#eef2f0',sf:'#ffffff',s2:'#f4f7f5',ln:'#d9e2dd',fg:'#15201b',mu:'#5d6b64',out:'#b8430f',outs:'#fbe6da',fade:'#b9c6c0'};
     const F='"IBM Plex Sans", Arial, sans-serif', M='"IBM Plex Mono", Menlo, monospace';
     const {mi,items,rows,tot}=monthData();
-    const W=1080, P=60, cw=W-2*P, y0=300, hh=72, rh=56, fh=80;
+    const W=1080, P=60, cw=W-2*P, y0=300, hh=104, rh=56, fh=80;
     const H=y0+hh+rows.length*rh+fh+70;
     const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
     const T=(s,X,Y,font,col,al)=>{ x.font=font; x.fillStyle=col; x.textAlign=al||'left'; x.fillText(s,X,Y); };
@@ -521,7 +546,7 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     T(mi.name,P,200,'700 44px '+F,K.fg);
     T('DISCHARGE PER DAY',P,248,'600 26px '+F,K.out);
     T('Updated '+d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · '+pad(d.getHours())+':'+pad(d.getMinutes()),W-P,130,'600 28px '+F,K.mu,'right');
-    const colW=(cw-300)/Math.max(1,items.length), cx=j=>P+300+colW*(j+.5);
+    const DC=210, colW=(cw-DC)/Math.max(1,items.length*2), cx=c2=>P+DC+colW*(c2+.5);
     const tH=hh+rows.length*rh+fh;
     x.save(); rr(x,P,y0,cw,tH,30); x.fillStyle=K.sf; x.fill(); x.clip();
     x.fillStyle=K.s2; x.fillRect(P,y0,cw,hh); x.fillRect(P,y0+tH-fh,cw,fh);
@@ -531,19 +556,22 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
       x.fillStyle=K.ln; x.fillRect(P,ry-1,cw,1.5); });
     x.fillStyle=K.ln; x.fillRect(P,y0+tH-fh-1,cw,2);
     x.restore(); x.strokeStyle=K.ln; x.lineWidth=2; rr(x,P,y0,cw,tH,30); x.stroke();
-    T('DATE',P+32,y0+46,'600 24px '+F,K.mu);
-    items.forEach((it,j)=>T(it.name,cx(j),y0+48,'700 34px '+M,K.fg,'center'));
+    T('DATE',P+32,y0+80,'600 24px '+F,K.mu);
+    items.forEach((it,j)=>{ T(it.name,(cx(2*j)+cx(2*j+1))/2,y0+44,'700 34px '+M,K.fg,'center');
+      T('OS',cx(2*j),y0+86,'700 20px '+F,K.out,'center'); T('NS',cx(2*j+1),y0+86,'700 20px '+F,K.out,'center');
+      if(j){ x.fillStyle=K.ln; x.fillRect(P+DC+colW*2*j-1,y0+14,2,hh+rows.length*rh+fh-28); } });
     rows.forEach((r,k)=>{ const by=y0+hh+k*rh+38;
       const dc=r.future?K.fade:K.fg;
       T(pad(r.d),P+32,by,'600 28px '+F,r.now?K.out:dc);
       T(r.wd,P+84,by,'400 26px '+F,r.future?K.fade:K.mu);
-      r.vals.forEach((v,j)=>{
-        if(r.future) T('·',cx(j),by,'400 28px '+F,K.fade,'center');
-        else T(fmt(v),cx(j),by,(v?'700':'400')+' 28px '+F,v?K.out:K.fade,'center'); });
+      r.parts.forEach((p,j)=>[p.os,p.ns].forEach((v,q)=>{
+        if(r.future) T('·',cx(2*j+q),by,'400 26px '+F,K.fade,'center');
+        else T(fmt(v),cx(2*j+q),by,(v?'700':'400')+' 26px '+F,v?K.out:K.fade,'center'); }));
     });
     const fy=y0+tH-28;
-    T('Month total',P+32,fy,'700 32px '+F,K.fg);
-    tot.forEach((v,j)=>T(fmt(v),cx(j),fy,'700 32px '+F,K.out,'center'));
+    T('Total',P+32,fy,'700 30px '+F,K.fg);
+    items.forEach((_,j)=>{ const so=rows.reduce((a,r)=>a+r.parts[j].os,0), sn=rows.reduce((a,r)=>a+r.parts[j].ns,0);
+      T(fmt(so),cx(2*j),fy,'700 28px '+F,K.out,'center'); T(fmt(sn),cx(2*j+1),fy,'700 28px '+F,K.out,'center'); });
     return c;
   }
 
@@ -621,8 +649,9 @@ h3{margin:0 0 8px;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;
     const onErr=()=>{ clearTimeout(timer); banner.textContent='Could not load the data. Reopen the page.'; banner.hidden=false; };
     db.collection('items').onSnapshot(s=>{ state.items=s.docs.map(d=>({id:d.id,...d.data()})); state.ready.items=true; settle(s); render(); }, onErr);
     db.collection('ins').onSnapshot(s=>{ state.ins=s.docs.map(d=>{const x=d.data(); return {id:d.id,itemId:x.itemId,qty:Number(x.qty)||0,date:x.date,at:x.at||0,exp:x.exp||''};}); state.ready.ins=true; settle(s); render(); }, onErr);
-    db.collection('outs').onSnapshot(s=>{ state.outs=s.docs.map(d=>{const x=d.data(); return {id:d.id,itemId:x.itemId,qty:Number(x.qty)||0,date:x.date};}); state.ready.outs=true; settle(s); render(); }, onErr);
+    db.collection('outs').onSnapshot(s=>{ state.outs=s.docs.map(d=>{const x=d.data(); return {id:d.id,itemId:x.itemId,qty:Number(x.qty)||0,date:x.date,os:x.os,ns:x.ns};}); state.ready.outs=true; settle(s); render(); }, onErr);
   }
   boot();
 })();
 </script>
+
