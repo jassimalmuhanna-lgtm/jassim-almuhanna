@@ -1,6 +1,6 @@
 # Audio for winter-loading reel (numpy only): Gemini Zephyr VO + soft generated music box score + SFX synced to voice word times.
 import numpy as np, wave, subprocess, os, json
-HERE=os.path.dirname(os.path.abspath(__file__)); SR=48000; DUR=11.5; N=int(SR*DUR)
+HERE=os.path.dirname(os.path.abspath(__file__)); SR=48000; DUR=12.0; N=int(SR*DUR)
 rng=np.random.default_rng(7)
 TM=json.load(open(os.path.join(HERE,'voice','times.json'))); VO=0.08
 LAND={k:TM[k]+VO+0.08 for k in ['body','pants','mitt','hat']}
@@ -59,7 +59,7 @@ while t0<DUR-0.6:
     for k in range(4): add(mus,pluck(root-24 if k%2==0 else root-17,.45,.9),t0+k*B,1,-.1)
     for k,m in enumerate(MEL[bar%4]): add(mus,mbox(m+12 if bar>=4 else m,.9,.75),t0+k*B+(B/2 if k%2 else 0)*0,1,-.25)
     t0+=4*B; bar+=1
-mus[int(10.4*SR):]*=np.linspace(1,0,N-int(10.4*SR))[:,None]**1.5
+mus[int(11.0*SR):]*=np.linspace(1,0,N-int(11.0*SR))[:,None]**1.5
 # sfx synced to voice
 pct=[0,30,60,80,100]; prev=0
 for k,name in enumerate(['body','pants','mitt','hat']):
@@ -71,10 +71,10 @@ add(fx,ding(),H,1.1,0); add(fx,shimmer(1.8),H+.05,1,0)
 add(fx,shimmer(1.0),TM['ready']+VO,.45,0)
 add(fx,pop(.6),TM['turkish']+VO,1,0)
 for j in range(3): add(fx,tick(.9),TM['soft']+VO+j*.22,1,0)
-WIPE=TM['whats']+VO-0.45
-add(fx,whoosh(.5),WIPE-.05,.8,0); add(fx,pop(1.1),TM['whats']+VO-0.1+.12,1,0); add(fx,ding()*.5,TM['whats']+VO-0.1,1,0)
+WIPE=TM['visit']+VO-0.45
+add(fx,whoosh(.5),WIPE-.05,.8,0); add(fx,pop(1.0),TM['visit']+VO,1,0); add(fx,pop(1.1),TM['visit']+VO+.3,1,0)
+add(fx,ding()*.5,TM['whats']+VO,1,0); add(fx,pop(.8),TM['whats']+VO+.05,1,0)
 add(fx,shimmer(1.4),TM['kookh']+VO,.7,0)
-add(fx,pop(.7),TM['aali']+VO+.1,1,0)
 # narration
 src=os.path.join(HERE,'voice','vo_final.wav'); v48=os.path.join(HERE,'voice','vo48.wav')
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i',src,'-ar',str(SR),'-ac','1',v48],check=True)

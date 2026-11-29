@@ -32,7 +32,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#FFF9F2
 #end{position:absolute;inset:0;background:#FFF9F2;clip-path:circle(0px at 540px 900px)}
 #logoC{position:absolute;left:250px;top:430px;width:580px;height:580px;border-radius:50%;background:#fff;border:14px solid #BFE3E0;box-shadow:0 18px 0 #A9D9D6;overflow:hidden}
 #logoC img{width:100%;height:100%;object-fit:cover;transform:scale(1.04)}
-#e1{position:absolute;left:0;right:0;top:1120px;text-align:center;font-family:'Baloo';font-weight:800;font-size:72px;color:#0F5C63}
+#e1{position:absolute;left:0;right:0;top:1100px;text-align:center;font-family:'Baloo';font-weight:800;font-size:86px;color:#0F5C63}
 #e1 b{color:#E8857A;margin:0 18px}
 #e2{position:absolute;left:0;right:0;top:1290px;text-align:center}
 #e2 span{display:inline-block;font-family:'Baloo';font-weight:800;font-size:76px;color:#fff;background:#0F5C63;border-radius:70px;padding:14px 70px 22px;box-shadow:0 12px 0 #0B4A50}
@@ -61,16 +61,16 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#FFF9F2
  <div id="end">
   <svg id="endfx" width="1080" height="1920" style="position:absolute;left:0;top:0"></svg>
   <div id="logoC"><img src="logo.png"></div>
-  <div id="e1">من تركيا<b>·</b>ناعم على بشرته</div>
+  <div id="e1"><svg width="62" height="80" viewBox="-30 -40 60 80" style="vertical-align:-8px;margin-left:16px"><path d="M0,38 C-8,22 -26,4 -26,-12 A26,26 0 0 1 26,-12 C26,4 8,22 0,38Z" fill="#E8857A"/><circle cy="-12" r="10" fill="#FFF9F2"/></svg>زورينا في عالي</div>
   <div id="e2"><span>اطلبي من الواتساب</span></div>
   <div id="e3">36660824</div>
-  <div id="e4">كوخ روزا · عالي، البحرين</div>
+  <div id="e4">كوخ روزا · من تركيا، ناعم على بشرته</div>
  </div>
 </div>
 <script>
-const TM={"body": 0.0, "pants": 0.854, "mitt": 1.873, "hat": 3.175, "ready": 4.23, "turkish": 5.541, "soft": 6.552, "whats": 7.991, "kookh": 9.275, "aali": 10.098};
+const TM={"body": 0.0, "pants": 0.89, "mitt": 1.963, "hat": 2.812, "ready": 3.795, "turkish": 5.087, "soft": 6.241, "visit": 7.686, "whats": 8.93, "kookh": 10.462};
 const VO=0.08; const L={}; for(const k of ['body','pants','mitt','hat']) L[k]=TM[k]+VO+0.08;
-const FULL=L.hat+0.38, READY=TM.ready+VO, TURK=TM.turkish+VO, SOFT=TM.soft+VO, WHATS=TM.whats+VO, KOOKH=TM.kookh+VO, AALI=TM.aali+VO, WIPE=WHATS-0.45;
+const FULL=L.hat+0.38, READY=TM.ready+VO, TURK=TM.turkish+VO, SOFT=TM.soft+VO, WHATS=TM.whats+VO, KOOKH=TM.kookh+VO, VISIT=TM.visit+VO, WIPE=VISIT-0.45;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)); const seg=(t,a,b)=>cl((t-a)/(b-a));
 const eo=x=>1-Math.pow(1-x,3); const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const eob=x=>{const c1=1.9,c3=c1+1;return x<=0?0:1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
@@ -79,9 +79,9 @@ const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const K=1.86, s1=K/6, s2=K/6/1.3;
 const P={
  pants:{w:2036*s2,h:2596*s2,x:500,y:930,rot:-10,z:1,name:'البنطلون',lx:800,ly:1520},
- body:{w:1944*s1,h:1834*s1,x:105,y:640,rot:-4,z:2,name:'البدي',lx:95,ly:600},
- mitt:{w:748*s1,h:884*s1,x:150,y:1250,rot:-12,z:3,name:'الجونتيات',lx:110,ly:1525},
- hat:{w:902*s2,h:1032*s2,x:0,y:0,rot:-8,z:4,name:'الطاقية',lx:790,ly:860},
+ body:{w:1944*s1,h:1834*s1,x:105,y:640,rot:-4,z:2,name:'البادي',lx:95,ly:600},
+ mitt:{w:748*s1,h:884*s1,x:150,y:1250,rot:-12,z:3,name:'الجراب',lx:110,ly:1525},
+ hat:{w:902*s2,h:1032*s2,x:0,y:0,rot:-8,z:4,name:'القبعة',lx:790,ly:860},
 };
 // hat sits exactly where it was on the pants in the source frame (offset 862,136 cut px), rotated with the pants
 (()=>{const p=P.pants,h=P.hat; const ox=862*s2, oy=136*s2; const cx=p.x+p.w/2, cy=p.y+p.h; // pants pivot (50% 100%)
@@ -114,7 +114,7 @@ function burst(t,t0,cx,cy,n,seed,spd=1){ let s=''; const u=t-t0; if(u<0||u>2.4) 
  return s;}
 function render(t){
  // Ken Burns slow push-in
- const kb=1+0.04*eio(cl(t/11.5));
+ const kb=1+0.04*eio(cl(t/12));
  // micro camera shake on each landing
  let sx=0,sy=0; ORDER.forEach((k,i)=>{const u=t-L[k]; if(u>0&&u<.4){const A=(k==='hat'?9:7)*Math.exp(-u/.09); sx+=A*Math.sin(u*2*Math.PI*17+i); sy+=A*Math.cos(u*2*Math.PI*13+i);} });
  document.getElementById('world').style.transform=`translate(${sx}px,${sy}px) scale(${kb})`;
@@ -160,13 +160,13 @@ function render(t){
  // end card: circle wipe from the set
  const wp=eio(seg(t,WIPE,WIPE+0.5)); document.getElementById('end').style.clipPath=`circle(${wp*1250}px at 540px 1000px)`;
  const lc=document.getElementById('logoC'); const lgp=seg(t,WIPE+0.05,WIPE+0.5); lc.style.transform=`scale(${0.3+0.7*eob(lgp)}) rotate(${(1-eob(lgp))*-20}deg)`; lc.style.opacity=cl(lgp*4); const kb2=t>KOOKH?1+0.07*Math.sin(cl((t-KOOKH)/0.35)*Math.PI):1; lc.style.transform+=` scale(${kb2})`;
- const e1=seg(t,WIPE+0.25,WIPE+0.6), e2=seg(t,WHATS-0.1,WHATS+0.3), e3=seg(t,WHATS+0.25,WHATS+0.6), e4=seg(t,AALI-0.05,AALI+0.3);
- document.getElementById('e1').style.cssText=`opacity:${cl(e1*3)};transform:translateY(${(1-eo(e1))*40}px)`;
- const pulse=t>WHATS+0.4?1+0.035*Math.sin((t-WHATS-0.4)*6):1;
+ const e1=seg(t,VISIT-0.05,VISIT+0.3), e2=seg(t,VISIT+0.25,VISIT+0.6), e3=seg(t,VISIT+0.45,VISIT+0.8), e4=seg(t,KOOKH-0.05,KOOKH+0.3);
+ document.getElementById('e1').style.cssText=`opacity:${cl(e1*3)};transform:translateY(${(1-eob(e1))*50}px) scale(${0.7+0.3*eob(e1)})`;
+ const wh=t>WHATS?Math.exp(-(t-WHATS)/0.25)*Math.sin((t-WHATS)*30):0; const pulse=(t>VISIT+0.6?1+0.03*Math.sin((t-VISIT-0.6)*6):1)*(1+0.10*Math.abs(wh));
  document.getElementById('e2').style.cssText=`opacity:${cl(e2*3)};transform:scale(${(0.5+0.5*eob(e2))*pulse})`;
  document.getElementById('e3').style.cssText=`opacity:${cl(e3*3)*0.85};transform:translateY(${(1-eo(e3))*30}px)`;
  document.getElementById('e4').style.cssText=`opacity:${cl(e4*3)};transform:translateY(${(1-eo(e4))*30}px)`;
- document.getElementById('endfx').innerHTML=deco(t+3).replace(/opacity="([0-9.]+)"/g,(m,a)=>`opacity="${(+a*2.2).toFixed(2)}"`)+burst(t,WHATS-0.1,540,1350,26,900,.7);
+ document.getElementById('endfx').innerHTML=deco(t+3).replace(/opacity="([0-9.]+)"/g,(m,a)=>`opacity="${(+a*2.2).toFixed(2)}"`)+burst(t,WHATS,540,1330,26,900,.7);
 }
 render(0);
 </script>
