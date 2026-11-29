@@ -8,15 +8,15 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#FFF9F2
 #world{position:absolute;inset:0;transform-origin:50% 55%}
 .abs{position:absolute}
 #bgdeco{position:absolute;inset:0}
-#title{position:absolute;left:0;right:0;top:150px;text-align:center;font-family:'Baloo';font-weight:800;font-size:104px;color:#0F5C63;line-height:1.1;direction:rtl}
+#title{position:absolute;z-index:50;left:0;right:0;top:150px;text-align:center;font-family:'Baloo';font-weight:800;font-size:104px;color:#0F5C63;line-height:1.1;direction:rtl}
 #title .w{display:inline-block;margin:0 10px}
-#ready{position:absolute;left:0;right:0;top:140px;text-align:center;font-family:'Baloo';font-weight:800;font-size:118px;color:#0F5C63;opacity:0;direction:rtl}
+#ready{position:absolute;z-index:50;left:0;right:0;top:140px;text-align:center;font-family:'Baloo';font-weight:800;font-size:118px;color:#0F5C63;opacity:0;direction:rtl}
 #ready svg{vertical-align:middle;margin-right:14px}
-#barwrap{position:absolute;left:110px;width:860px;top:330px;height:84px}
+#barwrap{position:absolute;z-index:50;left:110px;width:860px;top:330px;height:84px}
 #track{position:absolute;inset:0;border-radius:42px;background:#BFE3E0;box-shadow:inset 0 5px 0 rgba(15,92,99,.12),0 10px 0 #A9D9D6}
 #fill{position:absolute;right:8px;top:8px;bottom:8px;border-radius:34px;background:linear-gradient(270deg,#0F5C63 0%,#3E8C8C 45%,#F2A9A0 100%);overflow:hidden;min-width:0}
 #shine{position:absolute;top:0;bottom:0;width:160px;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.65) 50%,rgba(255,255,255,0) 100%)}
-#pct{position:absolute;top:428px;left:0;right:0;text-align:center;font-family:'Baloo';font-weight:800;font-size:86px;line-height:1.2;color:#E8857A;direction:rtl}
+#pct{position:absolute;z-index:50;top:428px;left:0;right:0;text-align:center;font-family:'Baloo';font-weight:800;font-size:86px;line-height:1.2;color:#E8857A;direction:rtl}
 #pct small{font-size:44px;color:#0F5C63;opacity:.75;margin-right:22px;font-weight:700}
 #card{position:absolute;left:60px;top:560px;width:960px;height:1060px;border-radius:70px;background:linear-gradient(180deg,#E3F3F1 0%,#D3ECE9 100%);border:6px solid #A9D9D6;box-shadow:0 16px 0 #BFE3E0}
 .piece{position:absolute;transform-origin:50% 100%}
@@ -24,7 +24,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#FFF9F2
 .ghost{position:absolute}
 .shadow{position:absolute;border-radius:50%;background:radial-gradient(ellipse at center,rgba(15,92,99,.38) 0%,rgba(15,92,99,.12) 55%,rgba(15,92,99,0) 72%)}
 .lbl{position:absolute;font-family:'Baloo';font-weight:800;font-size:44px;color:#0F5C63;background:#fff;border:5px solid #F2A9A0;border-radius:40px;padding:2px 30px 6px;white-space:nowrap;box-shadow:0 7px 0 #F2A9A0;transform-origin:50% 50%}
-#sub{position:absolute;left:0;right:0;top:1655px;text-align:center;opacity:0}
+#sub{position:absolute;z-index:50;left:0;right:0;top:1655px;text-align:center;opacity:0}
 #sub span{display:inline-block;font-family:'Baloo';font-weight:800;font-size:58px;color:#fff;background:#0F5C63;border-radius:50px;padding:8px 46px 14px;box-shadow:0 10px 0 #0B4A50}
 #fx{position:absolute;left:0;top:0;pointer-events:none}
 #end{position:absolute;inset:0;background:#FFF9F2;clip-path:circle(0px at 540px 900px)}
@@ -47,7 +47,7 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#FFF9F2
   <div id="ready"><span>جاهز للشتا</span><svg width="110" height="100" viewBox="-0.62 -0.66 1.24 1.25"><path fill="#F2A9A0" stroke="#E8857A" stroke-width="0.06" d="M0,-0.2 C0,-0.6 -0.55,-0.62 -0.55,-0.18 C-0.55,0.15 -0.15,0.35 0,0.55 C0.15,0.35 0.55,0.15 0.55,-0.18 C0.55,-0.62 0,-0.6 0,-0.2Z"/></svg></div>
   <div id="barwrap"><div id="track"></div><div id="fill"><div id="shine"></div></div></div>
   <div id="pct"></div>
-  <div id="cam" class="abs" style="inset:0">
+  <div id="cam" class="abs" style="inset:0;z-index:10">
    <div id="card"></div>
    <div id="pieces"></div>
   </div>
