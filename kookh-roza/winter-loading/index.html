@@ -24,8 +24,10 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#FFF9F2
 .ghost{position:absolute}
 .shadow{position:absolute;border-radius:50%;background:radial-gradient(ellipse at center,rgba(15,92,99,.38) 0%,rgba(15,92,99,.12) 55%,rgba(15,92,99,0) 72%)}
 .lbl{position:absolute;font-family:'Baloo';font-weight:800;font-size:44px;color:#0F5C63;background:#fff;border:5px solid #F2A9A0;border-radius:40px;padding:2px 30px 6px;white-space:nowrap;box-shadow:0 7px 0 #F2A9A0;transform-origin:50% 50%}
-#sub{position:absolute;z-index:50;left:0;right:0;top:1655px;text-align:center;opacity:0}
-#sub span{display:inline-block;font-family:'Baloo';font-weight:800;font-size:58px;color:#fff;background:#0F5C63;border-radius:50px;padding:8px 46px 14px;box-shadow:0 10px 0 #0B4A50}
+#sub{position:absolute;z-index:50;left:0;right:0;top:350px;text-align:center;opacity:0}
+#soft{position:absolute;z-index:50;left:0;right:0;top:1690px;text-align:center;direction:rtl;font-family:'Baloo';font-weight:800;font-size:96px;color:#E8857A}
+#soft .sw{display:inline-block;margin:0 14px;opacity:0;text-shadow:0 6px 0 #FBE0DB}
+#sub span{display:inline-block;font-family:'Baloo';font-weight:800;font-size:72px;color:#fff;background:#0F5C63;border-radius:50px;padding:8px 46px 14px;box-shadow:0 10px 0 #0B4A50}
 #fx{position:absolute;left:0;top:0;pointer-events:none}
 #end{position:absolute;inset:0;background:#FFF9F2;clip-path:circle(0px at 540px 900px)}
 #logoC{position:absolute;left:250px;top:430px;width:580px;height:580px;border-radius:50%;background:#fff;border:14px solid #BFE3E0;box-shadow:0 18px 0 #A9D9D6;overflow:hidden}
@@ -47,11 +49,13 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#FFF9F2
   <div id="ready"><span>جاهز للشتا</span><svg width="110" height="100" viewBox="-0.62 -0.66 1.24 1.25"><path fill="#F2A9A0" stroke="#E8857A" stroke-width="0.06" d="M0,-0.2 C0,-0.6 -0.55,-0.62 -0.55,-0.18 C-0.55,0.15 -0.15,0.35 0,0.55 C0.15,0.35 0.55,0.15 0.55,-0.18 C0.55,-0.62 0,-0.6 0,-0.2Z"/></svg></div>
   <div id="barwrap"><div id="track"></div><div id="fill"><div id="shine"></div></div></div>
   <div id="pct"></div>
-  <div id="cam" class="abs" style="inset:0;z-index:10">
+  <div id="cam" class="abs" style="inset:0;z-index:10;clip-path:inset(548px 0 0 0)">
    <div id="card"></div>
    <div id="pieces"></div>
+   <svg id="burst" width="1080" height="1920" style="position:absolute;left:0;top:0;z-index:15"></svg>
   </div>
-  <div id="sub"><span>من تركيا · ناعم على بشرته</span></div>
+  <div id="sub"><span>قطع تركية</span></div>
+  <div id="soft"><span class="sw">ناعمة</span><span class="sw">على</span><span class="sw">بشرته</span></div>
  </div>
  <svg id="fx" width="1080" height="1920"></svg>
  <div id="end">
@@ -64,9 +68,9 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#FFF9F2
  </div>
 </div>
 <script>
-const TM={"intro":0.0,"body":1.623,"pants":2.44,"mitt":3.469,"hat":4.573,"ready":5.608,"turkish":6.837,"kookh":9.072,"aali":9.935};
-const VO=0.05; const L={}; for(const k of ['body','pants','mitt','hat']) L[k]=TM[k]+VO+0.08;
-const FULL=L.hat+0.38, READY=TM.ready+VO, TURK=TM.turkish+VO, KOOKH=TM.kookh+VO, AALI=TM.aali+VO, WIPE=KOOKH-0.42;
+const TM={"body": 0.0, "pants": 0.854, "mitt": 1.873, "hat": 3.175, "ready": 4.23, "turkish": 5.541, "soft": 6.552, "whats": 7.991, "kookh": 9.275, "aali": 10.098};
+const VO=0.08; const L={}; for(const k of ['body','pants','mitt','hat']) L[k]=TM[k]+VO+0.08;
+const FULL=L.hat+0.38, READY=TM.ready+VO, TURK=TM.turkish+VO, SOFT=TM.soft+VO, WHATS=TM.whats+VO, KOOKH=TM.kookh+VO, AALI=TM.aali+VO, WIPE=WHATS-0.45;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)); const seg=(t,a,b)=>cl((t-a)/(b-a));
 const eo=x=>1-Math.pow(1-x,3); const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 const eob=x=>{const c1=1.9,c3=c1+1;return x<=0?0:1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
@@ -110,14 +114,14 @@ function burst(t,t0,cx,cy,n,seed,spd=1){ let s=''; const u=t-t0; if(u<0||u>2.4) 
  return s;}
 function render(t){
  // Ken Burns slow push-in
- const kb=1+0.04*eio(cl(t/12));
+ const kb=1+0.04*eio(cl(t/11.5));
  // micro camera shake on each landing
  let sx=0,sy=0; ORDER.forEach((k,i)=>{const u=t-L[k]; if(u>0&&u<.4){const A=(k==='hat'?9:7)*Math.exp(-u/.09); sx+=A*Math.sin(u*2*Math.PI*17+i); sy+=A*Math.cos(u*2*Math.PI*13+i);} });
  document.getElementById('world').style.transform=`translate(${sx}px,${sy}px) scale(${kb})`;
+ const zm=1+0.06*eio(seg(t,FULL,WIPE)); const cam=document.getElementById('cam'); cam.style.transformOrigin='540px 1090px'; cam.style.transform=`scale(${zm})`;
  document.getElementById('bgdeco').innerHTML=deco(t);
  // title word by word (hook: first word is on screen at frame 0)
- const tw=[0,0.32,0.66]; document.querySelectorAll('#title .w').forEach((w,i)=>{const p=seg(t,tw[i]-0.001,tw[i]+0.22); const e=i==0?1:eob(p);
-   w.style.opacity=i==0?1:cl(p*3); w.style.transform=`translateY(${(1-e)*40}px) scale(${i==0?1+0.06*Math.max(0,1-t/0.25):0.6+0.4*e})`;});
+ document.querySelectorAll('#title .w').forEach(w=>{w.style.opacity=1; w.style.transform=`scale(${1+0.07*Math.max(0,1-t/0.3)})`;});
  const titleOut=seg(t,READY-0.25,READY); document.getElementById('title').style.opacity=1-titleOut;
  document.getElementById('title').style.transform=`translateY(${-30*titleOut}px)`;
  // ready
@@ -131,7 +135,7 @@ function render(t){
  const pc=document.getElementById('pct'); pc.innerHTML=`${AR(val)}٪<small>${val>=100?'تم':'Loading'}</small>`;
  const lastTick=Math.max(...ORDER.map(k=>L[k]+.06)); let pop=0; ORDER.forEach(k=>{const u=t-(L[k]+.06); if(u>0&&u<.5)pop=Math.max(pop,Math.exp(-u/.12));});
  pc.style.transform=`scale(${1+0.18*pop})`;
- const bo=1-seg(t,READY+1.0,READY+1.4); document.getElementById('barwrap').style.opacity=bo; pc.style.opacity=bo;
+ const bo=1-seg(t,TURK-0.35,TURK-0.05); document.getElementById('barwrap').style.opacity=bo; pc.style.opacity=bo;
  // pieces
  for(const k of ORDER){const p=P[k], e=EL[k], Lk=L[k], DROP=0.42; const u=t-Lk;
   let y,rot=p.rot,scx=1,scy=1,op=1;
@@ -149,19 +153,20 @@ function render(t){
  }
  // hat ghost must sit above the pants (covers the area the hat will occupy)
  // sub line
- const sp=seg(t,TURK-0.05,TURK+0.35); const sb=document.getElementById('sub'); sb.style.opacity=cl(sp*3)*(1-seg(t,WIPE,WIPE+.25)); sb.style.transform=`translateY(${(1-eob(sp))*60}px) scale(${0.8+0.2*eob(sp)})`;
+ const sp=seg(t,TURK-0.05,TURK+0.3); const sb=document.getElementById('sub'); sb.style.opacity=cl(sp*3)*(1-seg(t,WIPE,WIPE+.25)); sb.style.transform=`translateY(${(1-eob(sp))*40}px) scale(${0.6+0.4*eob(sp)})`;
+ document.querySelectorAll('#soft .sw').forEach((w,j)=>{const q=seg(t,SOFT+j*0.22-0.02,SOFT+j*0.22+0.28); const e=eob(q); w.style.opacity=cl(q*4)*(1-seg(t,WIPE,WIPE+.25)); w.style.transform=`translateY(${(1-e)*70}px) scale(${0.5+0.5*e}) rotate(${(1-e)*(j%2?8:-8)}deg)`;});
  // particles at 100%
- document.getElementById('fx').innerHTML=burst(t,FULL,540,1050,46,7,1)+burst(t,READY,540,230,22,300,.6);
+ document.getElementById('burst').innerHTML=burst(t,FULL,540,1080,46,7,.85);
  // end card: circle wipe from the set
  const wp=eio(seg(t,WIPE,WIPE+0.5)); document.getElementById('end').style.clipPath=`circle(${wp*1250}px at 540px 1000px)`;
- const lc=document.getElementById('logoC'); const lgp=seg(t,KOOKH-0.12,KOOKH+0.38); lc.style.transform=`scale(${0.3+0.7*eob(lgp)}) rotate(${(1-eob(lgp))*-20}deg)`; lc.style.opacity=cl(lgp*4);
- const e1=seg(t,KOOKH+0.25,KOOKH+0.6), e2=seg(t,AALI-0.15,AALI+0.25), e3=seg(t,AALI+0.15,AALI+0.5), e4=seg(t,AALI+0.3,AALI+0.65);
+ const lc=document.getElementById('logoC'); const lgp=seg(t,WIPE+0.05,WIPE+0.5); lc.style.transform=`scale(${0.3+0.7*eob(lgp)}) rotate(${(1-eob(lgp))*-20}deg)`; lc.style.opacity=cl(lgp*4); const kb2=t>KOOKH?1+0.07*Math.sin(cl((t-KOOKH)/0.35)*Math.PI):1; lc.style.transform+=` scale(${kb2})`;
+ const e1=seg(t,WIPE+0.25,WIPE+0.6), e2=seg(t,WHATS-0.1,WHATS+0.3), e3=seg(t,WHATS+0.25,WHATS+0.6), e4=seg(t,AALI-0.05,AALI+0.3);
  document.getElementById('e1').style.cssText=`opacity:${cl(e1*3)};transform:translateY(${(1-eo(e1))*40}px)`;
- const pulse=t>AALI+0.4?1+0.035*Math.sin((t-AALI-0.4)*6):1;
+ const pulse=t>WHATS+0.4?1+0.035*Math.sin((t-WHATS-0.4)*6):1;
  document.getElementById('e2').style.cssText=`opacity:${cl(e2*3)};transform:scale(${(0.5+0.5*eob(e2))*pulse})`;
  document.getElementById('e3').style.cssText=`opacity:${cl(e3*3)*0.85};transform:translateY(${(1-eo(e3))*30}px)`;
  document.getElementById('e4').style.cssText=`opacity:${cl(e4*3)};transform:translateY(${(1-eo(e4))*30}px)`;
- document.getElementById('endfx').innerHTML=deco(t+3).replace(/opacity="([0-9.]+)"/g,(m,a)=>`opacity="${(+a*2.2).toFixed(2)}"`)+burst(t,KOOKH+0.05,540,720,30,900,.8);
+ document.getElementById('endfx').innerHTML=deco(t+3).replace(/opacity="([0-9.]+)"/g,(m,a)=>`opacity="${(+a*2.2).toFixed(2)}"`)+burst(t,WHATS-0.1,540,1350,26,900,.7);
 }
 render(0);
 </script>

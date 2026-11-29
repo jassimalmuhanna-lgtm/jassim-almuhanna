@@ -1,13 +1,15 @@
 # Audio for winter-loading reel (numpy only): Gemini Zephyr VO + soft generated music box score + SFX synced to voice word times.
 import numpy as np, wave, subprocess, os, json
-HERE=os.path.dirname(os.path.abspath(__file__)); SR=48000; DUR=12.0; N=int(SR*DUR)
+HERE=os.path.dirname(os.path.abspath(__file__)); SR=48000; DUR=11.5; N=int(SR*DUR)
 rng=np.random.default_rng(7)
-TM=json.load(open(os.path.join(HERE,'voice','times.json'))); VO=0.05
+TM=json.load(open(os.path.join(HERE,'voice','times.json'))); VO=0.08
 LAND={k:TM[k]+VO+0.08 for k in ['body','pants','mitt','hat']}
 def T(d): return np.arange(int(d*SR))/SR
 def mtof(m): return 440*2**((m-69)/12)
 def add(buf,x,t,g=1.0,pan=0.0):
-    i=int(t*SR); x=x[:max(0,N-i)]
+    i=int(t*SR)
+    if i<0: x=x[-i:]; i=0
+    x=x[:max(0,N-i)]
     buf[i:i+len(x),0]+=x*g*np.sqrt((1-pan)/2); buf[i:i+len(x),1]+=x*g*np.sqrt((1+pan)/2)
 def fade(x,a=.003,b=.05):
     ia,ib=int(a*SR),int(b*SR); x=x.copy()
@@ -57,7 +59,7 @@ while t0<DUR-0.6:
     for k in range(4): add(mus,pluck(root-24 if k%2==0 else root-17,.45,.9),t0+k*B,1,-.1)
     for k,m in enumerate(MEL[bar%4]): add(mus,mbox(m+12 if bar>=4 else m,.9,.75),t0+k*B+(B/2 if k%2 else 0)*0,1,-.25)
     t0+=4*B; bar+=1
-mus[int(10.9*SR):]*=np.linspace(1,0,N-int(10.9*SR))[:,None]**1.5
+mus[int(10.4*SR):]*=np.linspace(1,0,N-int(10.4*SR))[:,None]**1.5
 # sfx synced to voice
 pct=[0,30,60,80,100]; prev=0
 for k,name in enumerate(['body','pants','mitt','hat']):
@@ -66,9 +68,13 @@ for k,name in enumerate(['body','pants','mitt','hat']):
     for j in range(steps): add(fx,tick(.8),L+.06+j*(.32/steps),1,.4 if j%2 else -.4)
 H=LAND['hat']+.38
 add(fx,ding(),H,1.1,0); add(fx,shimmer(1.8),H+.05,1,0)
-add(fx,shimmer(1.2),TM['ready']+VO,.6,0)
-add(fx,whoosh(.5),TM['kookh']+VO-.35,.7,0); add(fx,ding()*.6,TM['kookh']+VO,1,0); add(fx,shimmer(1.4),TM['kookh']+VO+.05,.7,0)
-add(fx,pop(.7),TM['aali']+VO+.25,1,0)
+add(fx,shimmer(1.0),TM['ready']+VO,.45,0)
+add(fx,pop(.6),TM['turkish']+VO,1,0)
+for j in range(3): add(fx,tick(.9),TM['soft']+VO+j*.22,1,0)
+WIPE=TM['whats']+VO-0.45
+add(fx,whoosh(.5),WIPE-.05,.8,0); add(fx,pop(1.1),TM['whats']+VO-0.1+.12,1,0); add(fx,ding()*.5,TM['whats']+VO-0.1,1,0)
+add(fx,shimmer(1.4),TM['kookh']+VO,.7,0)
+add(fx,pop(.7),TM['aali']+VO+.1,1,0)
 # narration
 src=os.path.join(HERE,'voice','vo_final.wav'); v48=os.path.join(HERE,'voice','vo48.wav')
 subprocess.run(['ffmpeg','-y','-loglevel','error','-i',src,'-ar',str(SR),'-ac','1',v48],check=True)
@@ -83,4 +89,4 @@ mix=vox+mus+fx
 mix*=0.89/np.abs(mix).max()
 mix[-int(.35*SR):]*=np.linspace(1,0,int(.35*SR))[:,None]
 o=wave.open(os.path.join(HERE,'mix.wav'),'wb'); o.setnchannels(2); o.setsampwidth(2); o.setframerate(SR)
-o.writeframes((np.clip(mix,-1,1)*32767).astype(np.int16).tobytes()); o.close(); print('mix ok',mix.shape[0]/SR, LAND)
+o.writeframes((np.clip(mix,-1,1)*32767).astype(np.int16).tobytes()); o.close(); print('mix ok',mix.shape[0]/SR, LAND, 'wipe',WIPE)

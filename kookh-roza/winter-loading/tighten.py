@@ -1,10 +1,9 @@
 # Cut narration into word segments (from silencedetect) and rejoin with controlled gaps; atempo after. Prints word start times in final file.
 import wave, numpy as np, subprocess, json
 w=wave.open('voice/vo.wav'); sr=w.getframerate(); x=np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)
-SEG=[('intro',.324,1.674),('body',2.098,2.654),('pants',2.996,3.777),('mitt',4.156,5.016),('hat',5.312,5.999),
-     ('ready',6.551,7.444),('turkish',8.202,10.201),('kookh',10.832,11.517),('aali',12.214,12.666)]
-GAP=[0.0,.30,.24,.24,.24,.34,.34,.30,.16]   # silence before each segment
-P=.035; TEMPO=1.06
+SEG=[('body',.132,.776),('pants',1.180,2.0),('mitt',2.318,3.441),('hat',3.748,4.507),('ready',5.013,6.086),('turkish',6.577,7.489),('soft',7.850,9.059),('whats',9.573,10.677),('kookh',11.108,11.799),('aali',12.230,12.80)]
+GAP=[0.0,.20,.20,.20,.30,.26,.10,.26,.20,.12]   # silence before each segment
+P=.035; TEMPO=1.07
 out=[]; t=0; starts={}
 for (n,a,b),g in zip(SEG,GAP):
     out.append(np.zeros(int(g*sr))); t+=g; starts[n]=round(t/TEMPO,3)
