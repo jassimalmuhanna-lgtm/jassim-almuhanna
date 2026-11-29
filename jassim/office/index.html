@@ -168,16 +168,16 @@ footer{color:var(--muted);font-size:.85rem;text-align:center}
 const team={
   bukhalaf:{name:"بوخلف",role:"المدير والمدقق الأخير",color:"#f4f4f4",
     tasks:["صاحب الأفكار الكبيرة","يحط الخطة ويوزع الشغل","يدقق كل شي قبل لا يوصلك","يمنع الأسعار المخترعة والخلط مع كوخ روزا"],
-    now:"يراجع خطة الأسبوع"},
+    now:"يراجع خطة الأسبوع",bonus:"⭐ بونس: دقق محكمة المواليد"},
   alzatni:{name:"الزتني",role:"كاتبة أفكار مبدعة",color:"#c2185b",
     tasks:["٣ أفكار لكل طلب: آمنة، جريئة، ومجنونة","هوك أول ٣ ثواني","سكربتات وكابشنات بلهجة خليجية","أفكارها دايماً خارج الصندوق"],
-    now:"تكتب هوكات جديدة"},
+    now:"تكتب هوكات جديدة",bonus:"⭐ بونس: فكرة محكمة المواليد"},
   khadija:{name:"خديجة بنت صالح",role:"منفذة مونتاج خارقة",color:"#1b1b1b",
     tasks:["تحول الفكرة لتصميم أو فيديو جاهز","ريلز 1080×1920 وبوست 1080×1350","صوت خليجي حماسي (مجاني)","تشيك اللقطات قبل التسليم"],
-    now:"تقص فيديو إعلان"},
+    now:"تقص فيديو إعلان",bonus:"⭐ بونس: نفذت محكمة المواليد"},
   ahmed:{name:"أحمد اللي يغسل سيايير",role:"المطوّر",color:"#FF7A1A",
     tasks:["شغله بس التطوير","يدور أدوات مجانية دايماً","يبني أدوات توفر الكريدت","يجرب الأداة قبل لا يقول تشتغل"],
-    now:"يجرب أداة مجانية جديدة"}
+    now:"ينتظر أول شغلة… بلا بونس 😅"}
 };
 const card=document.getElementById("card");
 const desks=[...document.querySelectorAll(".desk")];
@@ -186,6 +186,7 @@ function show(id){
   desks.forEach(d=>d.classList.toggle("on",d.dataset.id===id));
   card.innerHTML=`<div class="who"><div class="av"><svg width="34" height="34" viewBox="-12 -16 24 26" aria-hidden="true"><path d="M-10 8Q-11 -14 0 -14Q11 -14 10 8Z" fill="${m.color}"/><circle cx="0" cy="-3" r="6" fill="#d9a77f"/></svg></div><div><h2>${m.name}</h2><div class="role">${m.role}</div></div></div>
   <ul>${m.tasks.map(t=>`<li>${t}</li>`).join("")}</ul>
+  ${m.bonus?`<div class="role">${m.bonus}</div>`:""}
   <div class="status"><i class="dot"></i> الحين: <b>${m.now}</b></div>`;
 }
 desks.forEach(d=>{
