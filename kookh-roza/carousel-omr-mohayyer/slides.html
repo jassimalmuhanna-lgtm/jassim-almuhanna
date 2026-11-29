@@ -1,0 +1,36 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=block" rel="stylesheet">
+<style>
+:root{--tq:#0E5E63;--peach:#F4B9A0;--mint:#B9D8CB;--cream:#FBF6EF;--ov:0.8}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#ccc;font-family:'Cairo',sans-serif}
+.slide{width:1080px;height:1350px;position:relative;overflow:hidden;margin-bottom:20px;background:var(--bg)}
+.photo{position:absolute;top:0;height:1350px;left:var(--x);
+ -webkit-mask-image:linear-gradient(to left,transparent 0,#000 120px);mask-image:linear-gradient(to left,transparent 0,#000 120px)}
+.panel{position:absolute;top:0;right:0;width:470px;height:100%;
+ background:linear-gradient(to left,rgba(14,94,99,var(--ov)) 0,rgba(14,94,99,var(--ov)) 94%,rgba(14,94,99,0) 100%)}
+.col{position:absolute;top:0;right:0;width:470px;height:100%;padding:0 56px 0 40px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:30px;color:#fff;text-align:right}
+.badge{background:var(--peach);color:var(--tq);font-weight:800;font-size:38px;padding:8px 34px 12px;border-radius:999px;line-height:1.3}
+h1{font-weight:900;font-size:var(--fs,96px);line-height:1.22;text-shadow:0 3px 18px rgba(8,50,53,.45)}
+p{font-weight:700;font-size:40px;line-height:1.55;text-shadow:0 2px 12px rgba(8,50,53,.5)}
+.btn{background:var(--peach);color:var(--tq);font-weight:900;font-size:46px;padding:14px 48px 20px;border-radius:999px;box-shadow:0 8px 24px rgba(8,50,53,.25);margin-top:10px}
+.logo{position:absolute;top:44px;right:56px;width:128px;height:128px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.logo img{width:100%;height:100%;object-fit:cover}
+</style></head><body>
+<div class="slide" id="s1" style="--bg:rgb(219,215,204);--x:-150px">
+ <img class="photo" src="s1.jpg"><div class="panel"></div>
+ <div class="logo"><img src="logo.png"></div>
+ <div class="col"><span class="badge">للأمهات 🤍</span><h1 style="--fs:124px">عمر<br>محير؟</h1></div></div>
+<div class="slide" id="s2" style="--bg:rgb(233,227,218);--x:-150px">
+ <img class="photo" src="s2.jpg"><div class="panel"></div>
+ <div class="col"><span class="badge">المشكلة</span><h1>ملابس العمر المحير؟</h1><p>صعبة تلقينها 😔</p></div></div>
+<div class="slide" id="s3" style="--bg:rgb(225,221,211);--x:-150px">
+ <img class="photo" src="s3.jpg"><div class="panel"></div>
+ <div class="col"><span class="badge">الحل</span><h1 style="--fs:84px">كوخ روزا عندها الحل 🤍</h1><p>ملابس للعمر المحير، بجودة تركية، تلبس طفلك بدون تعب.</p></div></div>
+<div class="slide" id="s4" style="--bg:rgb(226,219,208);--x:-150px">
+ <img class="photo" src="s4.jpg"><div class="panel"></div>
+ <div class="col"><span class="badge">التشكيلة</span><h1 style="--fs:88px">قطع تناسب العمر المحير</h1></div></div>
+<div class="slide" id="s5" style="--bg:rgb(239,236,229);--x:-150px">
+ <img class="photo" src="s5.jpg"><div class="panel"></div>
+ <div class="col"><span class="badge">العرض 🎁</span><h1 style="--fs:92px">اشتر وحدة والثانية مجان</h1><span class="btn">اطلبي الحين</span></div></div>
+</body></html>
