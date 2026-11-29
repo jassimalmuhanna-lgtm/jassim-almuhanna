@@ -2,7 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('/opt/node-tools/node_modules/playwright');
-const { G, DEFS, TOP, BOTTOM, NAVY } = require('./glyphs');
+const { G, DEFS, TOP, BOTTOM, NAVY, NAMES } = require('./glyphs');
 
 const OUT = path.resolve(__dirname, '..');
 const C = 1024;
@@ -98,9 +98,9 @@ const COMMON_DEFS = `${DEFS}
   <filter id="ringGlow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="9"/></filter>`;
 
 function fullLogo() {
-  const R_IN = 612, R_OUT = 908, R_TXT = 760;
-  const top = arc(TOP, R_TXT, 110, 270, 1.62, true);
-  const bot = arc(BOTTOM, R_TXT, 150, 90, 1.42, false);
+  const R_IN = 584, R_OUT = 912, R_TXT = 750;
+  const top = arc(TOP, R_TXT, 112, 270, 1.8, true);
+  const bot = arc(BOTTOM, R_TXT, 152, 90, 1.56, false);
   // النجوم في نص الفراغ بين القوسين
   const sx = (a) => C + R_TXT * Math.cos(rad(a)), sy = (a) => C + R_TXT * Math.sin(rad(a));
   const rightGap = 360, leftGap = 180;
@@ -115,7 +115,7 @@ function fullLogo() {
   <!-- رينق لايت -->
   <circle cx="${C}" cy="${C}" r="992" fill="none" stroke="#FFD7AE" stroke-width="16" opacity=".55" filter="url(#ringGlow)"/>
   <circle cx="${C}" cy="${C}" r="992" fill="none" stroke="#FFF3E4" stroke-width="5"/>
-  ${lens(C, C, 450, { id: 'F' })}
+  ${lens(C, C, 430, { id: 'F' })}
   <g filter="url(#metal)">
     ${top.svg}
     ${bot.svg}
@@ -211,6 +211,24 @@ async function shot(browser, html, file, w, h, transparent = true) {
     const { W, H, svg } = wideLogo();
     fs.writeFileSync(path.join(SRC, 'logo-wide.svg'), svg);
     await shot(b, page(svg), path.join(OUT, 'logo-wide.png'), W, H, true);
+  }
+  if (!only || only === 'letters') {
+    const keys = [...TOP, ...BOTTOM];
+    const cw = 480, ch = 560, s = 2.7;
+    const cells = keys.map((k, i) => {
+      const cx = (i % 5) * cw, cy = Math.floor(i / 5) * ch;
+      return `<rect x="${cx + 14}" y="${cy + 14}" width="${cw - 28}" height="${ch - 28}" rx="28" fill="${NAVY}" stroke="#B87333" stroke-opacity=".5" stroke-width="2"/>
+        <g filter="url(#metal)">${glyph(k, cx + cw / 2, cy + 250, 0, s)}</g>
+        <text x="${cx + cw / 2}" y="${cy + ch - 46}" text-anchor="middle" font-family="B" font-size="34" font-weight="700" fill="#E8A66B">${NAMES[k]}</text>`;
+    }).join('');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="1680" viewBox="0 0 2400 1680"><defs>${COMMON_DEFS}</defs>${cells}</svg>`;
+    const html = `<!doctype html><html><head><style>@font-face{font-family:B;src:url(../../../kookh-roza-crayon-reel/fonts/BalooBhaijaan2.ttf)}html,body{margin:0;background:#03050c}svg{display:block}</style></head><body>${svg}</body></html>`;
+    fs.writeFileSync(path.join(SRC, 'letters.html'), html);
+    const p = await b.newPage({ viewport: { width: 2400, height: 1680 } });
+    await p.goto('file://' + path.join(SRC, 'letters.html'));
+    await p.waitForTimeout(400);
+    await p.screenshot({ path: path.join(OUT, 'letters-sheet.jpg'), type: 'jpeg', quality: 92 });
+    await p.close();
   }
   if (!only || only === 'preview') {
     const zoom = ['J_boom', 'S_film', 'M_clap', 'A_nib'];
