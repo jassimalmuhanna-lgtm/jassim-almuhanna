@@ -21,17 +21,17 @@ html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:transpa
 #arrow{position:absolute;left:490px;width:100px;height:100px;border-radius:50%;background:#0F5C63;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(15,92,99,.35)}
 #leak{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 30%,rgba(255,214,170,.85),rgba(242,169,160,.35) 40%,rgba(255,249,242,0) 75%);mix-blend-mode:screen}
 #bug{position:absolute;left:46px;top:150px;width:132px;height:132px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(15,92,99,.25),0 0 0 4px rgba(191,227,224,.95)}
-#bug img{width:150%;height:150%;margin:-25% 0 0 -25%;object-fit:cover}
+#bug img{width:112%;height:112%;margin:-6% 0 0 -6%;object-fit:cover}
 /* كرت الختام */
 #end{position:absolute;inset:0;background:#FFF9F2;overflow:hidden}
 #end .blob{position:absolute;border-radius:50%;filter:blur(2px)}
 #logoWrap{position:absolute;left:50%;top:300px;width:600px;height:600px;margin-left:-300px;border-radius:64px;background:#fff;box-shadow:0 24px 60px rgba(15,92,99,.16),0 0 0 10px #BFE3E0;overflow:hidden}
 #logoWrap img{width:100%;height:100%;object-fit:cover}
-.eLine{position:absolute;left:0;right:0;text-align:center;color:#0F5C63;font-weight:800}
-#e1{top:1000px;font-size:92px}
-#e2{top:1110px;font-size:62px;font-weight:600;color:#3F7F84}
-#phone{position:absolute;left:50%;top:1270px;transform:translateX(-50%);background:#0F5C63;color:#fff;border-radius:999px;padding:14px 56px 6px;font-size:88px;font-weight:800;letter-spacing:4px;direction:ltr;display:flex;align-items:center;gap:26px;white-space:nowrap}
-#e3{top:1440px;font-size:44px;font-weight:600;color:#C9776C}
+.eLine{position:absolute;left:0;right:0;text-align:center;color:#0F5C63;font-weight:800;line-height:1.2}
+#e1{top:985px;font-size:96px}
+#e2{top:1120px;font-size:62px;font-weight:600;color:#3F7F84}
+#phone{position:absolute;left:50%;top:1250px;transform:translateX(-50%);background:#0F5C63;color:#fff;border-radius:999px;padding:14px 56px 6px;font-size:88px;font-weight:800;letter-spacing:4px;direction:ltr;display:flex;align-items:center;gap:26px;white-space:nowrap}
+#e3{top:1425px;font-size:44px;font-weight:600;color:#C9776C}
 </style></head>
 <body><div id="stage"></div>
 <script>
@@ -90,7 +90,8 @@ function render(t){
   const T=TL.title;
   if(t>=T.t0&&t<=T.t1+0.4){
     show(title);const a=ease((t-T.t0)/0.45), o=clamp((T.t1+0.35-t)/0.35);
-    const sc=0.82+0.18*back((t-T.t0)/0.55);
+    const pu=(t-(T.pulse||-9))/0.45, pl=(pu>0&&pu<1)?Math.sin(Math.PI*pu):0;
+    const sc=(0.82+0.18*back((t-T.t0)/0.55))*(1+0.06*pl);
     titleCard.style.transform=`translateY(${(1-a)*40}px) scale(${sc})`;
     titleCard.style.opacity=Math.min(a,o);titleCard.style.filter=`blur(${(1-a)*10}px)`;
     const sub=document.getElementById('tSub');const sa=ease((t-T.t0-0.35)/0.4);sub.style.opacity=sa;sub.style.transform=`translateY(${(1-sa)*14}px)`;
@@ -172,7 +173,8 @@ function render(t){
   let la=0;for(const L of TL.leaks){const u=(t-L.t)/0.32;la=Math.max(la,Math.exp(-u*u)*(L.a||0.55))}
   if(la>0.01){show(leak);leak.style.opacity=la}else hide(leak);
   // ---- logo bug ----
-  {const a=ease((t-0.3)/0.6);bug.style.opacity=0.88*a;bug.style.transform=`scale(${0.7+0.3*back((t-0.3)/0.7)})`;}
+  {const a=ease((t-0.3)/0.6);bug.style.opacity=0.88*a;let bp=0;for(const b of (TL.bug||[])){const u=(t-b)/0.5;if(u>0&&u<1)bp=Math.max(bp,Math.sin(Math.PI*u))}
+   bug.style.transform=`scale(${(0.7+0.3*back((t-0.3)/0.7))*(1+0.14*bp)})`;bug.style.opacity=Math.min(1,0.88*a+0.12*bp);}
   // ---- end card ----
   const E=TL.end;
   if(t>=E.t0){
