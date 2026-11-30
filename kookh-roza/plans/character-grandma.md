@@ -79,3 +79,7 @@
 
 ### برومبت الشخصية (لجيميناي/ميتا/Magnific)
 Character model sheet of "Mama Kookha", stylized 3D animated-feature style (Pixar-inspired, soft skin, appealing proportions), a warm cheerful Turkish grandmother aged 55-60. Plump, short, soft huggable body. Round face, rosy cheeks, one deep dimple on her left cheek, gentle laugh lines, warm hazel eyes, big kind smile. Round glasses with thin peach (#F2A9A0) frames on a mint beaded chain. Patterned Turkish headscarf tied village-style, deep teal (#0F5C63) with small peach and mint floral print and lace edging; a few silver-grey strands of hair visible at the forehead. Small peach pin shaped like a little house inside a circle on the headscarf. Outfit: cream blouse, long mint (#BFE3E0) floral skirt, and a peach baker-style apron with the logo embroidered on the chest: a small house inside a circle in teal thread. SIGNATURE ITEM always present: a teal-and-cream tailor's measuring tape draped around her neck. Full-body front, 3/4, side and back views, plus 6 expressions (laughing with dimple, shocked hands on cheeks, whispering, lifting glasses, winking, arms open for a hug). Plain cream background (#FFF9F2), soft warm light. No text, no watermark.
+
+## الصورة الرسمية ✅
+- `kookh-roza/mama-kookha/mama-kookha-official.jpg` (اختارها جاسم: رقم ٤، الأنظف)
+- أي صورة أو فيديو جديد لماما كوخة: نعطي الأداة هالصورة كمرجع عشان وجهها ولبسها يبقون نفسهم.
