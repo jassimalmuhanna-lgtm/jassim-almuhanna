@@ -5,6 +5,9 @@
 - `remove_bg.sh`: يشيل خلفية صورة أو مجلد صور بأداة rembg (مجاني، على الجهاز، بدون مفتاح). الموديل الفايز والافتراضي `birefnet-hrsod` (أنظف حواف في تجربة ٢٩ نوفمبر ٢٠٢٦)، وتقدر تعطيه اسم موديل ثاني كخيار ثالث، و`--clean` ينظف الحواف بعد التفريغ. ممنوع `bria-rmbg` (تجاري مدفوع). أول مرة يثبت نفسه في `~/.cache/rembg-venv`. مثال: `tools/remove_bg.sh صورة.jpg طلع.png birefnet-hrsod --clean`
 - `clean_edges.py`: ينظف حواف صورة مفرغة: يشيل لون الخلفية (مثل الخشب) من الحافة، ياكل ١–٢ بكسل، وينعم الشفافية. يحتاج numpy وPillow بس. مثال: `python3 tools/clean_edges.py طلع.png نظيف.png --erode 2`
 - `ai_letter.py`: يولد حرف ثري دي مصنوع من أداة (نحاسي أو أي خامة) بالذكاء الاصطناعي على الجهاز، مجاني بلا مفتاح ولا كريدت (SDXL-Turbo + ControlNet Scribble). ~١٢ ثانية للصورة. طريقة التثبيت والاستخدام في أول الملف. مثال: `~/.cache/sd-venv/bin/python tools/ai_letter.py A "a copper camera tripod with a camera on top" طلع/`
+- `transcribe.py`: يفرغ كلام فيديو أو صوت بالعربي مع توقيت لكل جملة (Gemini Flash مجاني، ويرجع لـ flash-lite إذا خلص حد الأول)، و`--expect` يقارن بالنص المتوقع ويطلع الفروقات ونسبة التطابق. مثال: `python3 tools/transcribe.py clip.mp4 --expect "النص"`
+- `qa_check.py`: فحص آلي لفيديو قبل التسليم (ffmpeg بس، مجاني): المقاس وfps والمدة والصوت ومستواه (LUFS والذروة) والصمت الطويل والشاشة السودا والفريم الجامد، ويسوي contact sheet لقطة كل ثانية. `--transcribe` يفرغ الكلام بعد، و`--size 1080x1350` للبوست. مثال: `python3 tools/qa_check.py فيديو.mp4 --transcribe`
+- `qa_checklist.md`: قائمة التدقيق الثابتة (عام، كوخ روزا، جاسم الشخصي) اللي يمشي عليها بوخلف قبل لا يطلع أي شغل.
 
 ## مساعدات اللوقو (`jassim/logo/helpers/`)
 - `check_small.py`: ياخذ لوقو PNG ويطلع صورة وحدة فيها نسخ ١٢٨ و٦٤ و٤٠ بكسل على خلفية فاتحة وغامقة، عشان نشوف الاسم ينقرا صغير ولا. `--circle` يقصه دائري مثل البروفايل. مثال: `python3 jassim/logo/helpers/check_small.py لوقو.png --circle`
