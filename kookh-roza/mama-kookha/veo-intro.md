@@ -9,16 +9,10 @@ Action: she waves warmly at the camera while saying the first word, then puts he
 She says in Arabic: "مرحبا! معاكم ماما كوخة… أعرّفكم بنفسي: أمّكم اللي تبي مصلحتكم!"
 The first word "مرحبا" is said the Turkish way ("Merhaba") with a cheerful Turkish accent. Lip sync to the words. No subtitles, no text on screen, no music.
 
-## المقطع ٢ (البادي)
-Animate this exact character (same face, glasses, headscarf, apron with logo, measuring tape). 3D animated feature film style. Vertical 9:16, 8 seconds.
-Scene: same cozy wooden cottage shop, warm window light.
-Action: she holds up a small soft cream baby bodysuit with both hands, gently rubs it against her cheek with a happy face, then winks at the camera.
-She says in Gulf Arabic, warm, with a light Turkish accent: "ييت الكوخ عشان أدلعكم. شوفوا هالبادي… ناعم على بشرة البيبي، ومن تركيا مثلي!"
-Lip sync to the words. No subtitles, no text on screen, no music.
-
-## المقطع ٣ (اسألي ماما كوخة والختام)
-Animate this exact character (same face, glasses, headscarf, apron with logo, measuring tape). 3D animated feature film style. Vertical 9:16, 8 seconds.
-Scene: same cozy wooden cottage shop, warm window light.
-Action: she points down toward the bottom of the screen, then opens her arms wide for a hug, and ends by blowing a kiss to the camera.
-She says in Gulf Arabic, warm, with a light Turkish accent: "عندكم سؤال؟ اسألوا ماما كوخة بالكومنتات… وزورونا في عالي! جانم!"
+## المقطع ٢ (مين هي وليش جات) — النسخة المعتمدة
+Continue the same scene with this exact character (same face, glasses, headscarf, apron with logo, measuring tape). 3D animated feature film style. Vertical 9:16, 8 seconds.
+LANGUAGE: she speaks ONLY in ARABIC (Gulf / Bahraini Arabic dialect), with a light, charming TURKISH accent. No English or Turkish sentences.
+Scene: same cozy wooden cottage shop with shelves of folded baby clothes, warm window light.
+Action: she proudly counts on her fingers while talking about raising kids, then picks up a small soft cream baby bodysuit from the shelf and hugs it to her chest with a tender smile.
+She says in Arabic: "ربّيت عيال وأحفاد… والحين ييت كوخ روزا عشان أدلّع بيبيّاتكم بعد!"
 Lip sync to the words. No subtitles, no text on screen, no music.
