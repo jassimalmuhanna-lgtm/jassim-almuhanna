@@ -1,0 +1,4 @@
+{
+  "jlab-3d-v1": {"triRY":-0.85,"triRZ":0.12,"txtRY":0.15,"txtX":-0.02,"txtY":-0.04,"triX":-0.33,"triY":0.12,"triZ":-0.34,"zoom":1.08,"camX":-0.8,"camY":-0.5,"offX":0.03,"offY":0.05,"hx":45,"hy":46},
+  "jlab-3d-v2": {"triRY":-0.85,"triRZ":0.12,"txtRY":0.15,"txtX":-0.02,"txtY":-0.04,"triX":-0.33,"triY":0.12,"triZ":-0.34,"zoom":1.08,"camX":1.4,"camY":1.2,"offY":0.0,"hx":50,"hy":46}
+}

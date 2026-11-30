@@ -1,0 +1,103 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}
+#wrap{position:relative;width:1080px;height:1080px;border-radius:50%;overflow:hidden}
+#halo{position:absolute;left:0;top:0;width:1080px;height:1080px;background:radial-gradient(circle at var(--hx,46%) var(--hy,48%),rgba(255,122,26,.30) 0,rgba(255,122,26,.10) 22%,rgba(255,122,26,0) 40%)}
+#wrap img,#wrap canvas{position:absolute;left:0;top:0;width:1080px;height:1080px}</style>
+<script src="lib/three.min.js"></script><script src="lib/SVGLoader.js"></script><script src="lib/RoomEnvironment.js"></script>
+</head><body><div id="wrap"><img id="bg" src="bg.svg"><div id="halo"></div></div>
+<script>
+const C = Object.assign({
+  triRY: 0.5, triRX: -0.12, triRZ: -0.14, triX: -0.05, triY: 0.0, triZ: 0.0,
+  txtRY: -0.10, txtRX: 0.0, txtX: 0.0, txtY: -0.02, txtZ: 0.10, txtS: 0.31,
+  camX: 0, offX: 0, offY: 0, gx: 0, gy: 0, zoom: 1, rim: 48, hx: 46, hy: 48, envT: 0.45, envX: 0.3, camY: 0, triH: 1.62, depth: 0.34
+}, JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}')));
+(async () => {
+const G = await (await fetch('glyphs.json')).json();
+const W = 1080, R = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
+R.setPixelRatio(1); R.setSize(W, W); R.setClearColor(0, 0);
+R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.NoToneMapping;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.physicallyCorrectLights = false;
+document.getElementById('wrap').appendChild(R.domElement);
+const S = new THREE.Scene();
+S.environment = new THREE.PMREMGenerator(R).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+const fov = 22, dist = (3.18 / 2) / Math.tan(fov * Math.PI / 360);
+const cam = new THREE.PerspectiveCamera(fov, 1, 0.1, 50); cam.position.set(C.camX, C.camY, dist); cam.lookAt(0, 0, 0);
+
+// lights
+S.add(new THREE.HemisphereLight(0xfff1e0, 0x221008, 0.22));
+const key = new THREE.DirectionalLight(0xfff4e8, 0.95); key.position.set(-1.4, 2.0, 4.2); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 6; key.shadow.bias = -0.0015; key.shadow.normalBias = 0.02;
+Object.assign(key.shadow.camera, {left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 10}); S.add(key);
+const rim = new THREE.DirectionalLight(0xff9a40, 1.4); rim.position.set(3, -1.2, -2); S.add(rim);
+const fill = new THREE.PointLight(0xffd2a8, 0.5, 8); fill.position.set(1.8, -1.5, 2.5); S.add(fill);
+
+// shadow catcher behind everything
+const plane = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({opacity: 0.4}));
+plane.position.z = -0.9; plane.receiveShadow = true; S.add(plane);
+
+const root = new THREE.Group(); root.position.set(C.gx, C.gy, 0); root.scale.setScalar(C.zoom); S.add(root);
+// rounded play triangle
+function roundedTri(H, r) {
+  const Wt = H * 0.87, p = [[-Wt / 3, H / 2], [2 * Wt / 3, 0], [-Wt / 3, -H / 2]];
+  const s = new THREE.Shape();
+  for (let i = 0; i < 3; i++) {
+    const a = p[(i + 2) % 3], b = p[i], c = p[(i + 1) % 3];
+    const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
+    const l1 = Math.hypot(...v1), l2 = Math.hypot(...v2);
+    const ang = Math.acos((v1[0] * v2[0] + v1[1] * v2[1]) / (l1 * l2)), t = r / Math.tan(ang / 2);
+    const A = [b[0] + v1[0] / l1 * t, b[1] + v1[1] / l1 * t], B = [b[0] + v2[0] / l2 * t, b[1] + v2[1] / l2 * t];
+    i ? s.lineTo(...A) : s.moveTo(...A); s.quadraticCurveTo(b[0], b[1], B[0], B[1]);
+  }
+  s.closePath(); return s;
+}
+const triGeo = new THREE.ExtrudeGeometry(roundedTri(C.triH, 0.14), {depth: C.depth, bevelEnabled: true,
+  bevelThickness: 0.07, bevelSize: 0.06, bevelSegments: 8, curveSegments: 24});
+triGeo.translate(0, 0, -C.depth / 2);
+const triMat = new THREE.MeshPhysicalMaterial({color: new THREE.Color(0xff7a1a).convertSRGBToLinear(), roughness: 0.28, metalness: 0.05,
+  clearcoat: 1, clearcoatRoughness: 0.08, emissive: new THREE.Color(0xff5a00).convertSRGBToLinear(), emissiveIntensity: 0.05, envMapIntensity: C.envT});
+const tri = new THREE.Mesh(triGeo, triMat); tri.castShadow = tri.receiveShadow = true;
+tri.position.set(C.triX, C.triY, C.triZ); tri.rotation.set(C.triRX, C.triRY, C.triRZ); root.add(tri);
+
+// JLab text
+const txt = new THREE.Group(), loader = new THREE.SVGLoader();
+const txtMat = new THREE.MeshPhysicalMaterial({vertexColors: true, roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.15, envMapIntensity: C.envX});
+const rimMat = new THREE.MeshPhysicalMaterial({color: new THREE.Color(0x0d0e13).convertSRGBToLinear(), roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.25, envMapIntensity: 0.22});
+const sideMat = new THREE.MeshPhysicalMaterial({color: new THREE.Color(0xc99464).convertSRGBToLinear(), roughness: 0.45, clearcoat: 0.4, envMapIntensity: C.envX});
+const flip = pts => pts.map(v => new THREE.Vector2(v.x, -v.y));
+for (const L of G.letters) {
+  const data = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${L.d}"/></svg>`);
+  for (const path of data.paths) for (const s0 of THREE.SVGLoader.createShapes(path)) {
+    const sh = new THREE.Shape(flip(s0.getPoints(16)));
+    sh.holes = s0.holes.map(h => new THREE.Path(flip(h.getPoints(16))));
+    const geo = new THREE.ExtrudeGeometry(sh, {depth: 150, bevelEnabled: true, bevelThickness: 28, bevelSize: 18, bevelSegments: 6, curveSegments: 16});
+    {  // vertical cream gradient: warm beige at the bottom, light cream at the top
+      const pos = geo.attributes.position, col = [], top = new THREE.Color(0xFFF3DF).convertSRGBToLinear(), bot = new THREE.Color(0xE2C49A).convertSRGBToLinear();
+      for (let i = 0; i < pos.count; i++) { const t = THREE.MathUtils.clamp((pos.getY(i) + 40) / 760, 0, 1); const c = bot.clone().lerp(top, t); col.push(c.r, c.g, c.b); }
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    }
+    const m = new THREE.Mesh(geo, [txtMat, sideMat]); m.castShadow = m.receiveShadow = true; txt.add(m);
+    if (C.rim) {  // dark rim behind each letter = 3D outline (helps small sizes)
+      const rg = new THREE.ExtrudeGeometry(sh, {depth: 120, bevelEnabled: true, bevelThickness: 10, bevelSize: C.rim, bevelSegments: 3, curveSegments: 16});
+      rg.translate(0, 0, -40); const rm = new THREE.Mesh(rg, rimMat); rm.castShadow = rm.receiveShadow = true; txt.add(rm);
+    }
+  }
+}
+const sc = C.txtS / 1000 * 2.94;  // flat badge: s=0.34 px/unit, 1080px = 3.18 world
+txt.scale.set(sc, sc, sc);
+const box = new THREE.Box3().setFromObject(txt), ctr = box.getCenter(new THREE.Vector3());
+const pivot = new THREE.Group(); txt.position.set(-ctr.x, -ctr.y, -ctr.z); pivot.add(txt);
+pivot.position.set(C.txtX, C.txtY, C.txtZ); pivot.rotation.set(C.txtRX, C.txtRY, 0); root.add(pivot);
+
+const h = document.getElementById('halo').style; h.setProperty('--hx', C.hx + '%'); h.setProperty('--hy', C.hy + '%');
+// auto-centre the tri+text group on screen (2 passes)
+cam.updateMatrixWorld(true);
+for (let k = 0; k < 3; k++) {
+  root.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(root), mn = new THREE.Vector2(9, 9), mx = new THREE.Vector2(-9, -9);
+  for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
+    const v = new THREE.Vector3(x, y, z).project(cam); mn.min(v); mx.max(v); }
+  const half = 3.18 / 2;
+  root.position.x -= (mn.x + mx.x) / 2 * half - C.offX; root.position.y -= (mn.y + mx.y) / 2 * half - C.offY;
+}
+R.render(S, cam); window.DONE = true;
+})().catch(e => { document.title = 'ERR ' + e; window.DONE = true; });
+</script></body></html>
