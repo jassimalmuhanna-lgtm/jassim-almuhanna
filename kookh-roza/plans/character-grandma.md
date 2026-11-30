@@ -52,3 +52,30 @@
 - الاسم: ماما كوخة ✅ — الزتني تكتب جمل الهوك
 - بعدها شيت الشخصية (صور ثابتة)
 - بعدها حلقة التعارف
+
+## شغل الزتني (٣٠ نوفمبر)
+- **العلامة المميزة:** شريط قياس خياطة (تركوازي وكريمي) على رقبتها دايماً + دبوس بيت الكوخ على الإيشارب + نظارة إطارها خوخي بسلسلة نعناعي.
+- **اللبس:** تنورة طويلة + مريلة عليها لوقو كوخ روزا.
+- **كلمات تركي:** جانم، آمان، ماشالله، تمام.
+
+### هوكات
+1. «لحظة لحظة يا الأمهات!» — ترفع نظارتها وتقرب للكاميرا
+2. «آمان آمان! لا تسوين هالغلطة!» — إيدينها على خدودها
+3. «تعالي قربي… بقول لج سر!» — تهمس
+4. «أيام زمان في قريتي بتركيا…» — كرسي هزاز
+5. «يا الأمهات، منو فيكم ما نامت أمس؟» — ترفع إيدها وتضحك
+6. «نصيحة بثلاث ثواني، يلا!» — تطقطق أصابعها
+7. «يا بنتي، البيبي بردان وانتي مرتاحة؟!» — إيدها على خصرها
+8. «شوفي وش لقيت في الكوخ!» — تطلع قبعة من ورا ظهرها
+9. «وصلني سؤالكم… وجاوبت!» — تقرا ورقة
+10. «تعبانة؟ تعالي لحضن ماما كوخة.» — تفتح إيدينها
+
+### حلقة التعارف (١٨ث)
+1. «لحظة لحظة يا الأمهات!»
+2. «أنا ماما كوخة، يدة من تركيا، ربيت عيال وأحفاد وايد… ماشالله!»
+3. «ييت الكوخ عشان أدلعكم. شوفي هالبادي، ناعم على بشرة البيبي، ومن تركيا مثلي!» — على الشاشة: ناعم على بشرة البيبي 🤍
+4. «عندج سؤال؟ اسألي ماما كوخة بالكومنتات.» — على الشاشة: اسألي ماما كوخة
+5. «قولي لي: وش أول قطعة لبستيها بيبيج؟ زورينا في عالي أو اطلبي من الواتساب. جانم!» — على الشاشة: زورينا في عالي 🌸
+
+### برومبت الشخصية (لجيميناي/ميتا/Magnific)
+Character model sheet of "Mama Kookha", stylized 3D animated-feature style (Pixar-inspired, soft skin, appealing proportions), a warm cheerful Turkish grandmother aged 55-60. Plump, short, soft huggable body. Round face, rosy cheeks, one deep dimple on her left cheek, gentle laugh lines, warm hazel eyes, big kind smile. Round glasses with thin peach (#F2A9A0) frames on a mint beaded chain. Patterned Turkish headscarf tied village-style, deep teal (#0F5C63) with small peach and mint floral print and lace edging; a few silver-grey strands of hair visible at the forehead. Small peach pin shaped like a little house inside a circle on the headscarf. Outfit: cream blouse, long mint (#BFE3E0) floral skirt, and a peach baker-style apron with the logo embroidered on the chest: a small house inside a circle in teal thread. SIGNATURE ITEM always present: a teal-and-cream tailor's measuring tape draped around her neck. Full-body front, 3/4, side and back views, plus 6 expressions (laughing with dimple, shocked hands on cheeks, whispering, lifting glasses, winking, arms open for a hug). Plain cream background (#FFF9F2), soft warm light. No text, no watermark.
