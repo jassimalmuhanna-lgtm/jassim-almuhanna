@@ -1,0 +1,122 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- JLab 3D v3/v4 (khadija): no dark rim, clean bevels, soft contact shadow, clean "pierce".
+     mode "slice": the play triangle is cut by a horizontal band and the word runs through the cut (glowing cut faces).
+     mode "glass": a tinted glass triangle; the word enters it (half inside, half outside), letters stay whole. -->
+<style>html,body{margin:0;background:transparent}
+#wrap{position:relative;width:1080px;height:1080px;border-radius:50%;overflow:hidden}
+#halo{position:absolute;left:0;top:0;width:1080px;height:1080px;background:radial-gradient(circle at 50% 50%,rgba(255,122,26,.26) 0,rgba(255,122,26,.08) 24%,rgba(255,122,26,0) 42%)}
+#wrap img,#wrap canvas{position:absolute;left:0;top:0;width:1080px;height:1080px}</style>
+<script src="lib/three.min.js"></script><script src="lib/SVGLoader.js"></script><script src="lib/RoomEnvironment.js"></script>
+</head><body><div id="wrap"><img id="bg" src="bg.svg"><div id="halo"></div></div>
+<script>
+const C = Object.assign({
+  mode: 'slice', triH: 1.86, depth: 0.36, triRX: -0.18, triRY: -0.42, triRZ: -0.16, triX: 0.0, triY: 0.0, triZ: 0.0,
+  txtS: 0.30, txtRX: 0.0, txtRY: 0.0, txtX: 0.0, txtY: 0.0, txtZ: 0.0, pad: 0.045, glassOp: 0.5, camX: 0, camY: 0, zoom: 1
+}, JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}')));
+(async () => {
+const G = await (await fetch('glyphs.json')).json();
+const W = 1080, R = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
+R.setPixelRatio(1); R.setSize(W, W); R.setClearColor(0, 0); R.localClippingEnabled = true;
+R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.NoToneMapping;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
+document.getElementById('wrap').appendChild(R.domElement);
+const S = new THREE.Scene();
+S.environment = new THREE.PMREMGenerator(R).fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+const fov = 22, dist = (3.18 / 2) / Math.tan(fov * Math.PI / 360);
+const cam = new THREE.PerspectiveCamera(fov, 1, 0.1, 50); cam.position.set(C.camX, C.camY, dist); cam.lookAt(0, 0, 0);
+const lin = h => new THREE.Color(h).convertSRGBToLinear();
+
+// studio lights: warm key top-left, orange rim from behind-right, soft fill
+S.add(new THREE.HemisphereLight(0xfff3e6, 0x1a0c04, 0.25));
+const key = new THREE.DirectionalLight(0xfff6ec, 0.85); key.position.set(-2.2, 2.6, 4.0); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 4; key.shadow.bias = -0.0008; key.shadow.normalBias = 0.015;
+Object.assign(key.shadow.camera, {left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 12}); S.add(key);
+const rim = new THREE.DirectionalLight(0xff8a2a, 1.6); rim.position.set(3.2, 1.0, -2.5); S.add(rim);
+const rim2 = new THREE.DirectionalLight(0xff7a1a, 1.2); rim2.position.set(-3.0, -1.5, -2.0); S.add(rim2);
+const fill = new THREE.DirectionalLight(0xffe2c4, 0.2); fill.position.set(2.5, -2.0, 3.0); S.add(fill);
+
+const root = new THREE.Group(); root.scale.setScalar(C.zoom); S.add(root);
+
+// ---------- word ----------
+const txt = new THREE.Group(), loader = new THREE.SVGLoader();
+const faceMat = new THREE.MeshPhysicalMaterial({color: lin(0xF3E3CB), roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 0.35});
+const sideMat = new THREE.MeshPhysicalMaterial({color: lin(0xD9B27E), roughness: 0.28, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.45});
+const flip = pts => pts.map(v => new THREE.Vector2(v.x, -v.y));
+for (const L of G.letters) {
+  const data = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${L.d}"/></svg>`);
+  for (const path of data.paths) for (const s0 of THREE.SVGLoader.createShapes(path)) {
+    const sh = new THREE.Shape(flip(s0.getPoints(20)));
+    sh.holes = s0.holes.map(h => new THREE.Path(flip(h.getPoints(20))));
+    const geo = new THREE.ExtrudeGeometry(sh, {depth: 120, bevelEnabled: true, bevelThickness: 26, bevelSize: 15, bevelSegments: 10, curveSegments: 20});
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, [faceMat, sideMat]); m.castShadow = true; m.receiveShadow = false; txt.add(m);
+  }
+}
+const sc = C.txtS / 1000 * 2.94; txt.scale.set(sc, sc, sc);
+let box = new THREE.Box3().setFromObject(txt), ctr = box.getCenter(new THREE.Vector3());
+txt.position.set(-ctr.x, -ctr.y, -ctr.z);
+const pivot = new THREE.Group(); pivot.add(txt); pivot.position.set(C.txtX, C.txtY, C.txtZ); pivot.rotation.set(C.txtRX, C.txtRY, 0); root.add(pivot);
+
+// ---------- play triangle ----------
+function roundedTri(H, r) {
+  const Wt = H * 0.87, p = [[-Wt / 3, H / 2], [2 * Wt / 3, 0], [-Wt / 3, -H / 2]];
+  const s = new THREE.Shape();
+  for (let i = 0; i < 3; i++) {
+    const a = p[(i + 2) % 3], b = p[i], c = p[(i + 1) % 3];
+    const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
+    const l1 = Math.hypot(...v1), l2 = Math.hypot(...v2);
+    const ang = Math.acos((v1[0] * v2[0] + v1[1] * v2[1]) / (l1 * l2)), t = r / Math.tan(ang / 2);
+    const A = [b[0] + v1[0] / l1 * t, b[1] + v1[1] / l1 * t], B = [b[0] + v2[0] / l2 * t, b[1] + v2[1] / l2 * t];
+    i ? s.lineTo(...A) : s.moveTo(...A); s.quadraticCurveTo(b[0], b[1], B[0], B[1]);
+  }
+  s.closePath(); return s;
+}
+const triGeo = new THREE.ExtrudeGeometry(roundedTri(C.triH, 0.16), {depth: C.depth, bevelEnabled: true,
+  bevelThickness: 0.06, bevelSize: 0.055, bevelSegments: 10, curveSegments: 32});
+triGeo.translate(0, 0, -C.depth / 2);
+const triGroup = new THREE.Group(); triGroup.position.set(C.triX, C.triY, C.triZ); triGroup.rotation.set(C.triRX, C.triRY, C.triRZ); root.add(triGroup);
+
+let triMat, cutMat;
+if (C.mode === 'glass') {
+  triMat = new THREE.MeshPhysicalMaterial({color: lin(0xFF7A1A), roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05,
+    transparent: true, opacity: C.glassOp, depthWrite: false, envMapIntensity: 0.4, emissive: lin(0xFF6A10), emissiveIntensity: 0.7});
+  const back = new THREE.Mesh(triGeo, new THREE.MeshBasicMaterial({color: lin(0xFF7A1A), transparent: true, opacity: 0.16, side: THREE.BackSide, depthWrite: false}));
+  back.renderOrder = 2; triGroup.add(back);
+  const sideG = triMat.clone(); sideG.color = lin(0xF06A12); sideG.envMapIntensity = 0.15; sideG.opacity = Math.min(1, C.glassOp + 0.2);
+  const t = new THREE.Mesh(triGeo, [triMat, sideG]); t.renderOrder = 3; triGroup.add(t);
+  // bright edge so the glass reads as a solid play button
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(triGeo, 25), new THREE.LineBasicMaterial({color: 0xffb070, transparent: true, opacity: 0.0}));
+  triGroup.add(edges);
+} else {
+  triMat = new THREE.MeshPhysicalMaterial({color: lin(0xFF7A1A), roughness: 0.26, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08,
+    envMapIntensity: 0.3, emissive: lin(0xFF6A10), emissiveIntensity: 0.18});
+  cutMat = new THREE.MeshBasicMaterial({color: lin(0xFFC07A), side: THREE.BackSide});   // inside of the cut = glowing core
+  const sideT = new THREE.MeshPhysicalMaterial({color: lin(0xF06A12), roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.15, envMapIntensity: 0.15, emissive: lin(0xFF5A00), emissiveIntensity: 0.12});
+  const t = new THREE.Mesh(triGeo, [triMat, sideT]); t.castShadow = false; t.receiveShadow = true; triGroup.add(t);
+  const core = new THREE.Mesh(triGeo, cutMat); triGroup.add(core);
+}
+
+// ---------- centre the whole thing on screen ----------
+cam.updateMatrixWorld(true);
+for (let k = 0; k < 3; k++) {
+  root.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(root), mn = new THREE.Vector2(9, 9), mx = new THREE.Vector2(-9, -9);
+  for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
+    const v = new THREE.Vector3(x, y, z).project(cam); mn.min(v); mx.max(v); }
+  root.position.x -= (mn.x + mx.x) / 2 * 1.59; root.position.y -= (mn.y + mx.y) / 2 * 1.59;
+}
+root.updateMatrixWorld(true);
+if (C.mode !== 'glass') {   // horizontal band (world space) around the word: the triangle is cut there
+  const wb = new THREE.Box3().setFromObject(txt);
+  const top = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(wb.max.y + C.pad));     // keep y > top
+  const bot = new THREE.Plane(new THREE.Vector3(0, -1, 0), (wb.min.y - C.pad));     // keep y < bottom
+  // union of two half-spaces: clipIntersection=false keeps fragments that are on the kept side of ANY plane? -> use two meshes instead
+  const parts = triGroup.children.slice();
+  for (const m of parts) {
+    const cl = (mat, pl) => { const arr = [].concat(mat).map(x => { const y = x.clone(); y.clippingPlanes = [pl]; return y; }); return Array.isArray(mat) ? arr : arr[0]; };
+    const m2 = m.clone(); m2.material = cl(m.material, bot); m.material = cl(m.material, top); triGroup.add(m2);
+  }
+}
+// soft contact shadow: only on the triangle (no floor plane = no dirty blob)
+R.render(S, cam); window.DONE = true;
+})().catch(e => { document.title = 'ERR ' + e; window.DONE = true; });
+</script></body></html>

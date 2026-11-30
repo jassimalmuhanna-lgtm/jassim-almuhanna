@@ -1,0 +1,4 @@
+{
+  "jlab-3d-v3": {"mode": "slice", "pad": 0.03, "camY": 0.7, "camX": -0.3, "triX": 0.22},
+  "jlab-3d-v4": {"mode": "glass", "glassOp": 0.66, "triX": 0.42, "triH": 1.75, "triRY": -0.5, "triRZ": -0.12, "camY": 0.4}
+}
