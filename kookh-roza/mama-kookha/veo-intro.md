@@ -16,3 +16,11 @@ Scene: same cozy wooden cottage shop with shelves of folded baby clothes, warm w
 Action: she proudly counts on her fingers while talking about raising kids, then picks up a small soft cream baby bodysuit from the shelf and hugs it to her chest with a tender smile.
 She says in Arabic: "ربّيت عيال وأحفاد… والحين ييت كوخ روزا عشان أدلّع بيبيّاتكم بعد!"
 Lip sync to the words. No subtitles, no text on screen, no music.
+
+## المقطع ٣ (الختام) — نسخة نظيفة بدون كلمات أطفال
+Animate this exact character (same face, glasses, headscarf, apron with logo, measuring tape). 3D animated feature film style. Vertical 9:16, 8 seconds.
+LANGUAGE: the character speaks ONLY in ARABIC (Gulf / Bahraini Arabic dialect), with a light, charming TURKISH accent. Do not speak English or Turkish sentences.
+Scene: inside a cozy wooden cottage shop, shelves with folded fabrics behind her, warm window light. She is alone.
+Action: she points down toward the bottom of the screen, then opens her arms wide as if giving a big hug, and ends by blowing a kiss to the camera.
+She says in Arabic: "عندكم سؤال؟ اسألوا ماما كوخة بالكومنتات… وزورونا في عالي! جانم!"
+Lip sync to the words. No subtitles, no text on screen, no music.
