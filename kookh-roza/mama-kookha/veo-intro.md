@@ -24,3 +24,11 @@ Scene: inside a cozy wooden cottage shop, shelves with folded fabrics behind her
 Action: she points down toward the bottom of the screen, then opens her arms wide as if giving a big hug, and ends by blowing a kiss to the camera.
 She says in Arabic: "عندكم سؤال؟ اسألوا ماما كوخة بالكومنتات… وزورونا في عالي! جانم!"
 Lip sync to the words. No subtitles, no text on screen, no music.
+
+## المقطع ٤ (النصيحة الأولى — يدخل بين ٢ و٣)
+Animate this exact character (same face, glasses, headscarf, apron with logo, measuring tape). 3D animated feature film style. Vertical 9:16, 8 seconds.
+LANGUAGE: the character speaks ONLY in ARABIC (Gulf / Bahraini Arabic dialect), with a light, charming TURKISH accent. Do not speak English or Turkish sentences.
+Scene: inside a cozy wooden cottage shop, shelves with folded fabrics behind her, warm window light. She is alone.
+Action: she raises one finger as if sharing an important secret, then picks up a soft folded cream cotton fabric from the shelf, rubs it gently on her cheek with a happy face, and nods confidently.
+She says in Arabic: "نصيحتي الأولى: القطن الناعم أحسن شي للبشرة الحساسة… وكل قطعنا من تركيا، مثلي!"
+Lip sync to the words. No subtitles, no text on screen, no music.
