@@ -5,8 +5,10 @@
 import json, os, subprocess, sys, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLIPS = os.path.join(HERE, '..', 'clips')
-OUT = os.path.join(HERE, '..')
-WORK = os.path.join(HERE, 'work')
+SCRATCH = os.environ.get('MK_SCRATCH', '/tmp/mk-build')
+# النسخ التجريبية تروح للسكراتشباد؛ النهائي بس مع --final يروح لمجلد المشروع
+OUT = os.path.join(HERE, '..') if '--final' in sys.argv else os.path.join(SCRATCH, 'out')
+WORK = os.path.join(SCRATCH, 'work')
 FPS = 24
 XF = 0.30          # مدة الانتقال بين المقاطع (blur dissolve)
 END_HOLD = 2.7     # مدة كرت الختام
@@ -49,7 +51,7 @@ def zexpr(kf):
     return e
 
 def main():
-    os.makedirs(WORK, exist_ok=True)
+    os.makedirs(WORK, exist_ok=True); os.makedirs(OUT, exist_ok=True)
     # ---- الأوقات العامة ----
     off, t = {}, 0.0
     for c in ORDER:
@@ -115,7 +117,7 @@ def main():
         last_v, last_a = f'x{i}', f'y{i}'
     n = len(ORDER)
     fc.append(f"[{last_v}]tpad=stop_mode=clone:stop_duration={END_HOLD+1},trim=0:{dur:.3f},"
-              f"eq=saturation=1.04:contrast=1.02,vignette=angle=0.42,noise=alls=4:allf=t,format=yuv420p[base]")
+              f"eq=saturation=1.04:contrast=1.02,vignette=angle=0.42,noise=alls=2:allf=t,format=yuv420p[base]")
     inputs += ['-framerate', str(FPS), '-i', os.path.join(fdir, 'o_%05d.png')]
     fc.append(f"[base][{n}:v]overlay=0:0:format=auto:shortest=1,format=yuv420p[vout]")
     # الصوت: تنظيف الصوت + موسيقى مع ducking + مؤثرات
@@ -133,7 +135,7 @@ def main():
     fc.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[aout]")
     out = os.path.join(OUT, 'mama-kookha-intro.mp4')
     run(['ffmpeg', '-y', '-v', 'error', *inputs, '-filter_complex', ';'.join(fc), '-map', '[vout]', '-map', '[aout]',
-         '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', str(FPS),
+         '-c:v', 'libx264', '-preset', 'slow', '-crf', '21', '-maxrate', '6M', '-bufsize', '12M', '-tune', 'film', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-r', str(FPS),
          '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-t', f'{dur:.3f}', out])
     # بوستر + كونتاكت شيت
     run(['ffmpeg', '-y', '-v', 'error', '-ss', f"{TL['title']['t0']+1.3:.2f}", '-i', out, '-frames:v', '1', '-q:v', '2', os.path.join(OUT, 'poster.jpg')])
