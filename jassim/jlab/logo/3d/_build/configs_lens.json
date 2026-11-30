@@ -1,0 +1,18 @@
+{
+ "jlab-3d-lens": {
+  "mode": "glass",
+  "glassOp": 0.5,
+  "backOp": 0.9,
+  "triX": 0.42,
+  "triH": 1.75,
+  "triRY": -0.5,
+  "triRZ": -0.12,
+  "camY": 0.4,
+  "ab": "front",
+  "glint": 0.38,
+  "glow": 22,
+  "glowA": 0.5,
+  "digital": 1,
+  "lens": 1
+ }
+}
