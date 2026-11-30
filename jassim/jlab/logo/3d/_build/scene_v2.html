@@ -11,7 +11,7 @@
 <script>
 const C = Object.assign({
   mode: 'slice', triH: 1.86, depth: 0.36, triRX: -0.18, triRY: -0.42, triRZ: -0.16, triX: 0.0, triY: 0.0, triZ: 0.0,
-  txtS: 0.30, txtRX: 0.0, txtRY: 0.0, txtX: 0.0, txtY: 0.0, txtZ: 0.0, pad: 0.045, glassOp: 0.5, camX: 0, camY: 0, zoom: 1
+  txtS: 0.30, ab: 'cream', txtRX: 0.0, txtRY: 0.0, txtX: 0.0, txtY: 0.0, txtZ: 0.0, pad: 0.045, backOp: 0.16, glassOp: 0.5, camX: 0, camY: 0, zoom: 1
 }, JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}')));
 (async () => {
 const G = await (await fetch('glyphs.json')).json();
@@ -41,6 +41,10 @@ const root = new THREE.Group(); root.scale.setScalar(C.zoom); S.add(root);
 const txt = new THREE.Group(), loader = new THREE.SVGLoader();
 const faceMat = new THREE.MeshPhysicalMaterial({color: lin(0xF3E3CB), roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 0.35});
 const sideMat = new THREE.MeshPhysicalMaterial({color: lin(0xD9B27E), roughness: 0.28, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.45});
+// glossy rich black for a/b (v4b: drawn over the glass, v4c: behind the glass = burnt brown)
+const darkMats = [0x0A0A0E, 0x16161C].map((c, i) => new THREE.MeshPhysicalMaterial({color: lin(c), roughness: 0.22, metalness: 0,
+  clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: i ? 0.45 : 0.3}));
+if (C.ab === 'front') darkMats.forEach(m => { m.transparent = true; m.opacity = 1; });
 const flip = pts => pts.map(v => new THREE.Vector2(v.x, -v.y));
 for (const L of G.letters) {
   const data = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${L.d}"/></svg>`);
@@ -49,7 +53,9 @@ for (const L of G.letters) {
     sh.holes = s0.holes.map(h => new THREE.Path(flip(h.getPoints(20))));
     const geo = new THREE.ExtrudeGeometry(sh, {depth: 120, bevelEnabled: true, bevelThickness: 26, bevelSize: 15, bevelSegments: 10, curveSegments: 20});
     geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, [faceMat, sideMat]); m.castShadow = true; m.receiveShadow = false; txt.add(m);
+    const dark = C.ab !== 'cream' && (L.ch === 'a' || L.ch === 'b');
+    const m = new THREE.Mesh(geo, dark ? darkMats : [faceMat, sideMat]); m.castShadow = true; m.receiveShadow = false; txt.add(m);
+    if (dark && C.ab === 'front') m.renderOrder = 10;
   }
 }
 const sc = C.txtS / 1000 * 2.94; txt.scale.set(sc, sc, sc);
@@ -80,9 +86,9 @@ let triMat, cutMat;
 if (C.mode === 'glass') {
   triMat = new THREE.MeshPhysicalMaterial({color: lin(0xFF7A1A), roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05,
     transparent: true, opacity: C.glassOp, depthWrite: false, envMapIntensity: 0.4, emissive: lin(0xFF6A10), emissiveIntensity: 0.7});
-  const back = new THREE.Mesh(triGeo, new THREE.MeshBasicMaterial({color: lin(0xFF7A1A), transparent: true, opacity: 0.16, side: THREE.BackSide, depthWrite: false}));
+  const back = new THREE.Mesh(triGeo, new THREE.MeshBasicMaterial({color: lin(0xFF8A2A), transparent: true, opacity: C.backOp, side: THREE.BackSide, depthWrite: false}));
   back.renderOrder = 2; triGroup.add(back);
-  const sideG = triMat.clone(); sideG.color = lin(0xF06A12); sideG.envMapIntensity = 0.15; sideG.opacity = Math.min(1, C.glassOp + 0.2);
+  const sideG = triMat.clone(); sideG.color = lin(0xD9580A); sideG.emissive = lin(0xC84A00); sideG.emissiveIntensity = 0.75; sideG.envMapIntensity = 0.05; sideG.opacity = 0.95;
   const t = new THREE.Mesh(triGeo, [triMat, sideG]); t.renderOrder = 3; triGroup.add(t);
   // bright edge so the glass reads as a solid play button
   const edges = new THREE.LineSegments(new THREE.EdgesGeometry(triGeo, 25), new THREE.LineBasicMaterial({color: 0xffb070, transparent: true, opacity: 0.0}));
@@ -91,7 +97,7 @@ if (C.mode === 'glass') {
   triMat = new THREE.MeshPhysicalMaterial({color: lin(0xFF7A1A), roughness: 0.26, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08,
     envMapIntensity: 0.3, emissive: lin(0xFF6A10), emissiveIntensity: 0.18});
   cutMat = new THREE.MeshBasicMaterial({color: lin(0xFFC07A), side: THREE.BackSide});   // inside of the cut = glowing core
-  const sideT = new THREE.MeshPhysicalMaterial({color: lin(0xF06A12), roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.15, envMapIntensity: 0.15, emissive: lin(0xFF5A00), emissiveIntensity: 0.12});
+  const sideT = new THREE.MeshPhysicalMaterial({color: lin(0xC4500A), roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.15, envMapIntensity: 0.08, emissive: lin(0xB84400), emissiveIntensity: 0.2});
   const t = new THREE.Mesh(triGeo, [triMat, sideT]); t.castShadow = false; t.receiveShadow = true; triGroup.add(t);
   const core = new THREE.Mesh(triGeo, cutMat); triGroup.add(core);
 }
