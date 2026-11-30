@@ -184,6 +184,7 @@ def v3():
     return svg(body)
 
 
-for name, f in (("v1", v1), ("v2", v2), ("v3", v3)):
-    open(OUT + f"jlab-flat-{name}.svg", "w").write(f())
-print("ok")
+if __name__ == "__main__":
+    for name, f in (("v1", v1), ("v2", v2), ("v3", v3)):
+        open(OUT + f"jlab-flat-{name}.svg", "w").write(f())
+    print("ok")

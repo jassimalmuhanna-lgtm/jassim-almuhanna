@@ -52,6 +52,7 @@ def badge(s, traces, ring_w=9):
     return svg(body)
 
 
-open(OUT + "jlab-flat-v1b.svg", "w").write(badge(0.34, True))
-open(OUT + "jlab-profile.svg", "w").write(badge(0.385, False, ring_w=16))
-print("ok")
+if __name__ == "__main__":
+    open(OUT + "jlab-flat-v1b.svg", "w").write(badge(0.34, True))
+    open(OUT + "jlab-profile.svg", "w").write(badge(0.385, False, ring_w=16))
+    print("ok")
