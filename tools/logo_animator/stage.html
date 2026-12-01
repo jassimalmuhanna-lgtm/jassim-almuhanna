@@ -1,0 +1,529 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- logo_animator stage: window.setup(cfg) then window.frame(t) draws time t (deterministic). -->
+<style>
+@font-face{font-family:'Baloo Bhaijaan 2';src:url('assets/BalooBhaijaan2.ttf')}
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{display:block}
+</style>
+<script src="assets/three.min.js"></script>
+</head><body><canvas id="c"></canvas>
+<script>
+'use strict';
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const E = {
+  outCubic: x => 1 - Math.pow(1 - x, 3),
+  inCubic: x => x * x * x,
+  inOutCubic: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  outExpo: x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x),
+  outQuint: x => 1 - Math.pow(1 - x, 5),
+  outBack: x => { const c = 1.70158, c3 = c + 1; return 1 + c3 * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); },
+  inOutSine: x => -(Math.cos(Math.PI * x) - 1) / 2,
+};
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function hash(n) { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); n = n ^ (n >>> 15); return (n >>> 0) / 4294967296; }
+function hexRgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+const mix = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+
+// ---------- globals ----------
+let C, W, H, S, ctx, cv, L, lw, lh, LX, LY, ACC, BGc, FG, DARK, DUR, PORTRAIT, NAME_Y, STYLE, P = {};
+const AR = /[؀-ۿ]/;
+
+window.setup = async (cfg) => {
+  C = cfg; W = cfg.w; H = cfg.h; S = Math.min(W, H); DUR = cfg.dur; PORTRAIT = H > W; STYLE = cfg.style;
+  cv = document.getElementById('c'); cv.width = W; cv.height = H; ctx = cv.getContext('2d');
+  ACC = hexRgb(cfg.color); DARK = cfg.theme !== 'light';
+  BGc = DARK ? mix([10, 12, 20], ACC, 0.12) : mix([255, 249, 242], ACC, 0.06);
+  FG = DARK ? [246, 242, 234] : mix([20, 24, 32], ACC, 0.35);
+  await document.fonts.load('800 80px "Baloo Bhaijaan 2"', 'ابجد abc');
+  const img = new Image(); img.src = cfg.logo; await img.decode();
+  // logo box
+  const box = PORTRAIT ? W * 0.68 : W * (cfg.name ? 0.50 : 0.56);
+  const k = Math.min(box / img.width, box / img.height);
+  lw = Math.round(img.width * k); lh = Math.round(img.height * k);
+  LX = W / 2; LY = cfg.name ? (PORTRAIT ? H * 0.46 : H * 0.45) : H / 2;
+  NAME_Y = LY + lh / 2 + S * (PORTRAIT ? 0.11 : 0.095);
+  L = mk(lw, lh); const lx = L.getContext('2d'); lx.imageSmoothingQuality = 'high'; lx.drawImage(img, 0, 0, lw, lh);
+  P = {}; await (INIT[STYLE] || (() => 0))();
+  window.READY = true; return { lw, lh };
+};
+
+// ---------- shared drawing ----------
+function background(t, glow = 1) {
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.filter = 'none';
+  ctx.fillStyle = rgba(BGc); ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(LX, LY, 0, LX, LY, Math.max(W, H) * 0.75);
+  const inner = DARK ? mix(BGc, mix(ACC, [255, 255, 255], 0.15), 0.12 + 0.2 * glow) : mix(BGc, [255, 255, 255], 0.7 * glow);
+  g.addColorStop(0, rgba(inner)); g.addColorStop(0.55, rgba(mix(inner, BGc, 0.75))); g.addColorStop(1, rgba(DARK ? mix(BGc, [0, 0, 0], 0.35) : mix(BGc, ACC, 0.10)));
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function halo(a, r = 0.62) {
+  if (a <= 0) return;
+  const R = Math.max(lw, lh) * r + S * 0.1;
+  const g = ctx.createRadialGradient(LX, LY, 0, LX, LY, R);
+  g.addColorStop(0, rgba(ACC, (DARK ? 0.35 : 0.22) * a)); g.addColorStop(0.5, rgba(ACC, (DARK ? 0.12 : 0.07) * a)); g.addColorStop(1, rgba(ACC, 0));
+  ctx.fillStyle = g; ctx.fillRect(LX - R, LY - R, 2 * R, 2 * R);
+}
+function drawLogo(src, x, y, sx = 1, sy = sx, alpha = 1, rot = 0, shadow = true) {
+  if (alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sx, sy);
+  if (shadow) { ctx.shadowColor = DARK ? 'rgba(0,0,0,.45)' : 'rgba(40,40,60,.18)'; ctx.shadowBlur = S * 0.035; ctx.shadowOffsetY = S * 0.012; }
+  ctx.drawImage(src, -lw / 2, -lh / 2, lw, lh); ctx.restore();
+}
+// gentle life after the logo lands (keeps the end from looking frozen)
+const settle = (t, t0) => 1 + 0.025 * E.inOutSine(seg(t, t0, DUR));
+function drawName(t, t0) {
+  if (!C.name) return;
+  const a = E.outCubic(seg(t, t0, t0 + 0.55)); if (a <= 0) return;
+  const fs = S * (PORTRAIT ? 0.085 : 0.075);
+  ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `800 ${fs}px "Baloo Bhaijaan 2"`; ctx.direction = AR.test(C.name) ? 'rtl' : 'ltr';
+  if (!AR.test(C.name)) ctx.letterSpacing = `${lerp(fs * 0.25, fs * 0.04, E.outCubic(seg(t, t0, t0 + 0.9)))}px`;
+  const y = NAME_Y + (1 - a) * S * 0.03;
+  ctx.fillStyle = rgba(FG); ctx.shadowColor = DARK ? 'rgba(0,0,0,.5)' : 'rgba(0,0,0,0)'; ctx.shadowBlur = fs * 0.3;
+  ctx.fillText(C.name, LX, y);
+  const lwid = ctx.measureText(C.name).width * 0.5 * E.outCubic(seg(t, t0 + 0.15, t0 + 0.8));
+  ctx.shadowBlur = 0; ctx.fillStyle = rgba(ACC, 0.95);
+  ctx.fillRect(LX - lwid / 2, y + fs * 0.62, lwid, Math.max(2, fs * 0.055));
+  ctx.restore();
+}
+function sparkle(x, y, r, a, rot = 0, col = [255, 255, 255]) {
+  if (a <= 0 || r <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.globalCompositeOperation = 'lighter';
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.6); g.addColorStop(0, rgba(col, a)); g.addColorStop(1, rgba(ACC, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 0.6, 0, 7); ctx.fill();
+  ctx.fillStyle = rgba(col, a);
+  for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -r * 0.06); ctx.quadraticCurveTo(r * 0.04, -r * 0.04, r, 0); ctx.quadraticCurveTo(r * 0.04, r * 0.04, 0, r * 0.06); ctx.fill(); }
+  ctx.restore();
+}
+function opaquePoints(n, seed, thr = 120) { // random points inside the logo (logo-local coords)
+  const d = L.getContext('2d').getImageData(0, 0, lw, lh).data, r = rng(seed), out = [];
+  for (let k = 0; k < n * 60 && out.length < n; k++) { const x = r() * lw | 0, y = r() * lh | 0; if (d[(y * lw + x) * 4 + 3] > thr) out.push([x, y]); }
+  return out;
+}
+
+// ---------- styles ----------
+const INIT = {}, DRAW = {};
+
+// 1) GLITCH
+INIT.glitch = () => {
+  const d = L.getContext('2d').getImageData(0, 0, lw, lh);
+  const r = new ImageData(new Uint8ClampedArray(d.data), lw, lh), gb = new ImageData(new Uint8ClampedArray(d.data), lw, lh);
+  for (let i = 0; i < d.data.length; i += 4) { r.data[i + 1] = 0; r.data[i + 2] = 0; gb.data[i] = 0; }
+  P.R = mk(lw, lh); P.R.getContext('2d').putImageData(r, 0, 0);
+  P.GB = mk(lw, lh); P.GB.getContext('2d').putImageData(gb, 0, 0);
+  P.T = mk(lw * 1.6, lh * 1.2);
+};
+DRAW.glitch = (t) => {
+  background(t, 0.9);
+  const f = Math.round(t * 30);
+  const inG = 1 - E.outCubic(seg(t, 0.2, 1.45));
+  const late = (t > 2.45 && t < 2.6) ? 0.45 : 0;
+  let g = Math.max(inG, late);
+  const appear = t < 0.2 ? 0 : (t < 1.0 ? (hash(f * 7 + 3) < 0.35 + 0.65 * seg(t, 0.2, 1.0) ? 1 : 0.15) : 1);
+  halo(seg(t, 0.9, 1.6) * (0.85 + 0.15 * hash(f)));
+  const sc = settle(t, 1.5);
+  const T = P.T, tx = T.getContext('2d'), ox = (T.width - lw) / 2, oy = (T.height - lh) / 2;
+  tx.clearRect(0, 0, T.width, T.height); tx.globalCompositeOperation = 'lighter';
+  if (g < 0.01) { tx.globalCompositeOperation = 'source-over'; tx.drawImage(L, ox, oy); }
+  else {
+    const split = S * 0.03 * g * (0.4 + hash(f * 3));
+    const bands = 14; let y = 0;
+    for (let b = 0; b < bands && y < lh; b++) {
+      const bh = Math.max(4, lh * (0.03 + 0.12 * hash(f * 31 + b * 7)));
+      const shift = hash(f * 13 + b) < 0.55 ? (hash(f * 17 + b * 3) - 0.5) * S * 0.22 * g : 0;
+      tx.drawImage(P.R, 0, y, lw, bh, ox + shift - split, oy + y, lw, bh);
+      tx.drawImage(P.GB, 0, y, lw, bh, ox + shift + split, oy + y, lw, bh);
+      y += bh;
+    }
+  }
+  tx.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.globalAlpha = appear;
+  ctx.translate(LX, LY); ctx.scale(sc, sc);
+  if (g < 0.01) { ctx.shadowColor = rgba(ACC, 0.55); ctx.shadowBlur = S * 0.04; }
+  ctx.drawImage(T, -T.width / 2, -T.height / 2); ctx.restore();
+  // digital blocks
+  if (g > 0.05) {
+    for (let i = 0; i < 10; i++) {
+      if (hash(f * 5 + i * 11) > g) continue;
+      const bx = LX + (hash(f * 19 + i) - 0.5) * lw * 1.3, by = LY + (hash(f * 23 + i) - 0.5) * lh * 1.1;
+      ctx.fillStyle = i % 3 === 0 ? rgba([0, 255, 240], 0.55) : i % 3 === 1 ? rgba(ACC, 0.7) : 'rgba(255,255,255,.5)';
+      ctx.fillRect(bx, by, S * (0.02 + 0.12 * hash(f + i * 29)), S * (0.004 + 0.012 * hash(f * 2 + i)));
+    }
+  }
+  // scanlines + flicker bar
+  ctx.fillStyle = DARK ? 'rgba(0,0,0,.18)' : 'rgba(0,0,0,.05)';
+  for (let y = (f * 2) % 6; y < H; y += 6) ctx.fillRect(0, y, W, 2);
+  const by = ((t * 0.45) % 1) * H; const bg = ctx.createLinearGradient(0, by - S * 0.08, 0, by + S * 0.08);
+  bg.addColorStop(0, 'rgba(255,255,255,0)'); bg.addColorStop(0.5, `rgba(255,255,255,${DARK ? 0.05 : 0.08})`); bg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = bg; ctx.fillRect(0, by - S * 0.08, W, S * 0.16);
+  drawName(t, 1.55 + 0);
+  if (C.name && t > 1.55 && t < 1.75) { // tiny name glitch
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.translate(S * 0.01 * Math.sin(f), 0); drawName(t, 1.55); ctx.restore();
+  }
+};
+
+// 2) SHINE (luxury sweep)
+INIT.shine = () => {
+  P.T = mk(lw, lh);
+  const pts = opaquePoints(400, 5);
+  // sparkle points: near the top-right / top-left edges of the logo silhouette
+  pts.sort((a, b) => (a[1] - a[0] * 0.6) - (b[1] - b[0] * 0.6));
+  P.sp = [pts[0], pts[Math.floor(pts.length * 0.35)], pts[pts.length - 1]].filter(Boolean);
+};
+function sweepLayer(pos, width, strength) { // returns canvas: light band masked to logo
+  const T = P.T, tx = T.getContext('2d'); tx.globalCompositeOperation = 'source-over';
+  tx.clearRect(0, 0, lw, lh); tx.drawImage(L, 0, 0); tx.globalCompositeOperation = 'source-in';
+  const ang = -0.45, dx = Math.cos(ang), dy = Math.sin(ang);
+  const span = lw + lh, cx = -lh * 0.5 + pos * (span + lh * 0.5);
+  const g = tx.createLinearGradient(cx - width * dx, lh / 2 - width * dy, cx + width * dx, lh / 2 + width * dy);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.42, `rgba(255,236,200,${0.35 * strength})`);
+  g.addColorStop(0.5, `rgba(255,255,255,${0.95 * strength})`); g.addColorStop(0.58, `rgba(255,236,200,${0.35 * strength})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+  tx.fillStyle = g; tx.fillRect(0, 0, lw, lh); tx.globalCompositeOperation = 'source-over';
+  return T;
+}
+DRAW.shine = (t) => {
+  background(t, 0.5 + 0.5 * E.outCubic(seg(t, 0, 1.4)));
+  // thin luxury rings expanding behind
+  for (let i = 0; i < 2; i++) {
+    const p = E.outCubic(seg(t, 0.1 + i * 0.25, 1.6 + i * 0.25));
+    if (p <= 0) continue;
+    ctx.save(); ctx.strokeStyle = rgba(DARK ? mix(ACC, [255, 255, 255], 0.3) : ACC, 0.35 * (1 - 0.6 * p)); ctx.lineWidth = Math.max(1.2, S * 0.0018);
+    ctx.beginPath(); ctx.arc(LX, LY, Math.max(lw, lh) * (0.5 + 0.18 * i) * (0.6 + 0.4 * p) + S * 0.04, 0, 7); ctx.stroke(); ctx.restore();
+  }
+  halo(E.outCubic(seg(t, 0.1, 1.3)) * (1 + 0.25 * Math.exp(-Math.pow((t - 1.5) / 0.25, 2))));
+  const a = E.outCubic(seg(t, 0.12, 1.1)), s = lerp(0.9, 1, E.outExpo(seg(t, 0.12, 1.4))) * settle(t, 1.6);
+  const blur = (1 - E.outCubic(seg(t, 0.12, 0.9))) * S * 0.012;
+  ctx.save(); if (blur > 0.3) ctx.filter = `blur(${blur.toFixed(1)}px)`; drawLogo(L, LX, LY, s, s, a); ctx.restore();
+  const sw = (p0, p1, str) => { const p = seg(t, p0, p1); if (p > 0 && p < 1) { const T = sweepLayer(E.inOutCubic(p), Math.max(lw, lh) * 0.18, str);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(LX, LY); ctx.scale(s, s); ctx.drawImage(T, -lw / 2, -lh / 2); ctx.restore(); } };
+  sw(0.95, 1.85, 1); sw(2.55, 3.25, 0.45);
+  // anamorphic streak at the peak
+  const st = Math.exp(-Math.pow((t - 1.5) / 0.18, 2));
+  if (st > 0.01) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(0, 0, W, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, `rgba(255,240,220,${0.35 * st})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, LY - S * 0.004, W, S * 0.008); ctx.restore(); }
+  // sparkles
+  P.sp.forEach((p, i) => { const tc = 1.35 + i * 0.22, k = Math.exp(-Math.pow((t - tc) / 0.16, 2)) + 0.6 * Math.exp(-Math.pow((t - tc - 1.5) / 0.14, 2));
+    sparkle(LX + (p[0] - lw / 2) * s, LY + (p[1] - lh / 2) * s, S * (0.05 + 0.02 * i) * k, Math.min(1, k), t * 1.5); });
+  drawName(t, 1.6);
+};
+
+// 3) BOUNCE (playful)
+INIT.bounce = () => {
+  const r = rng(77); P.conf = [];
+  const cols = [ACC, mix(ACC, [255, 255, 255], 0.55), [255, 209, 102], [125, 211, 252], [255, 255, 255]];
+  for (let i = 0; i < 46; i++) { const a = -Math.PI / 2 + (r() - 0.5) * 2.6, v = S * (0.7 + r() * 1.1);
+    P.conf.push({ vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: cols[i % cols.length], s: S * (0.008 + r() * 0.012), rot: r() * 6, vr: (r() - 0.5) * 18, shape: i % 3 }); }
+};
+function bounceY(t) { // returns [yOffset (negative = up), impact time list]
+  const H0 = H * 0.5 + lh;
+  const segs = [[0.12, 0.6, H0, 'fall'], [0.6, 1.02, S * 0.17], [1.02, 1.3, S * 0.07], [1.3, 1.46, S * 0.022]];
+  for (const [a, b, h, kind] of segs) if (t < b) { const u = seg(t, a, b); return kind ? -h * (1 - u * u) : -h * 4 * u * (1 - u); }
+  return 0;
+}
+DRAW.bounce = (t) => {
+  background(t, 0.7 + 0.3 * seg(t, 0.5, 1));
+  const y = bounceY(t);
+  // squash & stretch: impacts at 0.6, 1.02, 1.3, 1.46
+  let sq = 0; for (const [ti, amp] of [[0.6, 0.26], [1.02, 0.13], [1.3, 0.06], [1.46, 0.03]]) if (t >= ti) { const d = t - ti; sq += amp * Math.exp(-d * 9) * Math.cos(d * 26); }
+  let st = t < 0.6 ? 0.14 * seg(t, 0.25, 0.6) : 0;   // stretch while falling
+  const sy = (1 - sq + st) * settle(t, 1.6), sx = (1 + sq * 0.8 - st * 0.5) * settle(t, 1.6);
+  const ground = LY + lh / 2;
+  // shadow
+  const hN = clamp(-y / (S * 0.6)); const shA = (t < 0.12 ? 0 : 1) * (1 - hN) * (DARK ? 0.55 : 0.25);
+  ctx.save(); ctx.fillStyle = `rgba(0,0,0,${shA})`; ctx.filter = `blur(${(S * 0.012).toFixed(1)}px)`;
+  ctx.beginPath(); ctx.ellipse(LX, ground + S * 0.02, lw * 0.42 * (1 - 0.5 * hN) * sx, S * 0.02 * (1 - 0.5 * hN), 0, 0, 7); ctx.fill(); ctx.restore();
+  halo(seg(t, 0.6, 1.2) * 0.8);
+  // pop ring at first impact
+  const pr = seg(t, 0.6, 1.05); if (pr > 0 && pr < 1) { ctx.save(); ctx.strokeStyle = rgba(ACC, 0.7 * (1 - pr)); ctx.lineWidth = S * 0.012 * (1 - pr);
+    ctx.beginPath(); ctx.ellipse(LX, ground, lw * (0.4 + 0.5 * E.outCubic(pr)), S * 0.05 * (0.4 + E.outCubic(pr)), 0, 0, 7); ctx.stroke(); ctx.restore(); }
+  // logo pivots at its bottom for squash
+  if (t >= 0.12) { ctx.save(); ctx.translate(LX, ground + y); ctx.scale(sx, sy); ctx.rotate(0.05 * Math.sin(t * 9) * Math.exp(-Math.max(0, t - 1.0) * 3) * seg(t, 0.6, 0.7));
+    ctx.shadowColor = DARK ? 'rgba(0,0,0,.4)' : 'rgba(0,0,0,.15)'; ctx.shadowBlur = S * 0.03; ctx.drawImage(L, -lw / 2, -lh, lw, lh); ctx.restore(); }
+  // confetti from the impact
+  const dt = t - 0.62;
+  if (dt > 0) for (const c of P.conf) {
+    const x = LX + c.vx * dt * 0.55, yy = ground - S * 0.02 + c.vy * dt * 0.55 + 0.5 * S * 2.4 * dt * dt;
+    const a = 1 - seg(dt, 1.0, 1.9); if (a <= 0 || yy > H + 40) continue;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, yy); ctx.rotate(c.rot + c.vr * dt); ctx.fillStyle = rgba(c.c);
+    if (c.shape === 0) ctx.fillRect(-c.s, -c.s * 0.45, c.s * 2, c.s * 0.9);
+    else if (c.shape === 1) { ctx.beginPath(); ctx.arc(0, 0, c.s * 0.7, 0, 7); ctx.fill(); }
+    else { ctx.beginPath(); for (let k = 0; k < 5; k++) { const an = k * 1.2566 - 1.5708, an2 = an + 0.628; ctx.lineTo(Math.cos(an) * c.s, Math.sin(an) * c.s); ctx.lineTo(Math.cos(an2) * c.s * 0.45, Math.sin(an2) * c.s * 0.45); } ctx.fill(); }
+    ctx.restore();
+  }
+  // name pops with a bounce
+  if (C.name) { const p = seg(t, 1.5, 1.95); if (p > 0) { const k = E.outBack(p); ctx.save(); ctx.translate(LX, NAME_Y); ctx.scale(k, k); ctx.translate(-LX, -NAME_Y); drawName(t, 1.5); ctx.restore(); } }
+};
+
+// 4) PARTICLES assemble
+INIT.particles = () => {
+  const d = L.getContext('2d').getImageData(0, 0, lw, lh).data;
+  const step = Math.max(3, Math.round(Math.sqrt(lw * lh / 9000)));
+  const r = rng(9); P.p = []; P.step = step;
+  for (let y = 0; y < lh; y += step) for (let x = 0; x < lw; x += step) {
+    const i = (y * lw + x) * 4; if (d[i + 3] < 90) continue;
+    const ang = r() * Math.PI * 2, rad = S * (0.45 + r() * 0.6);
+    const dist = Math.hypot(x - lw / 2, y - lh / 2) / Math.max(lw, lh);
+    P.p.push({ tx: x - lw / 2, ty: y - lh / 2, a0: ang, r0: rad, del: dist * 0.45 + r() * 0.25, col: `rgb(${d[i]},${d[i + 1]},${d[i + 2]})`, sz: 0.6 + r() * 0.9 });
+  }
+};
+DRAW.particles = (t) => {
+  background(t, 0.6 + 0.4 * seg(t, 0.8, 1.9));
+  halo(E.outCubic(seg(t, 0.9, 1.9)));
+  const sc = settle(t, 2.0), st = P.step, glowCol = rgba(mix(ACC, [255, 255, 255], 0.35));
+  const logoA = E.outCubic(seg(t, 1.55, 2.05));
+  if (logoA < 1) {
+    ctx.save(); ctx.globalAlpha = 1 - logoA;
+    for (const q of P.p) {
+      const p = E.outQuint(seg(t, 0.1 + q.del, 1.25 + q.del));
+      const sw = (1 - p) * 2.4, ang = q.a0 + sw, rr = q.r0 * (1 - p);
+      const x = LX + q.tx * sc * p + Math.cos(ang) * rr, y = LY + q.ty * sc * p + Math.sin(ang) * rr * 0.85;
+      const s = st * (p > 0.98 ? 1.05 : (0.5 + q.sz * (1 - p) * 0.8));
+      ctx.fillStyle = p > 0.6 ? q.col : glowCol;
+      ctx.fillRect(x - s / 2, y - s / 2, s, s);
+    }
+    ctx.restore();
+  }
+  // flash at lock-in
+  const fl = Math.exp(-Math.pow((t - 1.62) / 0.12, 2));
+  if (fl > 0.01) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; halo(fl * 0.9, 0.4); ctx.restore(); }
+  if (logoA > 0) { ctx.save(); ctx.shadowColor = rgba(ACC, 0.5 * logoA); ctx.shadowBlur = S * 0.04; drawLogo(L, LX, LY, sc, sc, logoA, 0, false); ctx.restore(); }
+  // leftover drifting dust
+  ctx.save(); ctx.fillStyle = rgba(mix(ACC, [255, 255, 255], 0.5), 0.6);
+  for (let i = 0; i < 40; i++) { const a = hash(i * 7) * 6.283 + t * 0.2 * (hash(i) - 0.5), r = Math.max(lw, lh) * (0.6 + hash(i * 3) * 0.6);
+    const s = S * 0.003 * (0.5 + hash(i * 5)); ctx.globalAlpha = 0.6 * seg(t, 1.6, 2.2) * (0.5 + 0.5 * Math.sin(t * 3 + i));
+    ctx.fillRect(LX + Math.cos(a) * r - s / 2, LY + Math.sin(a) * r - s / 2, s, s); }
+  ctx.restore();
+  drawName(t, 1.95);
+};
+
+// 5) DRAW (line reveal)
+INIT.draw = () => {
+  const d = L.getContext('2d').getImageData(0, 0, lw, lh).data;
+  const lum = new Float32Array(lw * lh), al = new Float32Array(lw * lh);
+  for (let i = 0; i < lw * lh; i++) { al[i] = d[i * 4 + 3] / 255; lum[i] = (0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2]) / 255 * al[i]; }
+  const mag = new Float32Array(lw * lh); let mx = 0;
+  for (let y = 1; y < lh - 1; y++) for (let x = 1; x < lw - 1; x++) {
+    const i = y * lw + x, f = (a) => a;
+    const gx = (lum[i - lw + 1] + 2 * lum[i + 1] + lum[i + lw + 1]) - (lum[i - lw - 1] + 2 * lum[i - 1] + lum[i + lw - 1]);
+    const gy = (lum[i + lw - 1] + 2 * lum[i + lw] + lum[i + lw + 1]) - (lum[i - lw - 1] + 2 * lum[i - lw] + lum[i - lw + 1]);
+    const ax = (al[i - lw + 1] + 2 * al[i + 1] + al[i + lw + 1]) - (al[i - lw - 1] + 2 * al[i - 1] + al[i + lw - 1]);
+    const ay = (al[i + lw - 1] + 2 * al[i + lw] + al[i + lw + 1]) - (al[i - lw - 1] + 2 * al[i - lw] + al[i - lw + 1]);
+    const m = Math.max(Math.hypot(gx, gy), Math.hypot(ax, ay)); mag[i] = m; if (m > mx) mx = m;
+  }
+  // adaptive threshold: keep the strongest ~9% edge pixels
+  const sample = []; for (let i = 0; i < mag.length; i += 7) if (mag[i] > 0.02) sample.push(mag[i]);
+  sample.sort((a, b) => a - b); const thr = Math.max(0.12, sample[Math.floor(sample.length * 0.55)] || 0.2);
+  const E2 = mk(lw, lh), ex = E2.getContext('2d'), id = ex.createImageData(lw, lh);
+  const lineC = DARK ? mix([255, 255, 255], ACC, 0.25) : mix(ACC, [0, 0, 0], 0.2);
+  const bins = new Array(720).fill(null);
+  for (let i = 0; i < mag.length; i++) { if (mag[i] < thr) continue;
+    const k = clamp((mag[i] - thr) / (thr * 1.5)); id.data[i * 4] = lineC[0]; id.data[i * 4 + 1] = lineC[1]; id.data[i * 4 + 2] = lineC[2]; id.data[i * 4 + 3] = 140 + 115 * k;
+    const x = i % lw - lw / 2, y = (i / lw | 0) - lh / 2, a = Math.atan2(y, x), r = Math.hypot(x, y);
+    const b = ((Math.round(((a + Math.PI / 2 + 4 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI) * 720)) % 720);
+    if (!bins[b] || bins[b][2] < r) bins[b] = [x, y, r];
+  }
+  ex.putImageData(id, 0, 0);
+  // thicken lines a touch
+  P.E = mk(lw, lh); const e2 = P.E.getContext('2d'); e2.drawImage(E2, 0, 0); e2.drawImage(E2, 1, 0); e2.drawImage(E2, 0, 1);
+  let last = [0, -lh / 2, 0]; P.bins = bins.map(b => (b ? (last = b) : last));
+  P.T = mk(lw, lh);
+};
+DRAW.draw = (t) => {
+  background(t, 0.6 + 0.4 * seg(t, 1.2, 2.0));
+  const p = E.inOutCubic(seg(t, 0.12, 1.45)), sc = settle(t, 1.9);
+  halo(seg(t, 1.2, 2.0));
+  // fill reveal (soft wipe from bottom)
+  const fp = E.inOutCubic(seg(t, 1.2, 1.95));
+  if (fp > 0) {
+    const T = P.T, tx = T.getContext('2d'); tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, lw, lh); tx.drawImage(L, 0, 0);
+    tx.globalCompositeOperation = 'destination-in'; const yy = lh * (1.15 - 1.3 * fp);
+    const g = tx.createLinearGradient(0, yy - lh * 0.15, 0, yy + lh * 0.15); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,1)');
+    tx.fillStyle = g; tx.fillRect(0, 0, lw, lh); tx.globalCompositeOperation = 'source-over';
+    drawLogo(T, LX, LY, sc, sc, 1);
+  }
+  // line art with conic reveal
+  const la = 1 - 0.85 * E.outCubic(seg(t, 1.5, 2.2));
+  if (p > 0 && la > 0) {
+    const T = mk(lw, lh), tx = T.getContext('2d'); tx.drawImage(P.E, 0, 0); tx.globalCompositeOperation = 'destination-in';
+    const g = tx.createConicGradient(-Math.PI / 2, lw / 2, lh / 2); g.addColorStop(0, '#fff'); g.addColorStop(Math.min(p, 0.999), '#fff');
+    g.addColorStop(Math.min(p + 0.001, 1), 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0)'); tx.fillStyle = g; tx.fillRect(0, 0, lw, lh);
+    ctx.save(); ctx.globalAlpha = la; ctx.shadowColor = rgba(ACC, 0.9); ctx.shadowBlur = S * 0.012; ctx.translate(LX, LY); ctx.scale(sc, sc); ctx.drawImage(T, -lw / 2, -lh / 2); ctx.restore();
+  }
+  // pen head
+  if (p > 0 && p < 1) { const b = P.bins[Math.min(719, Math.floor(p * 720))]; const x = LX + b[0] * sc, y = LY + b[1] * sc;
+    sparkle(x, y, S * 0.035, 1, t * 8, [255, 250, 240]);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 1; k < 8; k++) { const bb = P.bins[Math.max(0, Math.floor(p * 720) - k * 4)];
+      ctx.fillStyle = rgba(ACC, 0.5 * (1 - k / 8)); ctx.beginPath(); ctx.arc(LX + bb[0] * sc, LY + bb[1] * sc, S * 0.005 * (1 - k / 9), 0, 7); ctx.fill(); } ctx.restore(); }
+  drawName(t, 1.9);
+};
+
+// 6) ZOOM cinematic
+INIT.zoom = () => { const r = rng(4); P.dust = []; for (let i = 0; i < 70; i++) P.dust.push([r(), r(), r(), r()]); };
+DRAW.zoom = (t) => {
+  background(t, 0.35 + 0.65 * E.outCubic(seg(t, 0.3, 1.8)));
+  // god rays
+  const ra = seg(t, 0.9, 1.8) * 0.9;
+  if (ra > 0) { ctx.save(); ctx.globalCompositeOperation = DARK ? 'lighter' : 'source-over'; ctx.translate(LX, LY); ctx.rotate(t * 0.12);
+    for (let i = 0; i < 18; i++) { ctx.rotate(Math.PI * 2 / 18); const R = Math.max(W, H);
+      const g = ctx.createLinearGradient(0, 0, R * 0.7, 0); g.addColorStop(0, rgba(ACC, 0.10 * ra)); g.addColorStop(1, rgba(ACC, 0));
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(R, -R * 0.05 * (0.5 + hash(i))); ctx.lineTo(R, R * 0.05 * (0.5 + hash(i))); ctx.fill(); }
+    ctx.restore(); }
+  halo(E.outCubic(seg(t, 0.9, 1.9)));
+  const p = E.outExpo(seg(t, 0.05, 1.75)), s = lerp(3.2, 1, p) * settle(t, 1.8);
+  const blur = (1 - E.outCubic(seg(t, 0.05, 1.4))) * S * 0.04, br = lerp(0.25, 1, E.outCubic(seg(t, 0.0, 1.3)));
+  ctx.save(); ctx.filter = `${blur > 0.3 ? `blur(${blur.toFixed(1)}px) ` : ''}brightness(${br.toFixed(3)})`;
+  drawLogo(L, LX, LY, s, s, E.outCubic(seg(t, 0, 0.5)), (1 - p) * 0.08); ctx.restore();
+  // anamorphic flare sweep
+  const fp = seg(t, 1.25, 2.15);
+  if (fp > 0 && fp < 1) { const x = lerp(-W * 0.2, W * 1.2, E.inOutSine(fp)), a = Math.sin(Math.PI * fp);
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createLinearGradient(x - W * 0.6, 0, x + W * 0.6, 0); g.addColorStop(0, 'rgba(120,180,255,0)'); g.addColorStop(0.5, `rgba(190,220,255,${0.45 * a})`); g.addColorStop(1, 'rgba(120,180,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, LY - lh * 0.12 - S * 0.003, W, S * 0.006);
+    const rg = ctx.createRadialGradient(x, LY - lh * 0.12, 0, x, LY - lh * 0.12, S * 0.12); rg.addColorStop(0, `rgba(255,255,255,${0.6 * a})`); rg.addColorStop(0.3, rgba(ACC, 0.25 * a)); rg.addColorStop(1, rgba(ACC, 0));
+    ctx.fillStyle = rg; ctx.fillRect(x - S * 0.12, LY - lh * 0.12 - S * 0.12, S * 0.24, S * 0.24);
+    for (let k = 1; k <= 3; k++) { const fx = lerp(x, W - x, k / 4), fy = lerp(LY - lh * 0.12, H - (LY - lh * 0.12), k / 4);
+      ctx.fillStyle = rgba(k === 2 ? ACC : [140, 200, 255], 0.08 * a); ctx.beginPath(); ctx.arc(fx, fy, S * (0.02 + 0.015 * k), 0, 7); ctx.fill(); }
+    ctx.restore(); }
+  // dust with depth
+  ctx.save(); for (const [a, b, c, d] of P.dust) { const z = 0.3 + c * 1.2, x = ((a + t * 0.02 * (d - 0.5)) % 1) * W, y = ((b - t * 0.015 * z + 2) % 1) * H;
+    ctx.globalAlpha = 0.35 * c * seg(t, 0.2, 1.0); ctx.fillStyle = DARK ? 'rgba(255,240,220,1)' : rgba(ACC);
+    ctx.beginPath(); ctx.arc(x, y, S * 0.0022 * z, 0, 7); ctx.fill(); } ctx.restore();
+  drawName(t, 1.85);
+  // letterbox opening
+  const lb = (1 - E.inOutCubic(seg(t, 1.6, 2.5))) * H * 0.11 + 0.0;
+  if (lb > 0.5) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, lb); ctx.fillRect(0, H - lb, W, lb); }
+  // vignette
+  const vg = ctx.createRadialGradient(W / 2, H / 2, S * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(0,0,0,${DARK ? 0.45 : 0.12})`);
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+};
+
+// 7) INK / liquid reveal
+INIT.ink = () => {
+  const r = rng(21), pts = opaquePoints(6, 13);
+  P.blobs = [[0, 0, 0.12]].concat(pts.slice(0, 4).map((p, i) => [p[0] - lw / 2, p[1] - lh / 2, 0.22 + i * 0.12]))
+    .map(([x, y, t0]) => ({ x, y, t0, ph: [r() * 6, r() * 6, r() * 6], R: Math.hypot(lw, lh) * (0.75 + r() * 0.3) }));
+  P.drops = []; for (let i = 0; i < 26; i++) { const a = r() * 6.283, d = Math.max(lw, lh) * (0.52 + r() * 0.35); P.drops.push({ x: Math.cos(a) * d, y: Math.sin(a) * d * (PORTRAIT ? 1.1 : 0.9), s: S * (0.004 + r() * 0.016), t0: 0.25 + r() * 0.7 }); }
+  P.T1 = mk(lw, lh); P.T2 = mk(lw, lh);
+};
+function blobPath(c, t, grow, ox, oy) {
+  c.beginPath();
+  for (const b of P.blobs) {
+    const R = b.R * E.inOutCubic(seg(t, b.t0, b.t0 + 1.25)) * grow; if (R <= 1) continue;
+    for (let i = 0; i <= 64; i++) { const a = i / 64 * 6.2832;
+      const k = 1 + 0.13 * Math.sin(5 * a + b.ph[0] + t * 2.2) + 0.07 * Math.sin(9 * a + b.ph[1] - t * 3.1) + 0.04 * Math.sin(17 * a + b.ph[2] + t * 5);
+      const x = ox + b.x + Math.cos(a) * R * k, y = oy + b.y + Math.sin(a) * R * k; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+    c.closePath();
+  }
+}
+DRAW.ink = (t) => {
+  background(t, 0.6 + 0.4 * seg(t, 0.8, 1.8));
+  const sc = settle(t, 1.8);
+  // ripples
+  ctx.save(); for (let k = 0; k < 3; k++) { const p = seg(t, 0.12 + k * 0.18, 1.6 + k * 0.18); if (p <= 0 || p >= 1) continue;
+    ctx.strokeStyle = rgba(ACC, 0.28 * (1 - p)); ctx.lineWidth = S * 0.004 * (1 - p); ctx.beginPath(); ctx.arc(LX, LY, Math.max(lw, lh) * (0.2 + 0.9 * E.outCubic(p)), 0, 7); ctx.stroke(); } ctx.restore();
+  halo(seg(t, 1.0, 1.9));
+  // droplets
+  for (const d of P.drops) { const p = seg(t, d.t0, d.t0 + 0.25), out = 1 - seg(t, d.t0 + 0.6, d.t0 + 1.3); const s = d.s * E.outBack(p) * out; if (s <= 0.2) continue;
+    ctx.fillStyle = rgba(ACC, 0.9); ctx.beginPath(); ctx.ellipse(LX + d.x * (0.9 + 0.1 * p), LY + d.y * (0.9 + 0.1 * p), s, s * 0.85, d.x, 0, 7); ctx.fill(); }
+  // ink layer (inside logo), then logo layer lagging behind
+  const T1 = P.T1, a1 = T1.getContext('2d'); a1.globalCompositeOperation = 'source-over'; a1.clearRect(0, 0, lw, lh);
+  blobPath(a1, t, 1.0, lw / 2, lh / 2); const ig = a1.createRadialGradient(lw * 0.4, lh * 0.35, 0, lw / 2, lh / 2, Math.max(lw, lh) * 0.7);
+  ig.addColorStop(0, rgba(mix(ACC, [255, 255, 255], 0.25))); ig.addColorStop(0.6, rgba(ACC)); ig.addColorStop(1, rgba(mix(ACC, [0, 0, 0], 0.45)));
+  a1.fillStyle = ig; a1.fill('nonzero');
+  a1.globalCompositeOperation = 'source-atop'; a1.globalAlpha = 0.35; a1.drawImage(L, 0, 0); a1.globalAlpha = 1;
+  a1.globalCompositeOperation = 'destination-in'; a1.drawImage(L, 0, 0); a1.globalCompositeOperation = 'source-over';
+  const T2 = P.T2, a2 = T2.getContext('2d'); a2.globalCompositeOperation = 'source-over'; a2.clearRect(0, 0, lw, lh);
+  blobPath(a2, t - 0.3, 1.0, lw / 2, lh / 2); a2.fillStyle = '#000'; a2.fill('nonzero');
+  a2.globalCompositeOperation = 'source-in'; a2.drawImage(L, 0, 0); a2.globalCompositeOperation = 'source-over';
+  const full = seg(t, 1.85, 2.05); // ensure fully solid at the end
+  ctx.save(); ctx.translate(LX, LY); ctx.scale(sc, sc);
+  ctx.drawImage(T1, -lw / 2, -lh / 2); ctx.drawImage(T2, -lw / 2, -lh / 2); if (full > 0) { ctx.globalAlpha = full; ctx.drawImage(L, -lw / 2, -lh / 2); }
+  ctx.restore();
+  drawName(t, 1.8);
+};
+
+// 8) 3D FLIP (three.js: stacked layers give real thickness, plus floor reflection)
+INIT.flip = () => {
+  const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  R.setPixelRatio(1); R.setSize(W, H); R.setClearColor(0, 0); R.outputEncoding = THREE.sRGBEncoding;
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, W / H, 0.1, 100);
+  const vh = 2 * Math.tan(28 / 2 * Math.PI / 180) * 10; // visible height at distance 10
+  cam.position.set(0, 0, 10);
+  const pxToU = vh / H; const pw = lw * pxToU, ph = lh * pxToU;
+  const tex = new THREE.CanvasTexture(L); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+  const g = new THREE.Group(); const geo = new THREE.PlaneGeometry(pw, ph); const N = 16, depth = Math.min(pw, ph) * 0.09;
+  const edge = new THREE.Color().setRGB(...mix(ACC, [0, 0, 0], 0.35).map(v => v / 255)).convertSRGBToLinear();
+  for (let i = N; i >= 1; i--) { const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, color: edge.clone().multiplyScalar(0.55 + 0.45 * (1 - i / N)) });
+    const me = new THREE.Mesh(geo, m); me.position.z = -i * depth / N; g.add(me); }
+  const front = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.FrontSide })); front.position.z = 0.001; g.add(front);
+  const back = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.FrontSide, color: new THREE.Color().setRGB(...mix(ACC, [255, 255, 255], 0.2).map(v => v / 255)) }));
+  back.rotation.y = Math.PI; back.position.z = -depth - 0.001; g.add(back);
+  g.position.y = -(LY - H / 2) * pxToU; sc.add(g);
+  P.R = R; P.sc = sc; P.cam = cam; P.g = g; P.T = mk(lw, lh);
+};
+DRAW.flip = (t) => {
+  background(t, 0.5 + 0.5 * seg(t, 0.6, 1.6));
+  halo(E.outCubic(seg(t, 0.9, 1.8)));
+  const p = E.outCubic(seg(t, 0.08, 1.7));
+  const wob = 0.22 * Math.sin((t - 1.7) * 7) * Math.exp(-Math.max(0, t - 1.7) * 4) * (t > 1.7 ? 1 : 0);
+  const drift = 0.07 * Math.sin(Math.max(0, t - 1.9) * 1.6) * seg(t, 1.9, 2.4);
+  P.g.rotation.y = -Math.PI * 3 * (1 - p) + wob + drift;
+  P.g.rotation.x = 0.55 * (1 - p) - 0.04 * drift;
+  P.g.position.z = lerp(-14, 0, E.outQuint(seg(t, 0.08, 1.4))) + 0.5 * E.inOutSine(seg(t, 1.9, DUR));
+  P.R.render(P.sc, P.cam);
+  const a = E.outCubic(seg(t, 0.05, 0.45));
+  // reflection on a glossy floor (faded with an alpha mask, no hard edge)
+  const fy = LY + lh / 2 + S * 0.012, rh = Math.min(lh * 0.7, H - fy, C.name ? (NAME_Y - fy) - S * 0.06 : 1e9);
+  if (rh > 4) { const RF = P.RF || (P.RF = mk(W, Math.ceil(lh * 0.7) + 2)), rx = RF.getContext('2d');
+    rx.globalCompositeOperation = 'source-over'; rx.clearRect(0, 0, RF.width, RF.height);
+    rx.save(); rx.translate(0, 0); rx.scale(1, -1); rx.drawImage(P.R.domElement, 0, fy - rh, W, rh, 0, -rh, W, rh); rx.restore();
+    rx.globalCompositeOperation = 'destination-in'; const mg = rx.createLinearGradient(0, 0, 0, rh);
+    mg.addColorStop(0, 'rgba(0,0,0,1)'); mg.addColorStop(1, 'rgba(0,0,0,0)'); rx.fillStyle = mg; rx.fillRect(0, 0, W, rh);
+    ctx.save(); ctx.globalAlpha = a * (DARK ? 0.25 : 0.16); ctx.drawImage(RF, 0, 0, W, rh, 0, fy, W, rh); ctx.restore(); }
+  ctx.save(); ctx.globalAlpha = a; ctx.shadowColor = DARK ? 'rgba(0,0,0,.5)' : 'rgba(0,0,0,.15)'; ctx.shadowBlur = S * 0.03; ctx.drawImage(P.R.domElement, 0, 0); ctx.restore();
+  // glint as it faces the camera
+  const gl = Math.exp(-Math.pow((t - 1.25) / 0.2, 2));
+  if (gl > 0.02) { const T = sweepLayerFor(P.T, seg(t, 0.95, 1.6), 0.8 * gl);
+    const k = Math.abs(Math.cos(P.g.rotation.y)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(LX, LY); ctx.scale(k, k); ctx.drawImage(T, -lw / 2, -lh / 2); ctx.restore(); }
+  drawName(t, 1.8);
+};
+function sweepLayerFor(T, pos, str) { const keep = P.T; P.T = T; const r = sweepLayer(E.inOutCubic(pos), Math.max(lw, lh) * 0.16, str); P.T = keep; return r; }
+
+// 9) PIXEL (8-bit mosaic resolve)
+INIT.pixel = () => { P.small = {}; };
+function smallData(b) { if (P.small[b]) return P.small[b]; const n = Math.max(1, Math.ceil(lw / b)), m = Math.max(1, Math.ceil(lh / b));
+  const c = mk(n, m), x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(L, 0, 0, n, m); return (P.small[b] = { n, m, d: x.getImageData(0, 0, n, m).data }); }
+DRAW.pixel = (t) => {
+  background(t, 0.6 + 0.4 * seg(t, 0.9, 1.7));
+  const sc = settle(t, 1.7);
+  const steps = [0.11, 0.075, 0.05, 0.034, 0.022, 0.014, 0.008, 0];
+  const k = Math.min(steps.length - 1, Math.floor(seg(t, 0.15, 1.45) * steps.length));
+  const b = Math.max(1, Math.round(S * steps[k]));
+  halo(seg(t, 1.0, 1.7));
+  if (b <= 1 || t > 1.45) { ctx.save(); ctx.shadowColor = rgba(ACC, 0.45); ctx.shadowBlur = S * 0.035; drawLogo(L, LX, LY, sc, sc, 1, 0, false); ctx.restore(); }
+  else {
+    const { n, m, d } = smallData(b), rev = E.outCubic(seg(t, 0.12, 0.7)), x0 = LX - lw * sc / 2, y0 = LY - lh * sc / 2, bw = lw * sc / n, bh = lh * sc / m;
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const q = (j * n + i) * 4; if (d[q + 3] < 40) continue;
+      if (hash(i * 131 + j * 977 + b) > rev) continue;
+      ctx.fillStyle = `rgba(${d[q]},${d[q + 1]},${d[q + 2]},${d[q + 3] / 255})`; ctx.fillRect(x0 + i * bw, y0 + j * bh, Math.ceil(bw) - (b > 6 ? 1 : 0), Math.ceil(bh) - (b > 6 ? 1 : 0)); }
+  }
+  // pixel sparks
+  const f = Math.round(t * 30); ctx.save();
+  for (let i = 0; i < 24; i++) { const life = seg(t, 0.2 + hash(i) * 1.2, 0.6 + hash(i) * 1.2); if (life <= 0 || life >= 1) continue;
+    const s = S * 0.012, a = hash(i * 3) * 6.283, r = Math.max(lw, lh) * (0.45 + 0.4 * life);
+    ctx.fillStyle = rgba(i % 2 ? ACC : [255, 255, 255], 1 - life); ctx.fillRect(Math.round((LX + Math.cos(a) * r) / s) * s, Math.round((LY + Math.sin(a) * r) / s) * s, s, s); }
+  ctx.restore();
+  // name types in, character by character
+  if (C.name) { const n = Math.ceil(C.name.length * seg(t, 1.6, 2.2)); if (n > 0) { const full = C.name; C.name = full.slice(0, n); drawName(t, 1.6); C.name = full; } }
+};
+
+window.STYLES = Object.keys(DRAW);
+window.frame = (t) => { DRAW[STYLE](t); };
+window.grab = (q) => cv.toDataURL('image/jpeg', q || 0.93);
+</script></body></html>

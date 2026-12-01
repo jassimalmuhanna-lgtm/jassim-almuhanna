@@ -7,6 +7,7 @@
 - `ai_letter.py`: يولد حرف ثري دي مصنوع من أداة (نحاسي أو أي خامة) بالذكاء الاصطناعي على الجهاز، مجاني بلا مفتاح ولا كريدت (SDXL-Turbo + ControlNet Scribble). ~١٢ ثانية للصورة. طريقة التثبيت والاستخدام في أول الملف. مثال: `~/.cache/sd-venv/bin/python tools/ai_letter.py A "a copper camera tripod with a camera on top" طلع/`
 - `transcribe.py`: يفرغ كلام فيديو أو صوت بالعربي مع توقيت لكل جملة (Gemini Flash مجاني، ويرجع لـ flash-lite إذا خلص حد الأول)، و`--expect` يقارن بالنص المتوقع ويطلع الفروقات ونسبة التطابق. مثال: `python3 tools/transcribe.py clip.mp4 --expect "النص"`
 - `qa_check.py`: فحص آلي لفيديو قبل التسليم (ffmpeg بس، مجاني): المقاس وfps والمدة والصوت ومستواه (LUFS والذروة) والصمت الطويل والشاشة السودا والفريم الجامد، ويسوي contact sheet لقطة كل ثانية. `--transcribe` يفرغ الكلام بعد، و`--size 1080x1350` للبوست. مثال: `python3 tools/qa_check.py فيديو.mp4 --transcribe`
+- `logo_animator/`: موشن لوقو لأي زبون بأمر واحد (مجاني، Chromium + ffmpeg + صوت مولد بالكود): ٩ ستايلات، مقاس 1080×1080 و1080×1920، -14 LUFS. مثال: `python3 tools/logo_animator/animate.py --logo لوقو.png --style shine --color "#FF7A1A" --out out.mp4` أو `--all --out مجلد/`. الشرح في `tools/logo_animator/README.md`.
 - `qa_checklist.md`: قائمة التدقيق الثابتة (عام، كوخ روزا، جاسم الشخصي) اللي يمشي عليها بوخلف قبل لا يطلع أي شغل.
 
 ## مساعدات اللوقو (`jassim/logo/helpers/`)
