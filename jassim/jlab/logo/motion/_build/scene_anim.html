@@ -1,0 +1,261 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- JLab LOGO MOTION (khadija): animated version of scene_final.html (final-b). window.frame(t) draws time t. -->
+<!--: v4b + strip-light studio env, chrome bevels on JL, piano-black ab, glint streak, sparkle; final-b adds digital touches.
+     based on scene_v2 -->
+<!--: no dark rim, clean bevels, soft contact shadow, clean "pierce".
+     mode "slice": the play triangle is cut by a horizontal band and the word runs through the cut (glowing cut faces).
+     mode "glass": a tinted glass triangle; the word enters it (half inside, half outside), letters stay whole. -->
+<style>html,body{margin:0;background:#050507}
+#wrap{position:relative;width:1080px;height:1080px;border-radius:50%;overflow:hidden}
+#halo{position:absolute;left:0;top:0;width:1080px;height:1080px;background:radial-gradient(circle at 50% 50%,rgba(255,122,26,.26) 0,rgba(255,122,26,.08) 24%,rgba(255,122,26,0) 42%)}
+#wrap canvas{filter:drop-shadow(0 0 var(--gw,14px) rgba(255,110,20,var(--ga,.35)))}
+#fx{filter:none!important}
+#wrap img,#wrap canvas{position:absolute;left:0;top:0;width:1080px;height:1080px}</style>
+<script src="../../3d/_build/lib/three.min.js"></script><script src="../../3d/_build/lib/SVGLoader.js"></script><script src="../../3d/_build/lib/RoomEnvironment.js"></script>
+</head><body><div id="wrap"><img id="bg" src="../../3d/_build/bg.svg"><div id="halo"></div></div>
+<script>
+const C = Object.assign({
+  mode: 'slice', triH: 1.86, depth: 0.36, triRX: -0.18, triRY: -0.42, triRZ: -0.16, triX: 0.0, triY: 0.0, triZ: 0.0,
+  txtS: 0.30, chrome: 1.0, glint: 0.5, glow: 14, glowA: 0.35, digital: 0, ab: 'cream', txtRX: 0.0, txtRY: 0.0, txtX: 0.0, txtY: 0.0, txtZ: 0.0, pad: 0.045, backOp: 0.16, glassOp: 0.5, camX: 0, camY: 0, zoom: 1
+}, JSON.parse(decodeURIComponent(location.hash.slice(1) || '{}')));
+(async () => {
+const G = await (await fetch('../../3d/_build/glyphs.json')).json();
+const W = 1080, R = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
+R.setPixelRatio(1); R.setSize(W, W); R.setClearColor(0, 0); R.localClippingEnabled = true;
+R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.NoToneMapping;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
+document.getElementById('wrap').appendChild(R.domElement);
+const S = new THREE.Scene();
+// studio env made in code: dark room + bright strip softboxes (gives sharp chrome/piano highlights on bevels)
+function stripEnv() {
+  const sc = new THREE.Scene(), bx = new THREE.BoxGeometry(1, 1, 1);
+  const room = new THREE.Mesh(new THREE.BoxGeometry(14, 14, 14), new THREE.MeshBasicMaterial({color: 0x0c0c10, side: THREE.BackSide})); sc.add(room);
+  const strip = (c, k, pos, size, rot) => { const m = new THREE.Mesh(bx, new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(k)}));
+    m.position.set(...pos); m.scale.set(...size); if (rot) m.rotation.set(...rot); sc.add(m); };
+  strip(0xffffff, 9, [0, 4.5, 2.5], [9, 0.35, 2.2]);            // long top softbox
+  strip(0xffffff, 7, [-5, 0.5, 3.5], [0.4, 7, 1.4]);            // left vertical strip
+  strip(0xfff0e0, 5, [3.5, -1, 5], [0.3, 6, 0.3], [0, 0, 0.6]); // diagonal strip in front (camera side)
+  strip(0xff7a1a, 6, [5.5, 0.5, -1], [0.4, 7, 3]);              // orange strip on the right
+  strip(0xffffff, 3, [0, -5, 2], [8, 0.3, 1.5]);                // weak floor bounce
+  return new THREE.PMREMGenerator(R).fromScene(sc, 0.02).texture;
+}
+S.environment = stripEnv();
+const fov = 22, dist = (3.18 / 2) / Math.tan(fov * Math.PI / 360);
+const cam = new THREE.PerspectiveCamera(fov, 1, 0.1, 50); cam.position.set(C.camX, C.camY, dist); cam.lookAt(0, 0, 0);
+const lin = h => new THREE.Color(h).convertSRGBToLinear();
+
+// studio lights: warm key top-left, orange rim from behind-right, soft fill
+S.add(new THREE.HemisphereLight(0xfff3e6, 0x1a0c04, 0.25));
+const key = new THREE.DirectionalLight(0xfff6ec, 0.85); key.position.set(-2.2, 2.6, 4.0); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 4; key.shadow.bias = -0.0008; key.shadow.normalBias = 0.015;
+Object.assign(key.shadow.camera, {left: -2, right: 2, top: 2, bottom: -2, near: 0.5, far: 12}); S.add(key);
+const rim = new THREE.DirectionalLight(0xff8a2a, 1.6); rim.position.set(3.2, 1.0, -2.5); S.add(rim);
+const rim2 = new THREE.DirectionalLight(0xff7a1a, 1.2); rim2.position.set(-3.0, -1.5, -2.0); S.add(rim2);
+const fill = new THREE.DirectionalLight(0xffe2c4, 0.2); fill.position.set(2.5, -2.0, 3.0); S.add(fill);
+
+const root = new THREE.Group(); root.scale.setScalar(C.zoom); S.add(root);
+
+// ---------- word ----------
+const txt = new THREE.Group(), loader = new THREE.SVGLoader();
+const faceMat = new THREE.MeshPhysicalMaterial({color: lin(0xF6E8D2), roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 0.4});
+const sideMat = new THREE.MeshPhysicalMaterial({color: lin(0xEBD3AE), roughness: 0.14, metalness: 0.35, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: C.chrome});  // satin-chrome bevel  // chrome bevel
+// glossy rich black for a/b (v4b: drawn over the glass, v4c: behind the glass = burnt brown)
+const darkMats = [0x0A0A0E, 0x16161C].map((c, i) => new THREE.MeshPhysicalMaterial({color: lin(c), roughness: 0.06, metalness: 0,
+  clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: i ? 1.3 : 0.5}));   // piano black
+if (C.ab === 'front') darkMats.forEach(m => { m.transparent = true; m.opacity = 1; });
+const flip = pts => pts.map(v => new THREE.Vector2(v.x, -v.y));
+for (const L of G.letters) {
+  const data = loader.parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${L.d}"/></svg>`);
+  for (const path of data.paths) for (const s0 of THREE.SVGLoader.createShapes(path)) {
+    const sh = new THREE.Shape(flip(s0.getPoints(20)));
+    sh.holes = s0.holes.map(h => new THREE.Path(flip(h.getPoints(20))));
+    const geo = new THREE.ExtrudeGeometry(sh, {depth: 120, bevelEnabled: true, bevelThickness: 26, bevelSize: 15, bevelSegments: 10, curveSegments: 20});
+    geo.computeVertexNormals();
+    const dark = C.ab !== 'cream' && (L.ch === 'a' || L.ch === 'b');
+    const m = new THREE.Mesh(geo, dark ? darkMats : [faceMat, sideMat]); m.castShadow = true; m.receiveShadow = false; m.userData.ch = L.ch; txt.add(m);
+    if (dark && C.ab === 'front') m.renderOrder = 10;
+  }
+}
+const sc = C.txtS / 1000 * 2.94; txt.scale.set(sc, sc, sc);
+let box = new THREE.Box3().setFromObject(txt), ctr = box.getCenter(new THREE.Vector3());
+txt.position.set(-ctr.x, -ctr.y, -ctr.z);
+const pivot = new THREE.Group(); pivot.add(txt); pivot.position.set(C.txtX, C.txtY, C.txtZ); pivot.rotation.set(C.txtRX, C.txtRY, 0); root.add(pivot);
+
+// ---------- play triangle ----------
+function roundedTri(H, r) {
+  const Wt = H * 0.87, p = [[-Wt / 3, H / 2], [2 * Wt / 3, 0], [-Wt / 3, -H / 2]];
+  const s = new THREE.Shape();
+  for (let i = 0; i < 3; i++) {
+    const a = p[(i + 2) % 3], b = p[i], c = p[(i + 1) % 3];
+    const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]];
+    const l1 = Math.hypot(...v1), l2 = Math.hypot(...v2);
+    const ang = Math.acos((v1[0] * v2[0] + v1[1] * v2[1]) / (l1 * l2)), t = r / Math.tan(ang / 2);
+    const A = [b[0] + v1[0] / l1 * t, b[1] + v1[1] / l1 * t], B = [b[0] + v2[0] / l2 * t, b[1] + v2[1] / l2 * t];
+    i ? s.lineTo(...A) : s.moveTo(...A); s.quadraticCurveTo(b[0], b[1], B[0], B[1]);
+  }
+  s.closePath(); return s;
+}
+const triGeo = new THREE.ExtrudeGeometry(roundedTri(C.triH, 0.16), {depth: C.depth, bevelEnabled: true,
+  bevelThickness: 0.06, bevelSize: 0.055, bevelSegments: 10, curveSegments: 32});
+triGeo.translate(0, 0, -C.depth / 2);
+const triGroup = new THREE.Group(); triGroup.position.set(C.triX, C.triY, C.triZ); triGroup.rotation.set(C.triRX, C.triRY, C.triRZ); root.add(triGroup);
+
+let triMat, cutMat;
+if (C.mode === 'glass') {
+  triMat = new THREE.MeshPhysicalMaterial({color: lin(0xFF7A1A), roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05,
+    transparent: true, opacity: C.glassOp, depthWrite: false, envMapIntensity: 0.4, emissive: lin(0xFF6A10), emissiveIntensity: 0.7});
+  const back = new THREE.Mesh(triGeo, new THREE.MeshBasicMaterial({color: lin(0xFF8A2A), transparent: true, opacity: C.backOp, side: THREE.BackSide, depthWrite: false}));
+  back.renderOrder = 2; triGroup.add(back);
+  const sideG = triMat.clone(); sideG.color = lin(0xD9580A); sideG.emissive = lin(0xC84A00); sideG.emissiveIntensity = 0.75; sideG.envMapIntensity = 0.05; sideG.opacity = 0.95;
+  const t = new THREE.Mesh(triGeo, [triMat, sideG]); t.renderOrder = 3; triGroup.add(t);
+  // bright edge so the glass reads as a solid play button
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(triGeo, 25), new THREE.LineBasicMaterial({color: 0xffb070, transparent: true, opacity: 0.0}));
+  triGroup.add(edges);
+  // glint: diagonal light streaks on the front face of the glass
+  if (C.glint > 0) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d');
+    const band = (c, w, a) => { const gr = g.createLinearGradient(c - w, 0, c + w, 0);
+      gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, `rgba(255,250,240,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(c - w, -400, 2 * w, 1400); };
+    g.save(); g.translate(256, 256); g.rotate(0.55); g.translate(-256, -256);
+    band(190, 70, C.glint); band(285, 16, C.glint * 0.9); g.restore();
+    const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding;
+    const gg = new THREE.ShapeGeometry(roundedTri(C.triH, 0.16), 32); gg.computeBoundingBox();
+    const bb = gg.boundingBox, pos = gg.attributes.position, uv = gg.attributes.uv;
+    for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - bb.min.x) / (bb.max.x - bb.min.x), (pos.getY(i) - bb.min.y) / (bb.max.y - bb.min.y));
+    const gm = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({map: tex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false}));
+    gm.position.z = C.depth / 2 + 0.062; gm.renderOrder = 4; triGroup.add(gm); window.GLINT = tex;
+  }
+} else {
+  triMat = new THREE.MeshPhysicalMaterial({color: lin(0xFF7A1A), roughness: 0.26, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08,
+    envMapIntensity: 0.3, emissive: lin(0xFF6A10), emissiveIntensity: 0.18});
+  cutMat = new THREE.MeshBasicMaterial({color: lin(0xFFC07A), side: THREE.BackSide});   // inside of the cut = glowing core
+  const sideT = new THREE.MeshPhysicalMaterial({color: lin(0xC4500A), roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.15, envMapIntensity: 0.08, emissive: lin(0xB84400), emissiveIntensity: 0.2});
+  const t = new THREE.Mesh(triGeo, [triMat, sideT]); t.castShadow = false; t.receiveShadow = true; triGroup.add(t);
+  const core = new THREE.Mesh(triGeo, cutMat); triGroup.add(core);
+}
+
+// ---------- centre the whole thing on screen ----------
+cam.updateMatrixWorld(true);
+for (let k = 0; k < 3; k++) {
+  root.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(root), mn = new THREE.Vector2(9, 9), mx = new THREE.Vector2(-9, -9);
+  for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) {
+    const v = new THREE.Vector3(x, y, z).project(cam); mn.min(v); mx.max(v); }
+  root.position.x -= (mn.x + mx.x) / 2 * 1.59; root.position.y -= (mn.y + mx.y) / 2 * 1.59;
+}
+root.updateMatrixWorld(true);
+// ================= ANIMATION =================
+const TL = {
+  short: {end: 2.0, tri: [0.0, 0.75], jl: [0.45, 0.95], ab: [0.6, 1.15], power: [0.7, 1.0], comet: [0.8, 1.6], pins: [0.85, 1.55],
+          glint: [1.25, 1.75], spark: [1.6, 1.95], pix: [1.45, 1.95], cam: null},
+  long:  {end: 4.8, tri: [0.2, 1.6], jl: [1.3, 2.3], ab: [1.6, 2.7], power: [1.9, 2.5], comet: [2.2, 3.6], pins: [2.3, 3.5],
+          glint: [3.3, 4.2], spark: [3.9, 4.6], pix: [3.6, 4.7], cam: [0.0, 4.8]}
+}[C.tl || 'short'];
+const clamp = x => Math.min(1, Math.max(0, x)), lerp = (a, b, t) => a + (b - a) * t;
+const prog = (t, r) => r ? clamp((t - r[0]) / (r[1] - r[0])) : 1;
+const easeOutBack = (x, s = 1.70158) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
+const easeOutExpo = x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const easeOutCubic = x => 1 - Math.pow(1 - x, 3), easeInOut = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const F = {tp: triGroup.position.clone(), tr: triGroup.rotation.clone(), cam: cam.position.clone()};
+const letters = txt.children.filter(m => m.userData.ch);
+const abMats = darkMats;
+const sc0 = 0.3 / 1000 * 2.94, U = w => w / (C.txtS / 1000 * 2.94);   // world -> text units
+const fx = document.createElement('canvas'); fx.id = 'fx'; fx.width = fx.height = W; document.getElementById('wrap').appendChild(fx);
+const g = fx.getContext('2d');
+const scr = (x, y, z) => { const v = triGroup.localToWorld(new THREE.Vector3(x, y, z)).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * W]; };
+const Wt = C.triH * 0.87, zf = C.depth / 2 + 0.06;
+function sparkle(x, y, r, a, rot = 0) {
+  if (a <= 0 || r <= 0) return;
+  g.save(); g.translate(x, y); g.rotate(rot);
+  let gr = g.createRadialGradient(0, 0, 0, 0, 0, r * 0.9); gr.addColorStop(0, `rgba(255,255,250,${a})`); gr.addColorStop(0.25, `rgba(255,200,140,${a * 0.5})`); gr.addColorStop(1, 'rgba(255,140,40,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r * 0.9, 0, 7); g.fill();
+  for (const [dx, dy, L] of [[1, 0, r * 2.2], [0, 1, r * 2.2], [0.7, 0.7, r * 0.9], [0.7, -0.7, r * 0.9]]) {
+    const lg = g.createLinearGradient(-dx * L, -dy * L, dx * L, dy * L);
+    lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(0.5, `rgba(255,252,245,${a})`); lg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.strokeStyle = lg; g.lineWidth = L > r ? 3 : 2; g.beginPath(); g.moveTo(-dx * L, -dy * L); g.lineTo(dx * L, dy * L); g.stroke();
+  }
+  g.restore();
+}
+// fixed particle set (same seed/order as final-b, so the last frame matches)
+const P = []; { let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 34; i++) { const t = rnd(), d = 22 + t * 105, ang = (rnd() - 0.5) * 1.5, s = Math.max(4, 16 * (1 - t) * (0.6 + rnd() * 0.5));
+    const warm = rnd() > 0.35; P.push({t, d, ang, s, a: 0.9 * (1 - t) + 0.1, warm, del: (i % 9) / 9 * 0.35}); } }
+const X = []; { let seed = 99; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;     // transient burst
+  for (let i = 0; i < 40; i++) X.push({ang: (rnd() - 0.5) * 2.2, d: 60 + rnd() * 260, s: 4 + rnd() * 12, del: rnd() * 0.4, warm: rnd() > 0.4}); }
+const bgEl = document.getElementById('bg'), haloEl = document.getElementById('halo');
+const cs = R.domElement.style; cs.setProperty('--gw', C.glow + 'px'); cs.setProperty('--ga', C.glowA);
+
+window.frame = function (t) {
+  // camera (long version): slow dolly-in + drift, lands exactly on the final camera
+  if (TL.cam) { const p = easeInOut(prog(t, TL.cam)); cam.position.set(F.cam.x + (1 - p) * -0.55, F.cam.y + (1 - p) * 0.35, F.cam.z * (1 + (1 - p) * 0.22)); cam.lookAt(0, 0, 0); }
+  // triangle: spin-in with overshoot
+  { const p = prog(t, TL.tri), b = easeOutBack(p, 2.2), c = easeOutCubic(p);
+    triGroup.visible = p > 0;
+    triGroup.scale.setScalar(Math.max(0.001, lerp(0.05, 1, b)));
+    triGroup.rotation.set(F.tr.x + (1 - c) * 0.6, F.tr.y + (1 - b) * 2.6, F.tr.z + (1 - b) * -3.6);
+    triGroup.position.set(F.tp.x + (1 - c) * 0.4, F.tp.y, F.tp.z + (1 - c) * -2.0); }
+  // letters
+  const pj = prog(t, TL.jl), pa = prog(t, TL.ab);
+  for (const m of letters) {
+    if (m.userData.ch === 'J' || m.userData.ch === 'L') {
+      const lag = m.userData.ch === 'J' ? 0 : 0.12, p = clamp((pj - lag) / (1 - lag)), b = easeOutBack(p, 1.4);
+      m.visible = p > 0; m.position.set(U(-2.8) * (1 - b), 0, U(0.4) * (1 - easeOutCubic(p)));
+    } else {
+      const lag = m.userData.ch === 'a' ? 0 : 0.15, p = clamp((pa - lag) / (1 - lag)), b = easeOutBack(p, 1.6);
+      m.visible = p > 0; m.position.set(U(0.25) * (1 - b), 0, U(-0.75) * (1 - b));
+      m.renderOrder = p < 0.55 ? 1 : 10;        // inside the glass first (seen through it), then in front
+    }
+  }
+  abMats.forEach(mt => { mt.opacity = clamp(pa / 0.35); });
+  // glint sweep (ends at the final position)
+  if (window.GLINT) { const p = easeInOut(prog(t, TL.glint)); GLINT.offset.x = (1 - p) * 1.1; }
+  R.render(S, cam);
+
+  // ---------- 2D FX ----------
+  g.clearRect(0, 0, W, W); g.globalCompositeOperation = 'lighter';
+  const pw = easeOutCubic(prog(t, TL.power));
+  bgEl.style.opacity = lerp(0.18, 1, pw); haloEl.style.opacity = pw;
+  // power-on flicker of the frame
+  if (pw > 0 && pw < 1) bgEl.style.opacity = lerp(0.18, 1, pw) * (0.75 + 0.25 * Math.abs(Math.sin(t * 61)));
+  // comets running on the ring
+  const pc = prog(t, TL.comet);
+  if (pc > 0) {
+    const e = easeInOut(pc);
+    const ring = (a0, len, w) => { const N = 40, head = a0 - (1 - e) * 4.2, L = len * Math.min(1, pc * 2.2);
+      for (let k = 0; k < N; k++) { const a = head - L * k / N, a2 = head - L * (k + 1) / N, al = Math.pow(1 - k / N, 1.6);
+        g.strokeStyle = `rgba(255,${180 + 60 * (1 - k / N)},${120 + 100 * (1 - k / N)},${al})`; g.lineWidth = w; g.lineCap = 'round';
+        g.beginPath(); g.arc(540, 540, 470, a2, a); g.stroke(); }
+      sparkle(540 + 470 * Math.cos(head), 540 + 470 * Math.sin(head), 12, 0.9); };
+    ring(-2.2, 0.9, 6); ring(0.95, 0.9, 6);
+  }
+  // pins switching on one by one (all flash, then the odd ones stay lit like final-b)
+  const pp = prog(t, TL.pins);
+  if (pp > 0) for (const sg of [-1, 1]) for (let k = -3; k <= 3; k++) {
+    const idx = (k + 3) + (sg > 0 ? 7 : 0), on = clamp((pp * 1.25 - idx / 14 * 0.8) / 0.12);
+    const keep = (k % 2 !== 0), flash = Math.max(0, 1 - Math.abs(pp * 1.25 - idx / 14 * 0.8 - 0.12) / 0.15);
+    const a = keep ? Math.max(on * 0.95, flash) : flash * 0.9 * (1 - clamp((pp - 0.85) / 0.15));
+    if (a <= 0.01) continue;
+    const x = 540 + k * 30, y = 540 + sg * (470 - 64), r = 14 + flash * 8;
+    const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(255,240,220,${Math.min(0.95, a)})`); rg.addColorStop(1, 'rgba(255,122,26,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+  // pixels breaking off the play apex
+  const px = prog(t, TL.pix);
+  if (px > 0 && triGroup.visible) {
+    const [ax, ay] = scr(2 * Wt / 3 - 0.08, 0, zf);
+    for (const q of X) { const p = clamp((px - q.del) / 0.55); if (p <= 0 || p >= 1) continue; const e = easeOutCubic(p);
+      const x = ax + Math.cos(q.ang) * q.d * e, y = ay + Math.sin(q.ang) * q.d * e * 1.1, a = (1 - p) * 0.9, s = q.s * (1 - p * 0.6);
+      g.fillStyle = q.warm ? `rgba(255,140,40,${a})` : `rgba(255,235,210,${a})`; g.fillRect(Math.round(x - s / 2), Math.round(y - s / 2), s, s); }
+    for (const q of P) { const p = clamp((px - q.del) / (1 - q.del)); if (p <= 0) continue; const e = easeOutBack(p, 1.2);
+      const x = ax + Math.cos(q.ang) * q.d * e, y = ay + Math.sin(q.ang) * q.d * e * 1.1, s = q.s * Math.min(1, p * 1.5), a = q.a * Math.min(1, p * 2);
+      g.fillStyle = q.warm ? `rgba(255,140,40,${a})` : `rgba(255,235,210,${a})`; g.fillRect(Math.round(x - s / 2), Math.round(y - s / 2), s, s); }
+  }
+  // sparkle on the play button corner (pops big, spins, settles)
+  const ps = prog(t, TL.spark);
+  if (ps > 0) { const [x, y] = scr(-Wt / 3 + 0.12, C.triH / 2 - 0.2, zf); const b = easeOutBack(ps, 2.5);
+    sparkle(x, y, 26 * b, 0.95 * Math.min(1, ps * 3), (1 - easeOutCubic(ps)) * 1.6); }
+  return true;
+};
+window.TOTAL = TL.end;
+window.frame(TL.end + 5); window.DONE = true;
+})().catch(e => { document.title = 'ERR ' + e; window.DONE = true; });
+</script></body></html>
