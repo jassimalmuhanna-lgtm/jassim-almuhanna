@@ -9,6 +9,7 @@ lightleak (ومضة ضو برتقالي/خوخي)، flash (ومضة بيضا)، 
   python3 tools/transitions.py a.mp4 b.mp4 c.mp4 -o out.mp4 --type whip
   python3 tools/transitions.py a.mp4 b.mp4 c.mp4 -o out.mp4 --type whip,glitch --dur 0.4
   python3 tools/transitions.py a.mp4 b.mp4 -o out.mp4 --type lightleak --size 1080x1920 --leak "#FF7A1A"
+  python3 tools/transitions.py a.mp4 b.mp4 -o out.mp4 --type whip --sfx   (يحط صوت whoosh وغيره أوتوماتيك على كل انتقال)
   python3 tools/transitions.py --demo مجلد/     (يطلع فيديو تجربة لكل انتقال)
 """
 import argparse, json, os, subprocess, sys, tempfile
@@ -41,7 +42,11 @@ def hex_rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
-def build(clips, out, types, dur, size, fps, leak):
+SFX_FOR = {"whip": "whoosh", "whip-up": "whoosh", "zoom": "whoosh-short", "glitch": "glitch",
+           "lightleak": "sparkle", "flash": "impact", "pixel": "glitch"}
+
+
+def build(clips, out, types, dur, size, fps, leak, sfx=False, sfx_vol=0.6):
     w, h = size
     info = [probe(c) for c in clips]
     inputs, fc = [], []
@@ -55,7 +60,7 @@ def build(clips, out, types, dur, size, fps, leak):
             fc.append(f"[{i}:a]aformat=sample_rates=48000:channel_layouts=stereo[a{i}]")
         else:
             fc.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{info[i][0]:.3f}[a{i}]")
-    vprev, aprev, t, fx = "v0", "a0", info[0][0], []
+    vprev, aprev, t, fx, hits = "v0", "a0", info[0][0], [], []
     for i in range(1, n):
         name = types[(i - 1) % len(types)]
         base, eff = SPECIAL.get(name, (name, None))
@@ -64,6 +69,7 @@ def build(clips, out, types, dur, size, fps, leak):
         fc.append(f"[{aprev}][a{i}]acrossfade=d={dur}[y{i}]")
         if eff:
             fx.append((eff, off, off + dur))
+        hits.append((SFX_FOR.get(name, "swipe"), off))
         vprev, aprev = f"x{i}", f"y{i}"
         t = off + info[i][0]
     # المؤثرات فوق نقاط الانتقال
@@ -88,6 +94,23 @@ def build(clips, out, types, dur, size, fps, leak):
             fc.append(f"[{chain}][lk{k}]overlay=shortest=1:{en}[{o}]")
         chain = o
     fc.append(f"[{chain}]format=yuv420p[vout]")
+    if sfx and hits:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import sfx_gen
+        tmp = tempfile.mkdtemp()
+        mix = [f"[{aprev}]"]
+        for k, (snd, at) in enumerate(hits):
+            wpath = os.path.join(tmp, f"s{k}.wav")
+            if not os.path.exists(wpath):
+                sfx_gen.save(sfx_gen.SOUNDS[snd](), wpath)
+            inputs += ["-i", wpath]
+            idx = n + k
+            # الصوت يبدأ قبل نص الانتقال بشوي عشان الذروة تجي مع القطع
+            ms = max(int((at + dur / 2 - 0.25) * 1000), 0)
+            fc.append(f"[{idx}:a]volume={sfx_vol},adelay={ms}|{ms}[s{k}]")
+            mix.append(f"[s{k}]")
+        fc.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=first[afin]")
+        aprev = "afin"
     cmd = ["ffmpeg", "-y", "-v", "error", *inputs, "-filter_complex", ";".join(fc),
            "-map", "[vout]", "-map", f"[{aprev}]", "-c:v", "libx264", "-crf", "18", "-preset", "medium",
            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out]
@@ -120,6 +143,8 @@ def main():
     p.add_argument("--size", default="1080x1920")
     p.add_argument("--fps", type=int, default=30)
     p.add_argument("--leak", default="#FF7A1A", help="لون ومضة الضو")
+    p.add_argument("--sfx", action="store_true", help="يحط مؤثر صوتي على كل انتقال")
+    p.add_argument("--sfx-vol", type=float, default=0.6)
     p.add_argument("--demo")
     a = p.parse_args()
     size = tuple(int(x) for x in a.size.lower().split("x"))
@@ -127,7 +152,7 @@ def main():
         return demo(a.demo, size, a.fps, a.leak)
     if len(a.clips) < 2 or not a.out:
         p.error("لازم كليبين على الأقل و -o")
-    build(a.clips, a.out, a.type.split(","), a.dur, size, a.fps, a.leak)
+    build(a.clips, a.out, a.type.split(","), a.dur, size, a.fps, a.leak, a.sfx, a.sfx_vol)
 
 
 if __name__ == "__main__":
