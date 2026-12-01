@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- iPad screen content (khadija): dark "JLab Studio" editing UI. window.setT(t) moves everything (code scroll, render bar, playhead).
+     1250x1000 = iPad screen aspect. The preview is centred so the portal/coin comes out of the middle of the screen. -->
+<style>
+@font-face{font-family:Baloo;src:url('../../../../../kookh-roza-crayon-reel/fonts/BalooBhaijaan2.ttf')}
+html,body{margin:0;width:1250px;height:1000px;background:#0a0e18;overflow:hidden;font-family:Baloo,sans-serif;color:#dfe6f3}
+#top{position:absolute;left:0;top:0;width:1250px;height:70px;background:#101726;border-bottom:1px solid #1f2a40;display:flex;align-items:center}
+#top img{width:48px;height:48px;margin:0 14px 0 22px}
+#top .t{font-size:30px;font-weight:700;letter-spacing:.5px}#top .s{font-size:22px;color:#7f8db0;margin-left:14px}
+#rec{position:absolute;right:26px;top:22px;font-size:22px;color:#ff7a1a;font-weight:700}
+#code{position:absolute;left:0;top:71px;width:265px;height:929px;background:#0d1320;border-right:1px solid #1f2a40;overflow:hidden}
+#codein{position:absolute;left:16px;top:10px;font:17px/27px "DejaVu Sans Mono",monospace;white-space:pre;color:#8fa1c7}
+.k{color:#ff9a4a}.f{color:#6fb3ff}.c{color:#4c5a78}.n{color:#ffd28a}
+#layers{position:absolute;left:985px;top:71px;width:265px;height:640px;background:#0d1320;border-left:1px solid #1f2a40}
+.ly{margin:14px 16px 0;height:44px;border-radius:8px;background:#141d30;font-size:19px;line-height:44px;padding-left:14px;color:#aab6d3}
+.ly b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:10px}
+#prev{position:absolute;left:285px;top:290px;width:680px;height:420px;border-radius:14px;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,#1b2440 0,#0b1020 70%);border:1px solid #26324d}
+#prev img{position:absolute;left:225px;top:95px;width:230px;height:230px;opacity:.9}
+#hud{position:absolute;left:285px;top:96px;width:680px}
+#hud .h{font-size:34px;font-weight:700}#hud .p{font-size:22px;color:#7f8db0;margin-top:2px}
+#bar{margin-top:18px;height:14px;border-radius:7px;background:#1a2338;overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#ff7a1a,#ffb26b);border-radius:7px;box-shadow:0 0 14px #ff7a1a}
+#pct{position:absolute;right:0;top:4px;font-size:30px;font-weight:700;color:#ffb26b}
+#tl{position:absolute;left:265px;top:725px;width:985px;height:275px;background:#0d1320;border-top:1px solid #1f2a40}
+.tr{position:absolute;left:20px;height:44px;width:945px;background:#111a2b;border-radius:6px}
+.cl{position:absolute;top:5px;height:34px;border-radius:5px}
+#ph{position:absolute;top:8px;width:3px;height:255px;background:#ff7a1a;box-shadow:0 0 10px #ff7a1a}
+#ruler{position:absolute;left:20px;top:8px;width:945px;height:24px;font-size:15px;color:#5d6a89}
+</style></head><body>
+<div id="top"><img src="../../../brand/jlab-logo-profile.png"><span class="t">JLab Studio</span><span class="s">ipad-tea · 1080×1920 · 30fps</span><span id="rec">● REC</span></div>
+<div id="code"><div id="codein"></div></div>
+<div id="hud"><div class="h">Rendering JLab coin</div><div class="p">scene_anim · coin.html · splash.sim</div><div id="bar"><div id="fill"></div></div><div id="pct">0%</div></div>
+<div id="prev"><img src="../../../brand/jlab-logo-main.png"></div>
+<div id="layers"></div>
+<div id="tl"><div id="ruler"></div><div id="ph"></div></div>
+<script>
+const code = [
+ ['c','// JLab coin · portal'],['k','import'],['f','  { Three, Glass, Tea }'],['k','const'],[' ','  coin = new Coin()'],[' ','  coin.face = '],['n','  "jlab-logo.png"'],
+ ['k','portal'],['f','  .open(screen)'],[' ','  .glow(#FF7A1A)'],['k','await'],['f','  coin.fly(arc)'],[' ','  .spin(1.0)'],['k','splash'],['f','  .crown(34)'],[' ','  .jet(true)'],
+ ['c','// render 1080x1920'],['k','export'],['f','  mp4(30fps)'],['n','  -14 LUFS'],['c','// bubbles…'],['k','for'],[' ','  (b of tea)'],['f','  b.rise()'],['k','end']];
+let html = ''; for (let r = 0; r < 4; r++) for (const [c, t] of code) html += `<span class="${c}">${t}</span>\n`;
+document.getElementById('codein').innerHTML = html;
+const L = [['#ff7a1a','Coin 3D'],['#6fb3ff','Portal FX'],['#ffd28a','Splash'],['#9b7bff','Bubbles'],['#4fd1a5','Grade'],['#ff7a1a','Voice · JLab']];
+document.getElementById('layers').innerHTML = '<div style="padding:16px 16px 0;font-size:20px;color:#7f8db0">LAYERS</div>' + L.map(([c,n]) => `<div class="ly"><b style="background:${c}"></b>${n}</div>`).join('');
+const tl = document.getElementById('tl'), clips = [[['#ff7a1a',20,260],['#ff7a1a',300,420]],[['#6fb3ff',60,200],['#6fb3ff',380,300]],[['#ffd28a',140,180],['#ffd28a',520,260]],[['#9b7bff',240,520]]];
+clips.forEach((tr, k) => { const d = document.createElement('div'); d.className = 'tr'; d.style.top = (40 + k * 56) + 'px';
+  d.innerHTML = tr.map(([c, x, w]) => `<div class="cl" style="left:${x}px;width:${w}px;background:${c}55;border:1px solid ${c}"></div>`).join(''); tl.appendChild(d); });
+document.getElementById('ruler').innerHTML = [...Array(10).keys()].map(i => `<span style="position:absolute;left:${i * 100}px">00:0${i}</span>`).join('');
+window.setT = t => {
+  document.getElementById('codein').style.transform = `translateY(${-t * 46}px)`;
+  const p = Math.min(1, Math.max(0, (t - 0.1) / 1.25)); document.getElementById('fill').style.width = (p * 100) + '%';
+  document.getElementById('pct').textContent = Math.round(p * 100) + '%';
+  document.getElementById('ph').style.left = (40 + t * 150) + 'px';
+  document.getElementById('rec').style.opacity = 0.45 + 0.55 * Math.abs(Math.sin(t * 4));
+};
+window.setT(0); window.READY = true;
+</script></body></html>

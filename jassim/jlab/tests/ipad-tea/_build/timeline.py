@@ -1,7 +1,7 @@
 """Shared timeline for the JLab ipad-tea shot. All positions are SOURCE pixels (1512x2016 photo).
 Run directly to write frames.json (used by render_coin.js and compose.py)."""
 import json, math
-FPS, DUR = 30, 10.0
+FPS, DUR = 30, 10.5
 NF = int(FPS * DUR)
 OUT_W, OUT_H = 1080, 1920
 T = dict(screen_on=(0.0, 0.9), portal=(0.9, 1.6), emerge=1.5, apex=2.7, impact=3.45, settle=5.2,
@@ -39,7 +39,9 @@ def coin_src(t):
     else:
         u = clamp((t - ti) / (T["settle"] - ti))
         x = P2[0] + 6 * math.sin((t - ti) * 5) * (1 - u)
-        y = lerp(TEA_Y - D_IN / 2, 1268, 1 - (1 - u) ** 2.2)  # sinks, slowing down in the tea
+        tp = t - ti                                         # fast plunge (fully under by ~0.27s), then slow sink
+        if tp < 0.28: y = lerp(TEA_Y - D_IN / 2, 1150, 1 - (1 - tp / 0.28) ** 2)
+        else: y = lerp(1150, 1268, 1 - (1 - clamp((tp - 0.28) / (T["settle"] - ti - 0.28))) ** 2)
         d = D_IN
     spin = 2 * math.pi * ease_io(prog(t, te, ti - 0.15))   # one full turn, face to camera at impact
     rx = lerp(0.0, 0.42, math.sin(math.pi * prog(t, te, ti))) + (0.08 if t > ti else 0)
