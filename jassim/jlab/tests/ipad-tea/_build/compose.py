@@ -1,13 +1,14 @@
 """Step 3: composite every frame (1080x1920): graded plate + iPad screen glow + coin (rendered by coin.html)
 + glass masking (coin goes BEHIND the front wall, darkened inside the tea) + splash / ripples / bubbles + ending (logo intro).
-usage: python3 compose.py <coinDir> <introDir> <outDir> [frame list csv]"""
+usage: python3 compose.py <coinDir> <introDir> <uiDir> <outDir> [frame list csv]"""
 import json, math, os, sys, numpy as np, cv2
 from multiprocessing import Pool
 import timeline as TLm
 
 B = os.path.dirname(os.path.abspath(__file__)) + "/"
-COIN, INTRO, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-ONLY = set(map(int, sys.argv[4].split(","))) if len(sys.argv) > 4 else None
+COIN, INTRO, UI, OUT = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+ONLY = set(map(int, sys.argv[5].split(","))) if len(sys.argv) > 5 else None
+from splash import Splash
 W, H = 1080, 1920
 FR = json.load(open(B + "frames.json"))["frames"]
 T = TLm.T
@@ -34,25 +35,30 @@ def over(dst, src_pre, a):  # premultiplied "over"
     return src_pre + dst * (1 - a[..., None])
 
 # ---------------- iPad screen (generated, tech glow) ----------------
-SW, SH = 640, 520
+SW, SH = 1250, 1000
 sy, sx = np.mgrid[0:SH, 0:SW].astype(np.float32)
+_u, _v = (sx / SW - 0.5) * 2, (sy / SH - 0.5) * 2
+R_SCR = np.sqrt(_u * _u + (_v * 0.8) ** 2)
+SCR_VIG = (1 - 0.28 * np.clip(np.sqrt(_u * _u + _v * _v) - 0.4, 0, 1))[..., None]          # LCD falloff to the edges
+GLARE = np.clip(1 - np.abs((_u * 0.8 + _v) + 0.35) / 0.5, 0, 1)[..., None] * 0.05        # soft diagonal reflection
 def screen_tex(t):
+    i = min(int(round(t * 30)), len(os.listdir(UI)) - 1)
+    ui = cv2.imread(os.path.join(UI, "ui_%04d.png" % i))[..., ::-1].astype(np.float32) / 255
     on = TLm.ease_io(prog(t, *T["screen_on"]))
-    u, v = (sx / SW - 0.5) * 2, (sy / SH - 0.5) * 2; r = np.sqrt(u * u + (v * 0.8) ** 2)
-    img = np.zeros((SH, SW, 3), np.float32) + np.float32([0.02, 0.035, 0.09])
-    img += np.exp(-(r / 0.7) ** 2)[..., None] * np.float32([0.95, 0.42, 0.10]) * 0.45          # orange core
-    img += np.clip(r - 0.6, 0, 1)[..., None] * np.float32([0.10, 0.30, 0.85]) * 0.35          # blue edges
-    grid = ((sx % 32) < 1.5) | ((sy % 32) < 1.5); img += grid[..., None] * np.float32([0.25, 0.35, 0.6]) * 0.08
-    scan = np.exp(-((sy - (t * 260) % (SH + 200) + 100) / 18) ** 2); img += scan[..., None] * np.float32([0.3, 0.5, 1.0]) * 0.18
-    pp = prog(t, *T["portal"])
-    if pp > 0:   # portal: rings opening from the centre + hot core at the moment the coin leaves
+    flick = 1.0 if t > 0.45 else (0.6 + 0.4 * abs(math.sin(t * 47)))                       # power-on flicker
+    img = (ui ** 1.1) * 1.05 * SCR_VIG
+    r = R_SCR; pp = prog(t, *T["portal"])
+    if pp > 0:   # portal opens INSIDE the preview window of the UI
+        dim = 1 - 0.55 * math.sin(math.pi * clamp(pp * 1.2))
+        img *= dim
         for k in range(3):
-            rr = (pp * 1.4 - k * 0.22)
-            if 0 < rr < 1.2: img += np.exp(-((r - rr) / 0.035) ** 2)[..., None] * np.float32([1.0, 0.6, 0.25]) * (1.2 - rr)
+            rr = (pp * 1.2 - k * 0.2)
+            if 0 < rr < 1.0: img += np.exp(-((r - rr * 0.55) / 0.025) ** 2)[..., None] * np.float32([1.0, 0.6, 0.25]) * (1.1 - rr) * (1 - prog(t, T["emerge"] + 0.15, T["emerge"] + 0.7))
         core = math.exp(-((t - T["emerge"]) / 0.18) ** 2)
-        img += np.exp(-(r / (0.25 + 0.3 * core)) ** 2)[..., None] * np.float32([1.0, 0.75, 0.45]) * 1.6 * core
-    after = 1 - 0.35 * prog(t, T["emerge"] + 0.3, T["impact"])
-    return np.clip(img * on * after, 0, 1.6), on
+        img += np.exp(-(r / (0.12 + 0.2 * core)) ** 2)[..., None] * np.float32([1.0, 0.72, 0.42]) * 1.5 * core
+    after = 1 - 0.3 * prog(t, T["emerge"] + 0.3, T["impact"])
+    img = (img + GLARE) * on * flick * after
+    return np.clip(img, 0, 1.6), on
 
 def screen_layer(t, Mc):
     tex, on = screen_tex(t)
@@ -75,6 +81,7 @@ CROWN = [dict(a=a, r=rng.uniform(2, 5), h=rng.uniform(90, 190)) for a in np.lins
 BUBS = [dict(t0=rng.uniform(0.05, 2.6), x=rng.uniform(-110, 110), y=rng.uniform(-90, 120), v=rng.uniform(140, 300), r=rng.uniform(2, 6.5),
              ph=rng.uniform(0, 6)) for _ in range(55)]
 GRAV = 2800.0
+SPL = Splash(IMPX, IMPY)
 
 def tea_y(x): return IMPY + (x - 462) * math.tan(math.radians(-3.2))
 
@@ -144,13 +151,29 @@ def scene(i, t):
     out = warp(PLATE, Mc) * (1 - kfar) + warp(FAR, Mc) * kfar
     # iPad screen + light spill
     lay, m, on = screen_layer(t, Mc)
+    lay = cv2.GaussianBlur(lay, (0, 0), 0.6 + 1.6 * kfar)          # same depth of field as the iPad around it
     out = out * (1 - m[..., None]) + lay * m[..., None]
-    spill = cv2.GaussianBlur(lay, (0, 0), 45)
-    out += spill * 0.9
+    small = cv2.resize(lay, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+    spill_far = cv2.resize(cv2.GaussianBlur(small, (0, 0), 40), (W, H))      # wide light falling on table + glass
+    spill = cv2.GaussianBlur(lay, (0, 0), 40) * 0.7 + spill_far * 1.1
+    out += spill
     # glass layer (sharp)
-    g = warp(GLASS, Mg); ga = g[..., 3]
-    out = g[..., :3] * ga[..., None] + out * (1 - ga[..., None])
+    g = warp(GLASS, Mg)
     gm, fr, hl = warp(GMASK, Mg), warp(FRONT, Mg), warp(HL, Mg)
+    tau = t - T["impact"]
+    x0, y0 = pt(Mg, 0, tea_y(0)); x1, y1 = pt(Mg, 1512, tea_y(1512))
+    line0 = y0 + (xx - x0) * (y1 - y0) / (x1 - x0)
+    kk = Mg[0, 0]
+    if tau > 0:   # tea level rises + wave runs to the walls and back: warp the tea in the glass layer
+        xs = (xx[0] - Mg[0, 2]) / kk
+        hout = SPL.h(xs, tau) * kk
+        w = np.clip(1 - np.abs(yy - line0) / 130, 0, 1) * gm
+        g = cv2.remap(g, xx, yy + hout[None, :] * w, cv2.INTER_LINEAR)
+    else:
+        hout = np.zeros(W, np.float32)
+    ga = g[..., 3]
+    out = g[..., :3] * ga[..., None] + out * (1 - ga[..., None])
+    out += spill * gm[..., None] * 0.35                               # screen light on the glass itself
     # coin
     f = FR[i]; cc = f["coin"][-1] if f["coin"] else None
     inside = np.zeros((H, W, 4), np.float32)
@@ -161,8 +184,7 @@ def scene(i, t):
         inside = np.dstack([rgb * a[..., None], a])
         if cc["blur"] > 0.3: inside = cv2.GaussianBlur(inside, (0, 0), cc["blur"])
     # tea surface line in output space; "submerged" = inside the glass and below the surface
-    x0, y0 = pt(Mg, 0, tea_y(0)); x1, y1 = pt(Mg, 1512, tea_y(1512))
-    line = y0 + (xx - x0) * (y1 - y0) / (x1 - x0)
+    line = line0 - hout[None, :]
     gin = cv2.dilate(gm, np.ones((9, 9), np.uint8))
     sub = gin * np.clip((yy - line) / 3 + 0.5, 0, 1)
     tint = np.float32([0.40, 0.19, 0.07])
@@ -170,10 +192,16 @@ def scene(i, t):
     inside[..., 3] *= (1 - sub * 0.12)
     # splash fx
     csrc = TLm.coin_src(t)
-    surf = gin * np.clip(1 - np.abs(yy - line) / 60, 0, 1)    # band around the surface for ripples
-    above, rip, bub = draw_fx(t, Mg, (csrc["x"], csrc["y"]) if csrc else None, surf)
-    for layer in (rip, bub, above):
-        inside = layer + inside * (1 - layer[..., 3:4])
+    surf = gin * np.clip(1 - np.abs(yy - line) / 70, 0, 1)    # band around the surface for ripples
+    to_out = lambda x, y: pt(Mg, x, y)
+    surf_y = lambda x: tea_y(0) + (np.asarray(x, np.float32) - 0) * math.tan(math.radians(-3.2)) - SPL.h(np.asarray(x, np.float32), tau)
+    if tau > 0:
+        under = SPL.under_layer(tau, to_out, kk, H, W, surf)
+        inside = inside + under * (1 - inside[..., 3:4])                     # cavity + ripples UNDER the coin
+        bub = SPL.bubbles(tau, to_out, kk, H, W, (csrc["x"], csrc["y"]) if csrc else None, surf_y)
+        inside = bub + inside * (1 - bub[..., 3:4])
+        liq = SPL.liquid_layer(tau, to_out, kk, H, W, surf_y)
+        if liq is not None: inside = liq + inside * (1 - liq[..., 3:4])
     # front wall of the glass: coin seen THROUGH the glass (refraction wobble + slight dimming + glass highlights on top)
     if inside[..., 3].max() > 0.01:
         frm = fr
@@ -184,6 +212,11 @@ def scene(i, t):
             inside[..., :3] *= (1 - 0.2 * frm[..., None])
         out = over(out, inside[..., :3], inside[..., 3])
         out += (hl * frm * inside[..., 3] * 0.9)[..., None]
+    if tau > 0.4:   # drops running down the outside of the glass
+        rim = G["rim"]
+        rf = lambda x: rim["cy"] + rim["ry"] * math.sqrt(max(0, 1 - ((x - rim["cx"]) / rim["rx"]) ** 2)) + (x - rim["cx"]) * math.tan(math.radians(rim["ang"]))
+        dr = SPL.drips(tau, to_out, kk, H, W, rf)
+        out = over(out, dr[..., :3], dr[..., 3])
     # coin light: warm glow in the air, then the tea glows from inside
     if cc:
         flight = 1 - prog(t, T["impact"] - 0.1, T["impact"] + 0.2)
