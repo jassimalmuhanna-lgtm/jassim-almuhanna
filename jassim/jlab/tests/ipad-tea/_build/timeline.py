@@ -6,7 +6,7 @@ NF = int(FPS * DUR)
 OUT_W, OUT_H = 1080, 1920
 T = dict(screen_on=(0.0, 0.9), portal=(0.9, 1.6), emerge=1.5, apex=2.7, impact=3.45, settle=5.2,
          glow=(4.6, 6.25), flash=(6.0, 6.55), intro=6.45, intro_len=3.0, voice=8.0)
-P0, P1, P2 = (788, 560), (640, 330), (470, 0)     # screen centre, apex, impact x
+P0, P1, P2 = (788, 560), (640, 445), (470, 0)     # screen centre, apex, impact x
 TEA_Y, D_FLY, D_IN = 985, 290, 280
 
 clamp = lambda x, a=0.0, b=1.0: max(a, min(b, x))
