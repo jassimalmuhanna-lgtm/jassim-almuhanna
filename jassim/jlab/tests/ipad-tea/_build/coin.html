@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- JLab coin (khadija): thick 3D coin, face = jlab-logo-main.png, reeded dark-metal edge with an orange line.
+     window.renderCoin([{x,y,d,rx,ry,rz}, ...]) draws the motion-blurred average of the sub-frames into #acc (1080x1920, transparent). -->
+<style>html,body{margin:0;background:transparent}#acc{position:absolute;left:0;top:0}</style>
+<script src="../../../logo/3d/_build/lib/three.min.js"></script>
+</head><body><canvas id="acc" width="1080" height="1920"></canvas>
+<script>
+(async () => {
+const W = 1080, H = 1920;
+const R = new THREE.WebGLRenderer({antialias: true, alpha: true, preserveDrawingBuffer: true});
+R.setPixelRatio(1); R.setSize(W, H); R.setClearColor(0, 0); R.outputEncoding = THREE.sRGBEncoding;
+const S = new THREE.Scene();
+// studio env: dark room + strip lights (same recipe as the logo renders)
+function stripEnv() {
+  const sc = new THREE.Scene(), bx = new THREE.BoxGeometry(1, 1, 1);
+  sc.add(new THREE.Mesh(new THREE.BoxGeometry(14, 14, 14), new THREE.MeshBasicMaterial({color: 0x0c0c10, side: THREE.BackSide})));
+  const strip = (c, k, pos, size, rot) => { const m = new THREE.Mesh(bx, new THREE.MeshBasicMaterial({color: new THREE.Color(c).multiplyScalar(k)}));
+    m.position.set(...pos); m.scale.set(...size); if (rot) m.rotation.set(...rot); sc.add(m); };
+  strip(0xffffff, 8, [0, 4.5, 2.5], [9, 0.35, 2.2]); strip(0xffffff, 6, [-5, 0.5, 3.5], [0.4, 7, 1.4]);
+  strip(0xfff0e0, 4, [3.5, -1, 5], [0.3, 6, 0.3], [0, 0, 0.6]); strip(0xff7a1a, 6, [5.5, 0.5, -1], [0.4, 7, 3]);
+  strip(0x6fa8ff, 2.5, [-4, -3, 1], [0.4, 5, 2]);                    // cool kicker (iPad light)
+  return new THREE.PMREMGenerator(R).fromScene(sc, 0.02).texture;
+}
+S.environment = stripEnv();
+S.add(new THREE.HemisphereLight(0xfff1e0, 0x0a0a12, 0.35));
+const key = new THREE.DirectionalLight(0xffe8d0, 1.0); key.position.set(-300, 500, 900); S.add(key);
+const rim = new THREE.DirectionalLight(0xff8a2a, 1.4); rim.position.set(600, 200, -500); S.add(rim);
+const cool = new THREE.DirectionalLight(0x7fb0ff, 0.5); cool.position.set(400, 700, -300); S.add(cool);
+const cam = new THREE.OrthographicCamera(0, W, 0, -H, -5000, 5000); cam.position.z = 2000;
+
+const img = await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = '../../../brand/jlab-logo-main.png'; });
+const face = new THREE.Texture(img); face.encoding = THREE.sRGBEncoding; face.anisotropy = 8; face.center.set(0.5, 0.5); face.rotation = Math.PI / 2; face.needsUpdate = true;
+const faceB = face;   // the bottom cap's UVs already read correctly from behind
+// reeded edge texture
+const ec = document.createElement('canvas'); ec.width = 2048; ec.height = 64; const eg = ec.getContext('2d');
+for (let x = 0; x < 2048; x += 8) { eg.fillStyle = '#2a2a30'; eg.fillRect(x, 0, 4, 64); eg.fillStyle = '#0d0d11'; eg.fillRect(x + 4, 0, 4, 64); }
+const edgeTex = new THREE.CanvasTexture(ec); edgeTex.encoding = THREE.sRGBEncoding;
+const lc = document.createElement('canvas'); lc.width = 4; lc.height = 64; const lg = lc.getContext('2d');
+lg.fillStyle = '#000'; lg.fillRect(0, 0, 4, 64); lg.fillStyle = '#ff7a1a'; lg.fillRect(0, 28, 4, 8);
+const lineTex = new THREE.CanvasTexture(lc);
+
+const T = 0.13;  // thickness relative to radius 1
+const geo = new THREE.CylinderGeometry(1, 1, T, 160, 1); geo.rotateX(Math.PI / 2);
+const faceMat = m => new THREE.MeshPhysicalMaterial({map: m, roughness: 0.32, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.06,
+  envMapIntensity: 0.55, emissive: 0xffffff, emissiveMap: m, emissiveIntensity: 0.32});
+const edgeMat = new THREE.MeshPhysicalMaterial({map: edgeTex, color: 0xffffff, metalness: 1, roughness: 0.28, envMapIntensity: 1.2,
+  emissive: 0xffffff, emissiveMap: lineTex, emissiveIntensity: 1.0});
+const coin = new THREE.Mesh(geo, [edgeMat, faceMat(face), faceMat(faceB)]);
+// bevelled lip: thin torus on both faces
+const lipMat = new THREE.MeshPhysicalMaterial({color: 0x1a1a20, metalness: 1, roughness: 0.2, envMapIntensity: 1.4});
+for (const z of [T / 2, -T / 2]) { const tor = new THREE.Mesh(new THREE.TorusGeometry(0.985, 0.03, 16, 160), lipMat); tor.position.z = z; coin.add(tor); }
+const pivot = new THREE.Group(); pivot.add(coin); S.add(pivot);
+
+const acc = document.getElementById('acc').getContext('2d');
+window.renderCoin = function (subs) {
+  acc.globalCompositeOperation = 'source-over'; acc.clearRect(0, 0, W, H);
+  if (!subs.length) return;
+  acc.globalCompositeOperation = 'lighter'; acc.globalAlpha = 1 / subs.length;
+  for (const c of subs) {
+    pivot.position.set(c.x, -c.y, 0); pivot.scale.setScalar(c.d / 2);
+    coin.rotation.set(c.rx, c.ry, 0); pivot.rotation.set(0, 0, -c.rz);
+    R.render(S, cam); acc.drawImage(R.domElement, 0, 0);
+  }
+  acc.globalAlpha = 1;
+};
+window.READY = true;
+})().catch(e => { document.title = 'ERR ' + e; window.READY = true; });
+</script></body></html>

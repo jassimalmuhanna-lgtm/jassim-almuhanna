@@ -19,7 +19,7 @@ def prog(t, a, b): return clamp((t - a) / (b - a))
 def camera(t):
     """out = (src - F) * s + (540, 960)"""
     p = ease_io(prog(t, 0.0, 6.4))
-    return dict(s=lerp(0.955, 1.13, p), Fx=lerp(590, 500, p), Fy=lerp(1008, 1100, p), g=1 + 0.035 * p)
+    return dict(s=lerp(1.1, 1.26, p), Fx=lerp(575, 505, p), Fy=lerp(980, 1060, p), g=1 + 0.035 * p)
 
 
 def coin_src(t):
@@ -66,7 +66,7 @@ if __name__ == "__main__":
     frames = []
     for i in range(NF):
         t = i / FPS
-        subs = [coin_out(t - (4 - j) / 4 * 0.5 / FPS) for j in range(5)]   # 180-degree shutter, 5 samples
+        subs = [coin_out(t - (8 - j) / 8 * 0.5 / FPS) for j in range(9)]   # 180-degree shutter, 9 samples
         subs = [s for s in subs if s]
         frames.append(dict(i=i, t=t, coin=subs))
     json.dump(dict(fps=FPS, frames=frames, T=T), open(__file__.replace("timeline.py", "frames.json"), "w"))
