@@ -24,3 +24,10 @@
 - [ ] ربط MyFatoorah بالمتجر (يحتاج مفتاح API من MyFatoorah، يتحفظ بأمان)
 - [ ] صور المنتجات
 - [ ] تصميم المتجر بهوية كوخ روزا
+
+## نتيجة فحص الشحن (2026-12-02)
+- سمسا وسيف وي **ما لهم ربط مباشر** مع Zoho Commerce.
+- شركات Zoho الرسمية: Easyship وEnvia وShiprocket وغيرها (اشتراك منفصل، ومو أكيد تغطي الشحن من البحرين).
+  - https://www.zoho.com/commerce/help/easyship-integration/
+  - https://www.zoho.com/commerce/help/envia-integration/
+- **المقترح:** أسعار ثابتة لكل منطقة/دولة (وبالوزن إذا لزم) في إعدادات الشحن في Zoho Commerce، من أسعار سمسا وسيف وي الحالية. جاسم يعطينا الأسعار.
