@@ -9,10 +9,11 @@ mk(){ # img dur overlay out zoomend
   ffmpeg -v error -y -loop 1 -i ../scenes/$1 -i $3 -filter_complex "[0]scale=2160:3840:force_original_aspect_ratio=increase,crop=2160:3840,zoompan=z='1+($5-1)*on/$fr':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=$fr:s=1080x1920:fps=30[v];[v][1]overlay=0:0,format=yuv420p" -frames:v $fr -r 30 $4
 }
 mk s1.jpg $d1 ov1.png c1.mp4 1.08
-mk s2.jpg $d2 ov2.png c2.mp4 1.12
-mk s3.jpg $d3 ov3.png c3.mp4 1.08
-mk s4.jpg $d4 ov4.png c4.mp4 1.10
-mk s5.jpg $d5 ov5.png c5.mp4 1.18
+tk(){ ffmpeg -v error -y -i ../talk/$1 -i $2 -filter_complex "[0]scale=1080:1920,fps=30[v];[v][1]overlay=0:0,format=yuv420p" -an -r 30 $3; }
+tk t2.mp4 ov2.png c2.mp4
+tk t3.mp4 ov3.png c3.mp4
+tk t4.mp4 ov4.png c4.mp4
+tk t5.mp4 ov5.png c5.mp4
 ffmpeg -v error -y -f lavfi -i color=c=0x0A1633:s=1080x1920:d=3 -i ../../../jlab/brand/jlab-intro-3s.mp4 -i ov6.png -filter_complex "[0][1]overlay=0:300[a];[a][2]overlay=0:0,format=yuv420p" -t 3 -r 30 c6.mp4
 printf "file c%d.mp4\n" 1 2 3 4 5 6 > list.txt
 ffmpeg -v error -y -f concat -i list.txt -c copy video.mp4
