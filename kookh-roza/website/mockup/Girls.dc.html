@@ -15,16 +15,16 @@ body{margin:0}
 a{color:#0F5C63;text-decoration:none}a:hover{color:#0A4247}
 </style>
 </helmet>
-<div dir="rtl" style="width: 390px; height: 1280px; box-sizing: border-box; background: #FFF9F2; color: #0F5C63; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; display: flex; flex-direction: column;">
+<div dir="rtl" style="width: 390px; height: 1450px; box-sizing: border-box; background: #FFF9F2; color: #0F5C63; font-family: 'Baloo Bhaijaan 2', system-ui, sans-serif; display: flex; flex-direction: column;">
 
   <header style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid #BFE3E0;">
     <a href="Main.dc.html" aria-label="رجوع للواجهة" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
     <img src="/_blob/8a3ca5873b44c2d464791acd082e589b" alt="كوخ روزا" style="width: 56px; height: 56px; object-fit: contain;">
-    <button aria-label="السلة" style="width: 44px; height: 44px; border: none; background: transparent; color: #0F5C63; display: flex; align-items: center; justify-content: center;">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9 21v-6h6v6"/></svg>
-    </button>
+    <a href="Cart.dc.html" aria-label="السلة" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #0F5C63;">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg>
+    </a>
   </header>
 
   <section style="margin: 16px; border-radius: 28px; background: #F2A9A0; padding: 24px; display: flex; flex-direction: column; gap: 6px;">
@@ -45,14 +45,15 @@ a{color:#0F5C63;text-decoration:none}a:hover{color:#0A4247}
         <div style="display: flex; flex-direction: column; gap: 6px;">
           <div style="height: 200px; border-radius: 20px; background: #FFFFFF; border: 1px solid #BFE3E0; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #5B7F82;">[صورة القطعة]</div>
           <span style="font-size: 16px; font-weight: 700;">[اسم القطعة]</span>
-          <span style="font-size: 15px; color: #5B7F82;">[السعر] د.ب</span>
+          <span style="font-size: 18px; font-weight: 800; color: #0F5C63;">[السعر] د.ب</span>
+          <a href="Cart.dc.html" style="min-height: 44px; border-radius: 999px; background: #0F5C63; color: #FFF9F2; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center;">أضف للسلة</a>
         </div>
       </sc-for>
     </div>
   </section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1280}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1450}}'>
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { sel: 0 }; }
   renderVals() {
