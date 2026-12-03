@@ -21,9 +21,19 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .icon{width:48px;height:48px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;color:var(--ink);border-radius:999px}
 .icon:hover{background:var(--mint)}
 .badge{position:absolute;top:2px;left:2px;background:var(--peach);color:var(--ink);font-size:13px;font-weight:800;min-width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px}
-.hero{margin-top:16px;border-radius:28px;background:var(--mint);padding:28px 22px;text-align:center}
-.hero h1{margin:0;font-size:30px;line-height:1.2;font-weight:800}
-.hero p{margin:6px 0 0;font-size:16px}
+.hero{position:relative;margin-top:16px;border-radius:28px;overflow:hidden;background:var(--mint)}
+.heroimg{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.herocard{position:relative;margin:-56px 14px 14px;background:var(--bg);border-radius:22px;padding:18px 18px 16px;text-align:center}
+.herocard h1{margin:0;font-size:26px;line-height:1.2;font-weight:800}
+.herocard p{margin:4px 0 6px;font-size:16px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.hut{border:none;background:var(--white);border-radius:24px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--ink);font-size:19px;font-weight:800;box-shadow:0 0 0 1.5px var(--mint) inset}
+.hut:hover .hutsvg{transform:translateY(-3px)}
+.hutsvg{width:100%;max-width:150px;height:auto;transition:transform .2s}
+.visit{margin-top:24px;border-radius:24px;overflow:hidden;background:var(--ink)}
+.visitpics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.visitpics img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.visit .contact{margin:0;border-radius:0}
 h2{font-size:24px;font-weight:800;margin:24px 0 12px}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cat{border:none;border-radius:24px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:22px;font-weight:800;cursor:pointer;color:var(--ink)}
@@ -66,22 +76,23 @@ input,textarea{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;bo
 .ok{text-align:center;padding:30px 10px}
 </style>
 
-<div class="shop">
+<div class="shop" dir="rtl">
   <header>
     <button class="icon" id="homeBtn" aria-label="الواجهة"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg></button>
     <img class="logo" src="logo.png" alt="كوخ روزا" id="logo">
     <button class="icon" id="cartBtn" aria-label="السلة"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span class="badge" id="badge" hidden>0</span></button>
   </header>
   <main id="view"></main>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><pattern id="wood" patternUnits="userSpaceOnUse" width="160" height="102"><image href="wood.jpg" width="160" height="102" preserveAspectRatio="xMidYMid slice"/></pattern></defs></svg>
 </div>
 
 <script>
 {
 const CATS=[
- {id:'boys',name:'أولاد',bg:'#BFE3E0',subs:['بدلات رسمية','حوايج ولادة','بجامات']},
- {id:'girls',name:'بنات',bg:'#F2A9A0',subs:['فساتين','حوايج ولادة','بجامات','عمر محيّر']},
- {id:'ess',name:'مستلزمات',bg:'#FFFFFF',subs:['بطانيات ولفافات','شنط مواليد','مريلات ومناشف']},
- {id:'acc',name:'اكسسوارات',bg:'#FFFFFF',subs:[]}
+ {id:'boys',name:'أولاد',hut:'كوخ الأولاد',bg:'#BFE3E0',subs:['بدلات رسمية','حوايج ولادة','بجامات']},
+ {id:'girls',name:'بنات',hut:'كوخ البنات',bg:'#F2A9A0',subs:['فساتين','حوايج ولادة','بجامات','عمر محيّر']},
+ {id:'ess',name:'مستلزمات',hut:'كوخ المستلزمات',bg:'#FFF3E6',subs:['بطانيات ولفافات','شنط مواليد','مريلات ومناشف']},
+ {id:'acc',name:'اكسسوارات',hut:'كوخ الاكسسوارات',bg:'#A9D9D6',subs:[]}
 ];
 const ICON={boys:'<path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>',girls:'<path d="M9 3h6l-1 4 5 14H5l5-14z"/>',ess:'<path d="M6 8h12l-1 13H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',acc:'<path d="M12 6c-2-3-6-3-7 0s2 5 7 5c5 0 8-2 7-5s-5-3-7 0z"/><path d="M12 11v2"/>'};
 const svg=p=>`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F5C63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -94,17 +105,20 @@ function go(s){state=s;render();window.scrollTo(0,0)}
 const AGES=['مواليد (٠–١٢ شهر)','صغار (١–٣ سنوات)','أطفال (٤–٨ سنوات)','عمر محيّر (٩ وفوق)'];
 const NUM=['١','٢','٣','٤','٥','٦','٧','٨'];
 function items(cat,age){const out=[];for(let i=0;i<8;i++){const a=i%4;if(age!==''&&+age!==a)continue;out.push({key:cat.id+i,name:`قطعة ${NUM[i]}`,age:AGES[a]})}return out}
+function hut(c){const deco={boys:'<path d="M80 30l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#FFF9F2"/>',girls:'<path d="M80 46s-9-5-11-10a6 6 0 0 1 11-4 6 6 0 0 1 11 4c-2 5-11 10-11 10z" fill="#FFF9F2"/>',ess:'<circle cx="80" cy="38" r="7" fill="#FFF9F2"/>',acc:'<path d="M80 38c-3-5-10-5-11 0s4 6 11 6c7 0 12-1 11-6s-8-5-11 0z" fill="#FFF9F2"/>'}[c.id];
+ return `<svg viewBox="0 0 160 150" aria-hidden="true" class="hutsvg"><rect x="108" y="14" width="14" height="30" rx="2" fill="url(#wood)" stroke="#0F5C63" stroke-width="2"/><path d="M6 66L80 8l74 58z" fill="url(#wood)" stroke="#0F5C63" stroke-width="2.5" stroke-linejoin="round"/>${deco}<rect x="22" y="62" width="116" height="80" rx="8" fill="${c.bg}" stroke="#0F5C63" stroke-width="2.5"/><path d="M66 142v-30a14 14 0 0 1 28 0v30z" fill="#0F5C63"/><circle cx="88" cy="128" r="2" fill="#FFF9F2"/><rect x="34" y="82" width="22" height="22" rx="11" fill="#FFF9F2" stroke="#0F5C63" stroke-width="2"/><rect x="104" y="82" width="22" height="22" rx="11" fill="#FFF9F2" stroke="#0F5C63" stroke-width="2"/></svg>`}
 function home(){
- return `<section class="hero"><h1>من تركيا لحضن بيبيج، بكل نعومة</h1><p>ملابس ومستلزمات أطفال ومواليد بجودة عالية</p></section>
- <h2>الأقسام</h2>
- <div class="cats">${CATS.map(c=>`<button class="cat" data-cat="${c.id}" style="background:${c.bg};${c.bg==='#FFFFFF'?'border:2px solid var(--mint)':''}"><span class="dot">${svg(ICON[c.id])}</span>${c.name}</button>`).join('')}</div>
- <section class="contact"><h2>زورينا في عالي أو اطلبي من الواتساب</h2><p>طريق 4270، عالي، البحرين · من ٤ لين ١٠ بالليل</p>
- <div class="pills"><a class="pill peach" href="https://wa.me/97336660824">واتساب</a><a class="pill" href="https://maps.app.goo.gl/dPwzg5Pt6EduGFCy5">الخريطة</a><a class="pill" href="https://www.instagram.com/rozahut.bh">انستقرام</a></div></section>`}
+ return `<section class="hero"><img src="inside.jpg" alt="من داخل محل كوخ روزا في عالي" class="heroimg"><div class="herocard"><h1>من تركيا لحضن بيبيج، بكل نعومة</h1><p>ملابس ومستلزمات أطفال ومواليد بجودة عالية</p><button class="pill peach" data-cat="girls" style="margin-top:6px">تسوّقي الحين</button></div></section>
+ <h2>الأكواخ</h2>
+ <div class="cats">${CATS.map(c=>`<button class="hut" data-cat="${c.id}">${hut(c)}<span>${c.hut}</span></button>`).join('')}</div>
+ <section class="visit"><div class="visitpics"><img src="front.jpg" alt="واجهة محل كوخ روزا"><img src="sign.jpg" alt="لوحة كوخ روزا الخشب داخل المحل"></div>
+ <div class="contact"><h2>زورينا في عالي أو اطلبي من الواتساب</h2><p>طريق 4270، عالي، البحرين · من ٤ لين ١٠ بالليل</p>
+ <div class="pills"><a class="pill peach" href="https://wa.me/97336660824">واتساب</a><a class="pill" href="https://maps.app.goo.gl/dPwzg5Pt6EduGFCy5">الخريطة</a><a class="pill" href="https://www.instagram.com/rozahut.bh">انستقرام</a></div></div></section>`}
 function category(){
  const c=CATS.find(x=>x.id===state.cat);const age=state.age??'';
  const subs=`<label for="age" style="margin-top:0">اختاري العمر</label><select id="age" class="agesel"><option value="">كل الأعمار</option>${AGES.map((a,i)=>`<option value="${i}" ${String(i)===age?'selected':''}>${a}</option>`).join('')}</select>`;
  return `<button class="back" data-home>‹ الأقسام</button>
- <section class="top" style="background:${c.bg==='#FFFFFF'?'var(--mint)':c.bg}"><h1>${c.name}</h1></section>${subs}
+ <section class="top" style="background:${c.bg}"><h1>${c.hut}</h1></section>${subs}
  <div class="grid">${items(c,age).map(it=>{const inC=cart.find(x=>x.key===it.key);return `<div class="card"><div class="ph">صورة القطعة</div><span class="name">${it.name}</span><span style="font-size:14px;color:var(--soft)">${it.age}</span><span class="price">— د.ب</span><button class="add ${inC?'done':''}" data-add="${it.key}" data-name="${it.name}">${inC?'انضافت للسلة ✓':'أضف للسلة'}</button></div>`}).join('')}</div>`}
 function cartV(){
  if(!cart.length)return `<h2>السلة</h2><div class="empty">السلة فاضية<br><button class="go" data-home style="max-width:260px">تسوّقي الحين</button></div>`;
