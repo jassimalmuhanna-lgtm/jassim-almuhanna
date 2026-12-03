@@ -35,10 +35,11 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .hut{border:none;background:var(--card);border-radius:24px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--ink);font-size:19px;font-weight:800;box-shadow:0 0 0 1.5px var(--mint) inset}
 .hut:hover .hutsvg{transform:translateY(-3px)}
 .hutsvg{width:100%;max-width:150px;height:auto;transition:transform .2s}
-.visit{margin-top:24px;border-radius:24px;overflow:hidden;background:var(--ink)}
-.visitpics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
-.visitpics img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
-.visit .contact{margin:0;border-radius:0}
+.visit{margin-top:24px;border-radius:28px;background:#3A979D;color:#FFFFFF;padding:22px 18px 24px;text-align:center}
+.visit h2{margin:0 0 14px;color:#FFFFFF;font-size:24px}
+.socs{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.soc{width:58px;height:58px;border-radius:999px;background:#FFF9F2;color:#0F5C63;display:flex;align-items:center;justify-content:center}
+.soc:hover{background:#F2A9A0}
 h2{font-size:24px;font-weight:800;margin:24px 0 12px}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .cat{border:none;border-radius:24px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:22px;font-weight:800;cursor:pointer;color:var(--ink)}
@@ -116,9 +117,7 @@ function home(){
  return `<section class="hero"><div class="scene"><img class="sc-house" src="hut-house.png" alt="كوخ روزا"><div class="brand"><span class="b1">كـــوخ</span><span class="b2">روزا</span></div><img class="sc-kids" src="kids.png" alt="طفلين"></div><div class="herotext"><p>ملابس ومستلزمات أطفال ومواليد من تركيا، بجودة عالية</p><button class="pill" data-cat="girls" style="background:var(--ink);color:var(--card)">تسوّقي الحين</button></div></section>
  <h2>الأكواخ</h2>
  <div class="cats">${CATS.map(c=>`<button class="hut" data-cat="${c.id}">${hut(c)}<span>${c.hut}</span></button>`).join('')}</div>
- <section class="visit">
- <div class="contact"><h2>زورينا في عالي أو اطلبي من الواتساب</h2><p>طريق 4270، عالي، البحرين · من ٤ لين ١٠ بالليل</p>
- <div class="pills"><a class="pill peach" href="https://wa.me/97336660824">واتساب</a><a class="pill" href="https://maps.app.goo.gl/dPwzg5Pt6EduGFCy5">الخريطة</a><a class="pill" href="https://www.instagram.com/rozahut.bh">انستقرام</a></div></div></section>`}
+ <section class="visit"><h2>تواصل معنا</h2><div class="socs"><a class="soc" href="https://wa.me/97336660824" aria-label="واتساب"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 7.6c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .5.4l.7 1.7c.1.2 0 .4-.1.6l-.5.6c-.1.1-.2.3 0 .5.4.8 1 1.5 1.7 2 .5.4 1 .7 1.5.9.2.1.4.1.5-.1l.7-.8c.1-.2.3-.2.5-.1l1.6.8c.2.1.4.2.4.4 0 .3 0 .9-.3 1.3-.3.5-1.2 1-1.7 1-.5.1-1 .2-3.2-.7-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.4-1-2.6 0-1.3.6-1.9.9-2.1z" fill="currentColor"/></svg></a><a class="soc" href="https://maps.app.goo.gl/dPwzg5Pt6EduGFCy5" aria-label="موقع المحل"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></a><a class="soc" href="https://www.tiktok.com/@rozahut.bh" aria-label="تيك توك"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3c.4 2.6 2 4.2 4.6 4.4v3c-1.7 0-3.2-.5-4.6-1.4v6.2A5.2 5.2 0 1 1 8.8 10v3.1a2.2 2.2 0 1 0 2.2 2.1V3z" fill="currentColor"/></svg></a><a class="soc" href="https://www.instagram.com/rozahut.bh" aria-label="انستقرام"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg></a></div></section>`}
 function category(){
  const c=CATS.find(x=>x.id===state.cat);const age=state.age??'';
  const subs=`<label for="age" style="margin-top:0">اختاري العمر</label><select id="age" class="agesel"><option value="">كل الأعمار</option>${AGES.map((a,i)=>`<option value="${i}" ${String(i)===age?'selected':''}>${a}</option>`).join('')}</select>`;
