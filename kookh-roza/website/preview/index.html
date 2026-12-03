@@ -33,12 +33,12 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .herotext p{margin:4px 0 12px;font-size:16px}
 .promo{position:relative;overflow:hidden;margin-top:16px;border-radius:32px;background:#DFF2EF;color:#0F5C63;padding:26px 20px 22px;text-align:center;outline:2px dashed rgba(15,92,99,.22);outline-offset:-9px}
 .pline{margin:0 auto 16px;max-width:20em;font-size:22px;line-height:1.4;font-weight:800;color:#0F5C63}
-.pwrap{display:grid;grid-template-columns:minmax(0,1fr) 108px;align-items:center;gap:10px;margin-bottom:16px;text-align:start}
+.pwrap{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:center;gap:10px;margin-bottom:16px;text-align:start}
 .pwrap .pline{margin:0;font-size:21px}
 .b3d{position:relative;display:flex;justify-content:center}
 .b3d::after{content:"";position:absolute;bottom:-4px;width:70%;height:10px;border-radius:50%;background:rgba(15,92,99,.18);filter:blur(3px);animation:shad 3s ease-in-out infinite}
 .b3d img{width:100%;height:auto;position:relative;z-index:1;animation:bob 3s ease-in-out infinite;filter:drop-shadow(0 6px 10px rgba(15,92,99,.18))}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
 @keyframes shad{0%,100%{transform:scaleX(1);opacity:.9}50%{transform:scaleX(.8);opacity:.5}}
 @media (prefers-reduced-motion:reduce){.b3d img,.b3d::after{animation:none}}
 .trust{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
