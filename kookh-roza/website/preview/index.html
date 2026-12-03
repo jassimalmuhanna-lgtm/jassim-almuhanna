@@ -9,25 +9,28 @@
    COLOUR cream ground, deep teal ink, peach and mint fields
    TYPE Baloo Bhaijaan 2 for all
    LAYOUT one column on a phone, centred shop column on a laptop */
-:root{color-scheme:light;--bg:#FFF9F2;--ink:#0F5C63;--soft:#4E7477;--peach:#F2A9A0;--mint:#BFE3E0;--white:#FFFFFF}
+:root{color-scheme:light;--bg:#FDEBE7;--card:#FFF9F2;--ink:#0F5C63;--soft:#4E7477;--peach:#F2A9A0;--mint:#BFE3E0;--white:#FFFFFF}
 *{box-sizing:border-box;min-width:0}
 html,body{background:var(--bg)}
+body{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22220%22%20height%3D%22220%22%20viewBox%3D%220%200%20220%20220%22%3E%3Cg%20fill%3D%22%230F5C63%22%20fill-opacity%3D%22.14%22%20stroke-opacity%3D%22.12%22%3E%3Cg%20transform%3D%22translate%2820%2040%29%20rotate%28-30%29%20scale%281.1%29%22%3E%3Cpath%20d%3D%22M0%200c10-14%2030-14%2040%200-10%2014-30%2014-40%200z%22/%3E%3Cpath%20d%3D%22M2%200h36%22%20stroke%3D%22%230F5C63%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28130%2025%29%20rotate%2825%29%20scale%280.9%29%22%3E%3Cpath%20d%3D%22M0%200c10-14%2030-14%2040%200-10%2014-30%2014-40%200z%22/%3E%3Cpath%20d%3D%22M2%200h36%22%20stroke%3D%22%230F5C63%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2880%20120%29%20rotate%2860%29%20scale%281.2%29%22%3E%3Cpath%20d%3D%22M0%200c10-14%2030-14%2040%200-10%2014-30%2014-40%200z%22/%3E%3Cpath%20d%3D%22M2%200h36%22%20stroke%3D%22%230F5C63%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28175%20150%29%20rotate%28-50%29%20scale%281%29%22%3E%3Cpath%20d%3D%22M0%200c10-14%2030-14%2040%200-10%2014-30%2014-40%200z%22/%3E%3Cpath%20d%3D%22M2%200h36%22%20stroke%3D%22%230F5C63%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2830%20175%29%20rotate%2815%29%20scale%280.8%29%22%3E%3Cpath%20d%3D%22M0%200c10-14%2030-14%2040%200-10%2014-30%2014-40%200z%22/%3E%3Cpath%20d%3D%22M2%200h36%22%20stroke%3D%22%230F5C63%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28150%2090%29%20rotate%28-10%29%20scale%280.7%29%22%3E%3Cpath%20d%3D%22M0%200c10-14%2030-14%2040%200-10%2014-30%2014-40%200z%22/%3E%3Cpath%20d%3D%22M2%200h36%22%20stroke%3D%22%230F5C63%22%20stroke-width%3D%221.2%22%20fill%3D%22none%22/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");background-size:220px}
 body{color:var(--ink);font:17px/1.5 'Baloo Bhaijaan 2',system-ui,sans-serif;overflow-x:clip;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 .shop{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:40px}
-header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--mint)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(253,235,231,.94);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--mint)}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
 .logo{width:64px;height:64px;object-fit:contain;cursor:pointer}
 .icon{width:48px;height:48px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;color:var(--ink);border-radius:999px}
 .icon:hover{background:var(--mint)}
 .badge{position:absolute;top:2px;left:2px;background:var(--peach);color:var(--ink);font-size:13px;font-weight:800;min-width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px}
-.hero{position:relative;margin-top:16px;border-radius:28px;overflow:hidden;background:var(--bg)}
-.heroimg{display:block;width:100%;aspect-ratio:1200/960;object-fit:cover}
-.herocard{position:relative;margin:-60px 14px 0;box-shadow:0 0 0 1.5px var(--mint) inset;background:var(--bg);border-radius:22px;padding:18px 18px 16px;text-align:center}
-.herocard h1{margin:0;font-size:26px;line-height:1.2;font-weight:800}
-.herocard p{margin:4px 0 6px;font-size:16px}
+.hero{margin-top:18px;padding:22px 18px 22px;border-radius:32px;background:rgba(255,249,242,.72);box-shadow:0 0 0 1.5px rgba(15,92,99,.12) inset;display:grid;gap:18px}
+.frames{position:relative;padding:0 0 26px}
+.arch{display:block;width:78%;aspect-ratio:3/3.6;object-fit:cover;object-position:50% 30%;border-radius:999px 999px 26px 26px;border:6px solid var(--card);box-shadow:0 10px 30px rgba(15,92,99,.18);margin-inline-start:auto}
+.round{position:absolute;bottom:0;inset-inline-end:58%;width:44%;aspect-ratio:1;object-fit:cover;object-position:55% 35%;border-radius:999px;border:6px solid var(--card);box-shadow:0 10px 30px rgba(15,92,99,.2)}
+.herotext{text-align:center}
+.herotext h1{margin:0;font-size:28px;line-height:1.2;font-weight:800}
+.herotext p{margin:6px 0 12px;font-size:16px}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.hut{border:none;background:var(--white);border-radius:24px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--ink);font-size:19px;font-weight:800;box-shadow:0 0 0 1.5px var(--mint) inset}
+.hut{border:none;background:var(--card);border-radius:24px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--ink);font-size:19px;font-weight:800;box-shadow:0 0 0 1.5px var(--mint) inset}
 .hut:hover .hutsvg{transform:translateY(-3px)}
 .hutsvg{width:100%;max-width:150px;height:auto;transition:transform .2s}
 .visit{margin-top:24px;border-radius:24px;overflow:hidden;background:var(--ink)}
@@ -108,7 +111,7 @@ function items(cat,age){const out=[];for(let i=0;i<8;i++){const a=i%4;if(age!=='
 function hut(c){const deco={boys:'<path d="M80 30l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#FFF9F2"/>',girls:'<path d="M80 46s-9-5-11-10a6 6 0 0 1 11-4 6 6 0 0 1 11 4c-2 5-11 10-11 10z" fill="#FFF9F2"/>',ess:'<circle cx="80" cy="38" r="7" fill="#FFF9F2"/>',acc:'<path d="M80 38c-3-5-10-5-11 0s4 6 11 6c7 0 12-1 11-6s-8-5-11 0z" fill="#FFF9F2"/>'}[c.id];
  return `<svg viewBox="0 0 160 150" aria-hidden="true" class="hutsvg"><rect x="108" y="14" width="14" height="30" rx="2" fill="url(#wood)" stroke="#0F5C63" stroke-width="2"/><path d="M6 66L80 8l74 58z" fill="url(#wood)" stroke="#0F5C63" stroke-width="2.5" stroke-linejoin="round"/>${deco}<rect x="22" y="62" width="116" height="80" rx="8" fill="${c.bg}" stroke="#0F5C63" stroke-width="2.5"/><path d="M66 142v-30a14 14 0 0 1 28 0v30z" fill="#0F5C63"/><circle cx="88" cy="128" r="2" fill="#FFF9F2"/><rect x="34" y="82" width="22" height="22" rx="11" fill="#FFF9F2" stroke="#0F5C63" stroke-width="2"/><rect x="104" y="82" width="22" height="22" rx="11" fill="#FFF9F2" stroke="#0F5C63" stroke-width="2"/></svg>`}
 function home(){
- return `<section class="hero"><img src="banner2.jpg" alt="واجهة محل كوخ روزا في عالي ولوحة الاسم على الخشب" class="heroimg"><div class="herocard"><h1>من تركيا لحضن بيبيج، بكل نعومة</h1><p>ملابس ومستلزمات أطفال ومواليد بجودة عالية</p><button class="pill peach" data-cat="girls" style="margin-top:6px">تسوّقي الحين</button></div></section>
+ return `<section class="hero"><div class="frames"><img class="arch" src="front.jpg" alt="واجهة محل كوخ روزا في عالي"><img class="round" src="sign.jpg" alt="لوحة كوخ روزا على الخشب داخل المحل"></div><div class="herotext"><h1>من تركيا لحضن بيبيج، بكل نعومة</h1><p>ملابس ومستلزمات أطفال ومواليد بجودة عالية</p><button class="pill" data-cat="girls" style="background:var(--ink);color:var(--card)">تسوّقي الحين</button></div></section>
  <h2>الأكواخ</h2>
  <div class="cats">${CATS.map(c=>`<button class="hut" data-cat="${c.id}">${hut(c)}<span>${c.hut}</span></button>`).join('')}</div>
  <section class="visit">
