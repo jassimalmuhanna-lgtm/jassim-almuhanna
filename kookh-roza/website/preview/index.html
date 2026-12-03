@@ -32,9 +32,16 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .herotext h1{margin:0;font-size:28px;line-height:1.2;font-weight:800}
 .herotext p{margin:4px 0 12px;font-size:16px}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.hut{border:none;background:var(--card);border-radius:24px;padding:14px 10px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--ink);font-size:19px;font-weight:800;box-shadow:0 0 0 1.5px var(--mint) inset}
+.hut{border:none;background:var(--card);border-radius:28px;padding:16px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:var(--ink);font-size:19px;font-weight:800;box-shadow:0 0 0 1.5px var(--mint) inset}
+.hutsvg{width:100%;max-width:150px;height:auto;overflow:visible}
+.swing{transform-box:fill-box;transform-origin:50% 0;animation:swing 2.8s ease-in-out infinite}
+@keyframes swing{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.fly{transform-box:fill-box;transform-origin:center;opacity:0;animation:fly 3.6s ease-in infinite}
+.f1{animation-delay:1.2s}.f2{animation-delay:2.4s}
+@keyframes fly{0%{transform:translate(0,0) scale(.6);opacity:0}20%{opacity:1}100%{transform:translate(6px,-26px) scale(1.1);opacity:0}}
 .hut:hover .hutsvg{transform:translateY(-3px)}
-.hutsvg{width:100%;max-width:150px;height:auto;transition:transform .2s}
+.hut .hutsvg{transition:transform .25s}
+@media (prefers-reduced-motion:reduce){.swing,.fly{animation:none}.fly{opacity:.8}}
 .visit{margin-top:24px;border-radius:28px;background:#3A979D;color:#FFFFFF;padding:22px 18px 24px;text-align:center}
 .visit h2{margin:0 0 14px;color:#FFFFFF;font-size:24px}
 .socs{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
@@ -111,8 +118,34 @@ function go(s){state=s;render();window.scrollTo(0,0)}
 const AGES=['مواليد (٠–١٢ شهر)','صغار (١–٣ سنوات)','أطفال (٤–٨ سنوات)','عمر محيّر (٩ وفوق)'];
 const NUM=['١','٢','٣','٤','٥','٦','٧','٨'];
 function items(cat,age){const out=[];for(let i=0;i<8;i++){const a=i%4;if(age!==''&&+age!==a)continue;out.push({key:cat.id+i,name:`قطعة ${NUM[i]}`,age:AGES[a]})}return out}
-function hut(c){const deco={boys:'<path d="M80 30l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#FFF9F2"/>',girls:'<path d="M80 46s-9-5-11-10a6 6 0 0 1 11-4 6 6 0 0 1 11 4c-2 5-11 10-11 10z" fill="#FFF9F2"/>',ess:'<circle cx="80" cy="38" r="7" fill="#FFF9F2"/>',acc:'<path d="M80 38c-3-5-10-5-11 0s4 6 11 6c7 0 12-1 11-6s-8-5-11 0z" fill="#FFF9F2"/>'}[c.id];
- return `<svg viewBox="0 0 160 150" aria-hidden="true" class="hutsvg"><rect x="108" y="14" width="14" height="30" rx="2" fill="url(#wood)" stroke="#0F5C63" stroke-width="2"/><path d="M6 66L80 8l74 58z" fill="url(#wood)" stroke="#0F5C63" stroke-width="2.5" stroke-linejoin="round"/>${deco}<rect x="22" y="62" width="116" height="80" rx="8" fill="${c.bg}" stroke="#0F5C63" stroke-width="2.5"/><path d="M66 142v-30a14 14 0 0 1 28 0v30z" fill="#0F5C63"/><circle cx="88" cy="128" r="2" fill="#FFF9F2"/><rect x="34" y="82" width="22" height="22" rx="11" fill="#FFF9F2" stroke="#0F5C63" stroke-width="2"/><rect x="104" y="82" width="22" height="22" rx="11" fill="#FFF9F2" stroke="#0F5C63" stroke-width="2"/></svg>`}
+const HUT={
+ boys:{body:'#D3EEEB',roof:'#86C6C4',door:'#3A979D',
+  item:'<g class="swing"><line x1="116" y1="78" x2="116" y2="86" stroke="#3A979D" stroke-width="1.5"/><path d="M106 88l6-3h8l6 3 3 7-5 2v14h-16V97l-5-2z" fill="#FFF9F2" stroke="#3A979D" stroke-width="1.6" stroke-linejoin="round"/><path d="M113 89l3 3 3-3" fill="none" stroke="#3A979D" stroke-width="1.4"/></g>',
+  fly:'<path d="M0-5l1.5 3.2 3.5.5-2.5 2.4.6 3.5L0 3 -3.1 4.6l.6-3.5L-5-1.3l3.5-.5z" fill="#86C6C4"/>'},
+ girls:{body:'#FBD9D3',roof:'#EFA399',door:'#D9776B',
+  item:'<g class="swing"><line x1="116" y1="78" x2="116" y2="86" stroke="#D9776B" stroke-width="1.5"/><path d="M111 87h10l1 6 7 16h-26l7-16z" fill="#FFF9F2" stroke="#D9776B" stroke-width="1.6" stroke-linejoin="round"/><path d="M110 94h12" stroke="#D9776B" stroke-width="1.4"/></g>',
+  fly:'<path d="M0 4s-5-3-5-6.2A2.7 2.7 0 0 1 0-3.6a2.7 2.7 0 0 1 5 1.4C5 1 0 4 0 4z" fill="#EFA399"/>'},
+ ess:{body:'#FFF0DC',roof:'#EBC79B',door:'#C9935A',
+  item:'<g class="swing"><line x1="116" y1="78" x2="116" y2="86" stroke="#C9935A" stroke-width="1.5"/><path d="M109 87h14l1 4c0 9-4 16-8 16s-8-7-8-16z" fill="#FFF9F2" stroke="#C9935A" stroke-width="1.6" stroke-linejoin="round"/><circle cx="116" cy="97" r="3" fill="none" stroke="#C9935A" stroke-width="1.4"/></g>',
+  fly:'<circle r="3.6" fill="none" stroke="#C9935A" stroke-width="1.3"/><circle cx="-1.2" cy="-1.2" r=".9" fill="#C9935A"/>'},
+ acc:{body:'#DDF0EE',roof:'#F2B8AF',door:'#3A979D',
+  item:'<g class="swing"><line x1="116" y1="78" x2="116" y2="86" stroke="#3A979D" stroke-width="1.5"/><path d="M116 96l-9-6v12zM116 96l9-6v12z" fill="#F2A9A0" stroke="#D9776B" stroke-width="1.4" stroke-linejoin="round"/><circle cx="116" cy="96" r="2.8" fill="#D9776B"/></g>',
+  fly:'<path d="M0-5L1.2-1.2 5 0 1.2 1.2 0 5-1.2 1.2-5 0-1.2-1.2z" fill="#3A979D"/>'}
+};
+function hut(c){const h=HUT[c.id];
+ const flies=[0,1,2].map(i=>`<g transform="translate(${104+i*6} 30)"><g class="fly f${i}">${h.fly}</g></g>`).join('');
+ return `<svg viewBox="0 0 160 160" aria-hidden="true" class="hutsvg">
+ <ellipse cx="80" cy="150" rx="58" ry="6" fill="#0F5C63" opacity=".08"/>
+ ${flies}
+ <rect x="102" y="30" width="14" height="26" rx="4" fill="${h.roof}"/>
+ <path d="M24 80L80 30l56 50z" fill="${h.roof}" stroke="${h.roof}" stroke-width="14" stroke-linejoin="round"/>
+ <rect x="34" y="72" width="92" height="74" rx="16" fill="${h.body}"/>
+ <path d="M30 80q50-14 100 0" fill="none" stroke="#FFF9F2" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+ <path d="M66 146v-24a14 14 0 0 1 28 0v24z" fill="${h.door}"/>
+ <circle cx="88" cy="134" r="1.8" fill="#FFF9F2"/>
+ <circle cx="50" cy="98" r="9" fill="#FFF9F2"/><path d="M50 89v18M41 98h18" stroke="${h.body}" stroke-width="2"/>
+ <g transform="translate(110 79) scale(1.45) translate(-116 -79)">${h.item}</g>
+ </svg>`}
 function home(){
  return `<section class="hero"><div class="scene"><img class="sc-house" src="hut-house.png" alt="كوخ روزا"><div class="brand"><span class="b1">كـــوخ</span><span class="b2">روزا</span></div><img class="sc-kids" src="kids.png" alt="طفلين"></div><div class="herotext"><p>ملابس ومستلزمات أطفال ومواليد من تركيا، بجودة عالية</p><button class="pill" data-cat="girls" style="background:var(--ink);color:var(--card)">تسوّقي الحين</button></div></section>
  <h2>الأكواخ</h2>
