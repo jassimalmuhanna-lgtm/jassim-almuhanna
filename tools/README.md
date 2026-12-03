@@ -46,3 +46,5 @@
 - `frontend-design` (من Anthropic، مجاني): ذوق تصميم واجهات ومواقع بعيد عن الشكل المكرر، مكمّل لـ`design-taste-frontend`.
 
 - `hf_moda.py`: حركة شفايف **بالذكاء الاصطناعي** من صورة وجه + صوت (MoDA على Hugging Face، مجاني بحساب جاسم والمفتاح محفوظ). أحسن بوايد من `talking_still.py` للبشر. مثال: `python3 tools/hf_moda.py وجه.jpg صوت.wav طلع.mp4 Happiness`. بعدها نرجع الوجه لمكانه في المشهد بحواف ناعمة (شوف `jassim/videos/team-breakfast/talk/`).
+
+- **مهارات GSAP الرسمية** (`.claude/skills/gsap-*`، رخصة MIT، من github.com/greensock/gsap-skills، انضافت 2026-12-03): تعلّم Claude يكتب حركة ناعمة واحترافية (timelines، easing، scroll). كل إضافات GSAP صارت مجانية حتى للتجاري. تنفع مع HyperFrames وتصاميم HTML.
