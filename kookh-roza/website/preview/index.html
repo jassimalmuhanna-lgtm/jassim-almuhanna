@@ -1,0 +1,133 @@
+<title>متجر كوخ روزا</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm shop for mothers
+   IDEA a small cottage shop: walk in, pick a shelf, take the piece to the basket
+   PICTURE the four shelves (sections) as big soft cards
+   COLOUR cream ground, deep teal ink, peach and mint fields
+   TYPE Baloo Bhaijaan 2 for all
+   LAYOUT one column on a phone, centred shop column on a laptop */
+:root{color-scheme:light;--bg:#FFF9F2;--ink:#0F5C63;--soft:#4E7477;--peach:#F2A9A0;--mint:#BFE3E0;--white:#FFFFFF}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:17px/1.5 'Baloo Bhaijaan 2',system-ui,sans-serif;overflow-x:clip;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+.shop{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:40px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--mint)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.logo{width:64px;height:64px;object-fit:contain;cursor:pointer}
+.icon{width:48px;height:48px;border:none;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;color:var(--ink);border-radius:999px}
+.icon:hover{background:var(--mint)}
+.badge{position:absolute;top:2px;left:2px;background:var(--peach);color:var(--ink);font-size:13px;font-weight:800;min-width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.hero{margin-top:16px;border-radius:28px;background:var(--mint);padding:28px 22px;text-align:center}
+.hero h1{margin:0;font-size:30px;line-height:1.2;font-weight:800}
+.hero p{margin:6px 0 0;font-size:16px}
+h2{font-size:24px;font-weight:800;margin:24px 0 12px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cat{border:none;border-radius:24px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:22px;font-weight:800;cursor:pointer;color:var(--ink)}
+.cat .dot{width:56px;height:56px;border-radius:999px;background:var(--bg);display:flex;align-items:center;justify-content:center}
+.cat:hover{transform:translateY(-2px)}
+.contact{margin-top:24px;border-radius:24px;background:var(--ink);color:var(--bg);padding:22px}
+.contact h2{color:var(--bg);margin:0 0 4px;font-size:21px}
+.contact p{margin:0 0 12px;color:#DDF0EE;font-size:15px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{min-height:44px;padding:8px 18px;border-radius:999px;font-weight:700;font-size:16px;display:inline-flex;align-items:center;text-decoration:none;border:2px solid transparent;cursor:pointer;background:var(--white);color:var(--ink)}
+.pill.peach{background:var(--peach);color:var(--ink)}
+.back{display:inline-flex;align-items:center;gap:4px;border:none;background:none;cursor:pointer;font-weight:700;font-size:16px;padding:10px 0;min-height:44px}
+.top{border-radius:24px;padding:20px 22px;margin-bottom:14px}
+.top h1{margin:0;font-size:32px;font-weight:800}
+.subs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.sub{border:2px solid var(--mint);background:var(--white)}
+.sub[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:4px}
+.ph{aspect-ratio:4/5;border-radius:20px;background:var(--white);border:1px solid var(--mint);display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14px}
+.name{font-weight:700;font-size:16px}
+.price{font-weight:800;font-size:18px;white-space:nowrap}
+.add{min-height:44px;border:none;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;cursor:pointer;margin-top:4px}
+.add.done{background:var(--peach);color:var(--ink)}
+.row{display:flex;gap:12px;align-items:center;background:var(--white);border:1px solid var(--mint);border-radius:20px;padding:10px;margin-bottom:10px}
+.row .ph{width:76px;aspect-ratio:1;flex-shrink:0;font-size:12px}
+.row .info{flex:1;display:flex;flex-direction:column}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:40px;height:40px;border-radius:999px;border:2px solid var(--mint);background:var(--bg);cursor:pointer;font-weight:800;font-size:18px}
+.sum{background:var(--white);border:2px solid var(--mint);border-radius:22px;padding:16px;margin-top:6px}
+.line{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.line.muted{color:var(--soft);font-size:15px}
+.line.big{font-size:20px;font-weight:800;border-top:1px solid var(--mint);margin-top:6px;padding-top:10px}
+.go{width:100%;min-height:56px;border:none;border-radius:999px;background:var(--ink);color:var(--bg);font-size:20px;font-weight:800;cursor:pointer;margin-top:16px}
+.empty{text-align:center;padding:40px 10px;color:var(--soft)}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,textarea{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--mint);background:var(--white)}
+.note{font-size:14px;color:var(--soft);text-align:center;margin-top:10px}
+.ok{text-align:center;padding:30px 10px}
+</style>
+
+<div class="shop">
+  <header>
+    <button class="icon" id="homeBtn" aria-label="الواجهة"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg></button>
+    <img class="logo" src="logo.png" alt="كوخ روزا" id="logo">
+    <button class="icon" id="cartBtn" aria-label="السلة"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1.2 12.2a1 1 0 0 1-1 .8H8.2a1 1 0 0 1-1-.8z"/><path d="M9 7V6a3 3 0 0 1 6 0v1"/></svg><span class="badge" id="badge" hidden>0</span></button>
+  </header>
+  <main id="view"></main>
+</div>
+
+<script>
+{
+const CATS=[
+ {id:'boys',name:'أولاد',bg:'#BFE3E0',subs:['بدلات رسمية','حوايج ولادة','بجامات']},
+ {id:'girls',name:'بنات',bg:'#F2A9A0',subs:['فساتين','حوايج ولادة','بجامات','عمر محيّر']},
+ {id:'ess',name:'مستلزمات',bg:'#FFFFFF',subs:['بطانيات ولفافات','شنط مواليد','مريلات ومناشف']},
+ {id:'acc',name:'اكسسوارات',bg:'#FFFFFF',subs:[]}
+];
+const ICON={boys:'<path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>',girls:'<path d="M9 3h6l-1 4 5 14H5l5-14z"/>',ess:'<path d="M6 8h12l-1 13H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',acc:'<path d="M12 6c-2-3-6-3-7 0s2 5 7 5c5 0 8-2 7-5s-5-3-7 0z"/><path d="M12 11v2"/>'};
+const svg=p=>`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F5C63" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const N=['١','٢','٣','٤','٥','٦'];
+let cart=[]; let state={v:'home'};
+const view=document.getElementById('view');
+const count=()=>cart.reduce((a,c)=>a+c.q,0);
+function badge(){const b=document.getElementById('badge');const n=count();b.textContent=n;b.hidden=n===0}
+function go(s){state=s;render();window.scrollTo(0,0)}
+function items(cat,sub){const list=sub?[sub]:(cat.subs.length?cat.subs:[cat.name]);const out=[];list.forEach(s=>{for(let i=0;i<(sub?6:2);i++)out.push({key:cat.id+s+i,name:`${s} ${N[i]}`})});return out}
+function home(){
+ return `<section class="hero"><h1>من تركيا لحضن بيبيج، بكل نعومة</h1><p>ملابس ومستلزمات أطفال ومواليد بجودة عالية</p></section>
+ <h2>الأقسام</h2>
+ <div class="cats">${CATS.map(c=>`<button class="cat" data-cat="${c.id}" style="background:${c.bg};${c.bg==='#FFFFFF'?'border:2px solid var(--mint)':''}"><span class="dot">${svg(ICON[c.id])}</span>${c.name}</button>`).join('')}</div>
+ <section class="contact"><h2>زورينا في عالي أو اطلبي من الواتساب</h2><p>طريق 4270، عالي، البحرين · من ٤ لين ١٠ بالليل</p>
+ <div class="pills"><a class="pill peach" href="https://wa.me/97336660824">واتساب</a><a class="pill" href="https://maps.app.goo.gl/dPwzg5Pt6EduGFCy5">الخريطة</a><a class="pill" href="https://www.instagram.com/rozahut.bh">انستقرام</a></div></section>`}
+function category(){
+ const c=CATS.find(x=>x.id===state.cat);const sub=state.sub||'';
+ const subs=c.subs.length?`<div class="subs"><button class="pill sub" data-sub="" aria-pressed="${!sub}">الكل</button>${c.subs.map(s=>`<button class="pill sub" data-sub="${s}" aria-pressed="${s===sub}">${s}</button>`).join('')}</div>`:'';
+ return `<button class="back" data-home>‹ الأقسام</button>
+ <section class="top" style="background:${c.bg==='#FFFFFF'?'var(--mint)':c.bg}"><h1>${c.name}</h1></section>${subs}
+ <div class="grid">${items(c,sub).map(it=>{const inC=cart.find(x=>x.key===it.key);return `<div class="card"><div class="ph">صورة القطعة</div><span class="name">${it.name}</span><span class="price">— د.ب</span><button class="add ${inC?'done':''}" data-add="${it.key}" data-name="${it.name}">${inC?'انضافت للسلة ✓':'أضف للسلة'}</button></div>`}).join('')}</div>`}
+function cartV(){
+ if(!cart.length)return `<h2>السلة</h2><div class="empty">السلة فاضية<br><button class="go" data-home style="max-width:260px">تسوّقي الحين</button></div>`;
+ return `<h2>السلة</h2>${cart.map((c,i)=>`<div class="row"><div class="ph">صورة</div><div class="info"><span class="name">${c.name}</span><span class="price">— د.ب</span></div><div class="qty"><button data-dec="${i}" aria-label="نقّص">−</button><span>${c.q}</span><button data-inc="${i}" aria-label="زيد">+</button></div></div>`).join('')}
+ <div class="sum"><div class="line"><span>مجموع القطع (${count()})</span><strong>— د.ب</strong></div><div class="line muted"><span>التوصيل والرسوم</span><span>تنحسب في الخطوة الجاية</span></div></div>
+ <button class="go" data-pay>إتمام الطلب</button>`}
+function pay(){
+ return `<button class="back" data-cart>‹ السلة</button><h2 style="margin-top:4px">بيانات التوصيل</h2>
+ <form id="f"><label for="nm">الاسم</label><input id="nm" required><label for="ph">رقم الهاتف</label><input id="ph" inputmode="tel" required><label for="ad">العنوان</label><textarea id="ad" rows="2" required></textarea>
+ <div class="sum" style="margin-top:16px"><div class="line"><span>مجموع القطع</span><span>— د.ب</span></div><div class="line"><span>التوصيل</span><span>— د.ب</span></div><div class="line"><span>رسوم الدفع</span><span>— د.ب</span></div><div class="line big"><span>المجموع الكلي</span><span>— د.ب</span></div></div>
+ <button class="go" type="submit">ادفع</button></form><p class="note">صفحة الدفع وشعارات طرق الدفع تجي من ماي فاتورة</p>`}
+function done(){return `<div class="ok"><h2>هني تنفتح صفحة الدفع</h2><p>في المتجر الحقيقي، بعد «ادفع» تطلع صفحة ماي فاتورة، وبعدها رسالة تأكيد الطلب.</p><button class="go" data-home>رجوع للواجهة</button></div>`}
+function render(){view.innerHTML={home,cat:category,cart:cartV,pay,done}[state.v]();badge();const f=document.getElementById('f');if(f)f.addEventListener('submit',e=>{e.preventDefault();go({v:'done'})})}
+view.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.cat)go({v:'cat',cat:d.cat});
+ else if(d.sub!==undefined)go({...state,sub:d.sub});
+ else if(d.add){const x=cart.find(c=>c.key===d.add);if(x)x.q++;else cart.push({key:d.add,name:d.name,q:1});render()}
+ else if(d.inc!==undefined){cart[+d.inc].q++;render()}
+ else if(d.dec!==undefined){const c=cart[+d.dec];c.q--;if(c.q<1)cart.splice(+d.dec,1);render()}
+ else if(d.pay!==undefined)go({v:'pay'});
+ else if(d.cart!==undefined)go({v:'cart'});
+ else if(d.home!==undefined)go({v:'home'});
+});
+document.getElementById('cartBtn').onclick=()=>go({v:'cart'});
+document.getElementById('homeBtn').onclick=()=>go({v:'home'});
+document.getElementById('logo').onclick=()=>go({v:'home'});
+render();
+}
+</script>
