@@ -41,6 +41,7 @@ h2{font-size:24px;font-weight:800;margin:24px 0 12px}
 .subs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
 .sub{border:2px solid var(--mint);background:var(--white)}
 .sub[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.agesel{width:100%;min-height:52px;font:inherit;font-size:18px;font-weight:700;color:var(--ink);background:var(--white);border:2px solid var(--ink);border-radius:999px;padding:8px 20px;margin-bottom:16px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .card{display:flex;flex-direction:column;gap:4px}
 .ph{aspect-ratio:4/5;border-radius:20px;background:var(--white);border:1px solid var(--mint);display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14px}
@@ -90,7 +91,9 @@ const view=document.getElementById('view');
 const count=()=>cart.reduce((a,c)=>a+c.q,0);
 function badge(){const b=document.getElementById('badge');const n=count();b.textContent=n;b.hidden=n===0}
 function go(s){state=s;render();window.scrollTo(0,0)}
-function items(cat,sub){const list=sub?[sub]:(cat.subs.length?cat.subs:[cat.name]);const out=[];list.forEach(s=>{for(let i=0;i<(sub?6:2);i++)out.push({key:cat.id+s+i,name:`${s} ${N[i]}`})});return out}
+const AGES=['مواليد (٠–١٢ شهر)','صغار (١–٣ سنوات)','أطفال (٤–٨ سنوات)','عمر محيّر (٩ وفوق)'];
+const NUM=['١','٢','٣','٤','٥','٦','٧','٨'];
+function items(cat,age){const out=[];for(let i=0;i<8;i++){const a=i%4;if(age!==''&&+age!==a)continue;out.push({key:cat.id+i,name:`قطعة ${NUM[i]}`,age:AGES[a]})}return out}
 function home(){
  return `<section class="hero"><h1>من تركيا لحضن بيبيج، بكل نعومة</h1><p>ملابس ومستلزمات أطفال ومواليد بجودة عالية</p></section>
  <h2>الأقسام</h2>
@@ -98,11 +101,11 @@ function home(){
  <section class="contact"><h2>زورينا في عالي أو اطلبي من الواتساب</h2><p>طريق 4270، عالي، البحرين · من ٤ لين ١٠ بالليل</p>
  <div class="pills"><a class="pill peach" href="https://wa.me/97336660824">واتساب</a><a class="pill" href="https://maps.app.goo.gl/dPwzg5Pt6EduGFCy5">الخريطة</a><a class="pill" href="https://www.instagram.com/rozahut.bh">انستقرام</a></div></section>`}
 function category(){
- const c=CATS.find(x=>x.id===state.cat);const sub=state.sub||'';
- const subs=c.subs.length?`<div class="subs"><button class="pill sub" data-sub="" aria-pressed="${!sub}">الكل</button>${c.subs.map(s=>`<button class="pill sub" data-sub="${s}" aria-pressed="${s===sub}">${s}</button>`).join('')}</div>`:'';
+ const c=CATS.find(x=>x.id===state.cat);const age=state.age??'';
+ const subs=`<label for="age" style="margin-top:0">اختاري العمر</label><select id="age" class="agesel"><option value="">كل الأعمار</option>${AGES.map((a,i)=>`<option value="${i}" ${String(i)===age?'selected':''}>${a}</option>`).join('')}</select>`;
  return `<button class="back" data-home>‹ الأقسام</button>
  <section class="top" style="background:${c.bg==='#FFFFFF'?'var(--mint)':c.bg}"><h1>${c.name}</h1></section>${subs}
- <div class="grid">${items(c,sub).map(it=>{const inC=cart.find(x=>x.key===it.key);return `<div class="card"><div class="ph">صورة القطعة</div><span class="name">${it.name}</span><span class="price">— د.ب</span><button class="add ${inC?'done':''}" data-add="${it.key}" data-name="${it.name}">${inC?'انضافت للسلة ✓':'أضف للسلة'}</button></div>`}).join('')}</div>`}
+ <div class="grid">${items(c,age).map(it=>{const inC=cart.find(x=>x.key===it.key);return `<div class="card"><div class="ph">صورة القطعة</div><span class="name">${it.name}</span><span style="font-size:14px;color:var(--soft)">${it.age}</span><span class="price">— د.ب</span><button class="add ${inC?'done':''}" data-add="${it.key}" data-name="${it.name}">${inC?'انضافت للسلة ✓':'أضف للسلة'}</button></div>`}).join('')}</div>`}
 function cartV(){
  if(!cart.length)return `<h2>السلة</h2><div class="empty">السلة فاضية<br><button class="go" data-home style="max-width:260px">تسوّقي الحين</button></div>`;
  return `<h2>السلة</h2>${cart.map((c,i)=>`<div class="row"><div class="ph">صورة</div><div class="info"><span class="name">${c.name}</span><span class="price">— د.ب</span></div><div class="qty"><button data-dec="${i}" aria-label="نقّص">−</button><span>${c.q}</span><button data-inc="${i}" aria-label="زيد">+</button></div></div>`).join('')}
@@ -114,7 +117,7 @@ function pay(){
  <div class="sum" style="margin-top:16px"><div class="line"><span>مجموع القطع</span><span>— د.ب</span></div><div class="line"><span>التوصيل</span><span>— د.ب</span></div><div class="line"><span>رسوم الدفع</span><span>— د.ب</span></div><div class="line big"><span>المجموع الكلي</span><span>— د.ب</span></div></div>
  <button class="go" type="submit">ادفع</button></form><p class="note">صفحة الدفع وشعارات طرق الدفع تجي من ماي فاتورة</p>`}
 function done(){return `<div class="ok"><h2>هني تنفتح صفحة الدفع</h2><p>في المتجر الحقيقي، بعد «ادفع» تطلع صفحة ماي فاتورة، وبعدها رسالة تأكيد الطلب.</p><button class="go" data-home>رجوع للواجهة</button></div>`}
-function render(){view.innerHTML={home,cat:category,cart:cartV,pay,done}[state.v]();badge();const f=document.getElementById('f');if(f)f.addEventListener('submit',e=>{e.preventDefault();go({v:'done'})})}
+function render(){view.innerHTML={home,cat:category,cart:cartV,pay,done}[state.v]();badge();const s=document.getElementById('age');if(s)s.addEventListener('change',()=>{state={...state,age:s.value};render()});const f=document.getElementById('f');if(f)f.addEventListener('submit',e=>{e.preventDefault();go({v:'done'})})}
 view.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.cat)go({v:'cat',cat:d.cat});
  else if(d.sub!==undefined)go({...state,sub:d.sub});
