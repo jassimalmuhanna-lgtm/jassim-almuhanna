@@ -22,8 +22,8 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area
 .icon:hover{background:var(--mint)}
 .badge{position:absolute;top:2px;left:2px;background:var(--peach);color:var(--ink);font-size:13px;font-weight:800;min-width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px}
 .hero{position:relative;margin-top:16px;border-radius:28px;overflow:hidden;background:var(--bg)}
-.heroimg{display:block;width:100%;aspect-ratio:1200/1050;object-fit:cover}
-.herocard{position:relative;margin:-90px 14px 0;box-shadow:0 0 0 1.5px var(--mint) inset;background:var(--bg);border-radius:22px;padding:18px 18px 16px;text-align:center}
+.heroimg{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:30% 50%}
+.herocard{position:relative;margin:-60px 14px 0;box-shadow:0 0 0 1.5px var(--mint) inset;background:var(--bg);border-radius:22px;padding:18px 18px 16px;text-align:center}
 .herocard h1{margin:0;font-size:26px;line-height:1.2;font-weight:800}
 .herocard p{margin:4px 0 6px;font-size:16px}
 .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
@@ -108,7 +108,7 @@ function items(cat,age){const out=[];for(let i=0;i<8;i++){const a=i%4;if(age!=='
 function hut(c){const deco={boys:'<path d="M80 30l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#FFF9F2"/>',girls:'<path d="M80 46s-9-5-11-10a6 6 0 0 1 11-4 6 6 0 0 1 11 4c-2 5-11 10-11 10z" fill="#FFF9F2"/>',ess:'<circle cx="80" cy="38" r="7" fill="#FFF9F2"/>',acc:'<path d="M80 38c-3-5-10-5-11 0s4 6 11 6c7 0 12-1 11-6s-8-5-11 0z" fill="#FFF9F2"/>'}[c.id];
  return `<svg viewBox="0 0 160 150" aria-hidden="true" class="hutsvg"><rect x="108" y="14" width="14" height="30" rx="2" fill="url(#wood)" stroke="#0F5C63" stroke-width="2"/><path d="M6 66L80 8l74 58z" fill="url(#wood)" stroke="#0F5C63" stroke-width="2.5" stroke-linejoin="round"/>${deco}<rect x="22" y="62" width="116" height="80" rx="8" fill="${c.bg}" stroke="#0F5C63" stroke-width="2.5"/><path d="M66 142v-30a14 14 0 0 1 28 0v30z" fill="#0F5C63"/><circle cx="88" cy="128" r="2" fill="#FFF9F2"/><rect x="34" y="82" width="22" height="22" rx="11" fill="#FFF9F2" stroke="#0F5C63" stroke-width="2"/><rect x="104" y="82" width="22" height="22" rx="11" fill="#FFF9F2" stroke="#0F5C63" stroke-width="2"/></svg>`}
 function home(){
- return `<section class="hero"><img src="banner.jpg" alt="محل كوخ روزا في عالي: الواجهة واللوحة الخشب والقطع من داخل" class="heroimg"><div class="herocard"><h1>من تركيا لحضن بيبيج، بكل نعومة</h1><p>ملابس ومستلزمات أطفال ومواليد بجودة عالية</p><button class="pill peach" data-cat="girls" style="margin-top:6px">تسوّقي الحين</button></div></section>
+ return `<section class="hero"><img src="inside.jpg" alt="من داخل محل كوخ روزا في عالي" class="heroimg"><div class="herocard"><h1>من تركيا لحضن بيبيج، بكل نعومة</h1><p>ملابس ومستلزمات أطفال ومواليد بجودة عالية</p><button class="pill peach" data-cat="girls" style="margin-top:6px">تسوّقي الحين</button></div></section>
  <h2>الأكواخ</h2>
  <div class="cats">${CATS.map(c=>`<button class="hut" data-cat="${c.id}">${hut(c)}<span>${c.hut}</span></button>`).join('')}</div>
  <section class="visit">
