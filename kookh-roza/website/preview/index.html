@@ -132,7 +132,8 @@ let cart=[]; let state={v:'home'};
 const view=document.getElementById('view');
 const count=()=>cart.reduce((a,c)=>a+c.q,0);
 function badge(){const b=document.getElementById('badge');const n=count();b.textContent=n;b.hidden=n===0}
-function go(s){state=s;render();window.scrollTo(0,0)}
+function go(s){state=s;try{history.pushState(s,'')}catch(e){}render();window.scrollTo(0,0)}
+function back(){if(history.state&&history.length>1)history.back();else go({v:'home'})}
 const AGES=['مواليد (٠–١٢ شهر)','صغار (١–٣ سنوات)','أطفال (٤–٨ سنوات)','عمر محيّر (٩ وفوق)'];
 const NUM=['١','٢','٣','٤','٥','٦','٧','٨'];
 function items(cat,age){const out=[];for(let i=0;i<8;i++){const a=i%4;if(age!==''&&+age!==a)continue;out.push({key:cat.id+i,name:`قطعة ${NUM[i]}`,age:AGES[a]})}return out}
@@ -177,8 +178,8 @@ function category(){
  <section class="top" style="background:${c.bg}"><h1>${c.hut}</h1></section>${subs}
  <div class="grid">${items(c,age).map(it=>{const inC=cart.find(x=>x.key===it.key);return `<div class="card"><div class="ph">صورة القطعة</div><span class="name">${it.name}</span><span style="font-size:14px;color:var(--soft)">${it.age}</span><span class="price">— د.ب</span><button class="add ${inC?'done':''}" data-add="${it.key}" data-name="${it.name}">${inC?'انضافت للسلة ✓':'أضف للسلة'}</button></div>`}).join('')}</div>`}
 function cartV(){
- if(!cart.length)return `<h2>السلة</h2><div class="empty">السلة فاضية<br><button class="go" data-home style="max-width:260px">تسوّقي الحين</button></div>`;
- return `<h2>السلة</h2>${cart.map((c,i)=>`<div class="row"><div class="ph">صورة</div><div class="info"><span class="name">${c.name}</span><span class="price">— د.ب</span></div><div class="qty"><button data-dec="${i}" aria-label="نقّص">−</button><span>${c.q}</span><button data-inc="${i}" aria-label="زيد">+</button></div></div>`).join('')}
+ if(!cart.length)return `<button class="back" data-back>‹ رجوع</button><h2>السلة</h2><div class="empty">السلة فاضية<br><button class="go" data-home style="max-width:260px">تسوّقي الحين</button></div>`;
+ return `<button class="back" data-back>‹ رجوع</button><h2>السلة</h2>${cart.map((c,i)=>`<div class="row"><div class="ph">صورة</div><div class="info"><span class="name">${c.name}</span><span class="price">— د.ب</span></div><div class="qty"><button data-dec="${i}" aria-label="نقّص">−</button><span>${c.q}</span><button data-inc="${i}" aria-label="زيد">+</button></div></div>`).join('')}
  <div class="sum"><div class="line"><span>مجموع القطع (${count()})</span><strong>— د.ب</strong></div><div class="line muted"><span>التوصيل والرسوم</span><span>تنحسب في الخطوة الجاية</span></div></div>
  <button class="go" data-pay>إتمام الطلب</button>`}
 function pay(){
@@ -197,10 +198,13 @@ view.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)retur
  else if(d.pay!==undefined)go({v:'pay'});
  else if(d.cart!==undefined)go({v:'cart'});
  else if(d.home!==undefined)go({v:'home'});
+ else if(d.back!==undefined)back();
 });
+window.addEventListener('popstate',e=>{state=e.state||{v:'home'};render();window.scrollTo(0,0)});
 document.getElementById('cartBtn').onclick=()=>go({v:'cart'});
 document.getElementById('homeBtn').onclick=()=>go({v:'home'});
 document.getElementById('logo').onclick=()=>go({v:'home'});
+try{history.replaceState(state,'')}catch(e){}
 render();
 }
 </script>
