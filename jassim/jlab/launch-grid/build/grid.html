@@ -1,0 +1,75 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(baloo800.ttf)}
+html,body{margin:0;padding:0}
+#c{position:relative;width:3240px;height:4320px;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 48%,#16295a 0%,#0A1633 55%,#060d22 100%);font-family:B}
+.e{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;
+ font-family:'Noto Color Emoji';line-height:1}
+.tag{position:absolute;left:0;width:3240px;text-align:center;color:#FFF3E0;direction:rtl}
+.chip{position:absolute;width:880px;height:300px;border-radius:150px;background:#FF7A1A;color:#0A1633;
+ display:flex;align-items:center;justify-content:center;gap:34px;font-size:96px;direction:rtl;
+ box-shadow:0 18px 0 #b84f08, 0 30px 60px rgba(0,0,0,.45)}
+.chip span.i{font-family:'Noto Color Emoji';font-size:110px}
+.chip.alt{background:#FFF3E0}
+.chip.alt.h{background:transparent;color:#FF7A1A;box-shadow:none;border:10px dashed #FF7A1A}
+</style></head><body><div id="c">
+<svg id="ring" width="3240" height="4320" style="position:absolute;left:0;top:0"></svg>
+<div class="tag" style="top:230px;font-size:250px;line-height:1.05">أشياكم <span style="color:#FF7A1A">الصغيرة</span>…</div>
+<div class="tag" style="top:560px;font-size:250px;line-height:1.05">نخليها <span style="color:#FF7A1A;font-size:330px">كبيرة</span></div>
+</div>
+<script>
+const C=document.getElementById('c');
+const cx=1620, cy=2180;
+// ring
+const ring=document.getElementById('ring');
+ring.innerHTML=`<circle cx="${cx}" cy="${cy}" r="1330" fill="none" stroke="#FF7A1A" stroke-width="14" opacity=".9"/>
+<circle cx="${cx}" cy="${cy}" r="1260" fill="none" stroke="#FF7A1A" stroke-width="4" opacity=".35"/>`;
+for(let k=0;k<7;k++){const x=cx-270+k*90; ring.innerHTML+=`<line x1="${x}" y1="${cy-1330}" x2="${x}" y2="${cy-1180}" stroke="#FF7A1A" stroke-width="10"/><circle cx="${x}" cy="${cy-1170}" r="16" fill="#FFB070"/>`+`<line x1="${x}" y1="${cy+1330}" x2="${x}" y2="${cy+1180}" stroke="#FF7A1A" stroke-width="10"/><circle cx="${x}" cy="${cy+1170}" r="16" fill="#FFB070"/>`}
+// triangle (play) vertices
+const A=[cx-600,cy-1000],B=[cx-600,cy+1000],T=[cx+1200,cy];
+const W=document.createElement('div');
+W.style.cssText=`position:absolute;left:0;top:0;width:3240px;height:4320px;clip-path:polygon(${A[0]}px ${A[1]}px, ${T[0]}px ${T[1]}px, ${B[0]}px ${B[1]}px)`;
+ring.innerHTML+=`<polygon points="${A} ${T} ${B}" fill="#FF7A1A" stroke="#FF7A1A" stroke-width="70" stroke-linejoin="round" style="filter:drop-shadow(0 0 60px rgba(255,122,26,.8))"/>
+<polygon points="${A} ${T} ${B}" fill="none" stroke="#FFF3E0" stroke-width="16" stroke-linejoin="round"/>`;
+function inTri(x,y,m){ // with margin m
+  if(x<A[0]+m) return false;
+  const k=(T[1]-A[1])/(T[0]-A[0]); // top edge
+  const yt=A[1]+k*(x-A[0]), yb=B[1]-k*(x-B[0]);
+  const s=Math.sqrt(1+k*k);
+  return y>yt+m*s && y<yb-m*s;
+}
+const em=["💌","🎂","🎈","🎁","🌙","🎉","👶","💍","🪅","✏️","📚","🎒","🏆","🖍️","📐","🛍️","☕","🧁","🏪","📸","🎬","📱","⚽","🎨","🥋","🧸","🤝","🧡","⭐","🎓","🍰","🌸","📣","🖌️","🎀","🍪"];
+let seed=7;function r(){seed=(seed*9301+49297)%233280;return seed/233280}
+const shades=["#FF7A1A","#FF8C33","#F26A0C","#FF9A4A","#FFA85E","#E65F08"];
+const step=112;
+for(let y=A[1]-20;y<B[1]+20;y+=step*0.87){
+  const row=Math.round((y-A[1])/(step*0.87));
+  for(let x=A[0]-40+(row%2)*step/2;x<T[0]+40;x+=step){
+    const jx=x+(r()-.5)*18, jy=y+(r()-.5)*18;
+    if(!inTri(jx,jy,-60)) continue;
+    const s=100+r()*16;
+    const d=document.createElement('div');d.className='e';
+    d.style.cssText=`left:${jx-s/2}px;top:${jy-s/2}px;width:${s}px;height:${s}px;background:${shades[Math.floor(r()*shades.length)]};font-size:${s*0.62}px;transform:rotate(${(r()-.5)*40}deg)`;
+    d.textContent=em[Math.floor(r()*em.length)];W.appendChild(d);
+  }
+}
+C.appendChild(W);
+// flying bits outside triangle (break out)
+const fly=[[cx+1180,cy-260,150,-18],[cx+1260,cy+120,120,20],[cx+1120,cy+380,95,-8],[cx+1340,cy-40,80,30],[cx-930,cy-760,110,15],[cx-1010,cy+640,100,-25],[cx+500,cy-900,105,12],[cx+560,cy+930,120,-14]];
+fly.forEach((f,i)=>{const d=document.createElement('div');d.className='e';
+ d.style.cssText=`left:${f[0]-f[2]/2}px;top:${f[1]-f[2]/2}px;width:${f[2]}px;height:${f[2]}px;background:#FF7A1A;font-size:${f[2]*.62}px;transform:rotate(${f[3]}deg);box-shadow:0 0 40px rgba(255,122,26,.6)`;
+ d.textContent=em[(i*5)%em.length];C.appendChild(d);});
+// big JLab letters
+const L=document.createElement('div');
+L.style.cssText=`position:absolute;left:0;width:3240px;top:${cy-430}px;text-align:center;font-size:760px;line-height:1;letter-spacing:-10px;direction:ltr;transform:translateX(0px)`;
+L.innerHTML=`<span style="color:#FFF3E0;-webkit-text-stroke:22px #0A1633;paint-order:stroke fill;text-shadow:0 26px 0 #c9b79a,0 40px 70px rgba(0,0,0,.6)">JL</span><span style="color:#0A1633;-webkit-text-stroke:22px #FFF3E0;paint-order:stroke fill;text-shadow:0 26px 0 #050b1c,0 40px 70px rgba(0,0,0,.6)">ab</span>`;
+C.appendChild(L);
+// chips: 2 rows x 3 cols, centered in each tile column
+const chips=[["دعوات وتهاني","💌",""],["مشاريع مدرسية","✏️",""],["إعلانات المحلات","🛍️",""],["افتتاح مشروعك","🎉","alt"],["روضات ونوادي","🧸","alt"],["@jlab.bh","","alt h"]];
+chips.forEach((c,i)=>{const col=2-(i%3), rowi=Math.floor(i/3);
+ const d=document.createElement('div');d.className='chip '+c[2];
+ d.style.left=(col*1080+100)+'px';d.style.top=(3640+rowi*0)+'px';
+ if(rowi==1){d.style.top='3990px'} else {d.style.top='3620px'}
+ d.innerHTML=(c[1]?`<span class="i">${c[1]}</span>`:'')+`<span${c[0].startsWith('@')?' style="direction:ltr;font-size:110px"':''}>${c[0]}</span>`;
+ C.appendChild(d);});
+</script></body></html>
