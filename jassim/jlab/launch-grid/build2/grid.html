@@ -1,0 +1,58 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(baloo800.ttf)}
+body{margin:0}
+#c{position:relative;width:3240px;height:4320px;overflow:hidden;font-family:B;
+ background:radial-gradient(circle at 1620px 2160px,#2a1606 0%,#120c08 22%,#090B0F 45%,#06070a 100%)}
+.t{position:absolute;width:1080px;text-align:center;direction:rtl;color:#FFF3E0;line-height:1.1}
+.o{color:#FF7A1A;text-shadow:0 0 50px rgba(255,122,26,.55)}
+.s{font-size:58px;color:#FF7A1A;letter-spacing:14px;opacity:.85;margin-bottom:30px;direction:ltr}
+</style></head><body><div id="c">
+<svg id="g" width="3240" height="4320" style="position:absolute;left:0;top:0">
+<defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g id="tr" filter="url(#gl)" stroke="#FF7A1A" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+</svg>
+<img src="logo.png" style="position:absolute;left:1080px;top:1620px;width:1080px;height:1080px;filter:drop-shadow(0 0 80px rgba(255,122,26,.35))">
+</div>
+<script>
+const tr=document.getElementById('tr'), C=document.getElementById('c');
+const cx=1620, cy=2160;
+function P(pts,w,op){tr.innerHTML+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" stroke-width="${w||7}" opacity="${op||1}"/>`;
+ const e=pts[pts.length-1]; tr.innerHTML+=`<circle cx="${e[0]}" cy="${e[1]}" r="${(w||7)*2.6}" fill="#FFB070" stroke="none"/>`}
+// traces leave logo ring (r≈470) and run to each outer tile
+const R=470;
+// up (top-middle tile)
+P([[cx-60,cy-R],[cx-60,1250],[cx-160,1150],[cx-160,980]]);
+P([[cx+60,cy-R],[cx+60,1300],[cx+200,1160],[cx+200,1000]],5,.7);
+// down (bottom-middle)
+P([[cx-30,cy+R],[cx-30,3000],[cx-180,3150],[cx-180,3300]],5,.7);
+P([[cx+90,cy+R],[cx+90,3050],[cx+240,3200],[cx+240,3330]]);
+// right (mid-right tile)
+P([[cx+R,cy-40],[2400,cy-40],[2520,cy-160],[2780,cy-160]]);
+P([[cx+R,cy+60],[2360,cy+60],[2480,cy+180],[2720,cy+180]],5,.7);
+// left (mid-left)
+P([[cx-R,cy-60],[840,cy-60],[720,cy+60],[460,cy+60]]);
+P([[cx-R,cy+50],[880,cy+50],[780,cy+150],[520,cy+150]],5,.7);
+// diagonals to corners
+const d=Math.round(R*0.7071);
+P([[cx+d,cy-d],[2350,1430],[2350,1180],[2560,970]]);      // top-right
+P([[cx-d,cy-d],[890,1430],[890,1200],[680,990]]);         // top-left
+P([[cx+d,cy+d],[2350,2890],[2350,3140],[2560,3350]]);     // bottom-right
+P([[cx-d,cy+d],[890,2890],[890,3120],[680,3330]]);        // bottom-left
+// faint long background traces
+for(let i=0;i<14;i++){const y=200+i*300, x0=(i%2?60:3180), dir=(i%2?1:-1);
+ P([[x0,y],[x0+dir*260,y],[x0+dir*360,y+100],[x0+dir*620,y+100]],3,.18);}
+// texts: [col(0=left..2=right), row, html, top offset]
+const T=[
+ [2,0,'<div class="s">01</div><div style="font-size:190px">فكرتك…</div>',360],
+ [1,0,'<div class="s">02</div><div style="font-size:190px">صورتك…</div>',360],
+ [0,0,'<div class="s">03</div><div style="font-size:190px">مشروعك…</div>',360],
+ [2,1,'<div style="font-size:200px">بنخليها</div>',470],
+ [0,1,'<div style="font-size:200px" class="o">تشتغل</div>',470],
+];
+T.forEach(t=>{const d=document.createElement('div');d.className='t';d.style.left=(t[0]*1080)+'px';d.style.top=(t[1]*1440+t[3])+'px';d.innerHTML=t[2];C.appendChild(d)});
+// bottom row: one stretched word across 3 tiles
+const q=document.createElement('div');q.id='q';
+q.style.cssText='position:absolute;left:0;width:3240px;top:3540px;text-align:center;direction:rtl;font-size:330px;line-height:1;color:#FF7A1A;text-shadow:0 0 70px rgba(255,122,26,.6);white-space:nowrap';
+q.textContent='قريـــــــــــــــــــــــباً';C.appendChild(q);
+const h=document.createElement('div');h.className='t';h.style.cssText+='left:1080px;top:4040px;font-size:70px;color:#FFF3E0;opacity:.75;direction:ltr';h.textContent='@jlab.bh';C.appendChild(h);
+</script></body></html>
