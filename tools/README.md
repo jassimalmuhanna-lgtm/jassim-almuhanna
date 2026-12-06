@@ -21,6 +21,8 @@
 - `web_images.py`: يضغط صور الموقع (بنرات، أقسام) لـ WebP خفيف ويصغرها ويشيل بيانات الصورة (مثل موقع GPS من الآيفون)، و`--avif` نسخة أخف بعد. Pillow بس، مجاني. مثال: `python3 tools/web_images.py بنر.png -o طلع/ --max 1600`
 - `site_check.sh`: يفحص سرعة أي صفحة وSEO وسهولة الاستخدام بأداة Lighthouse من جوجل (مجانية، على الجهاز بكروم، بلا مفتاح)، ويطلع الدرجات وأهم المشاكل بالعربي + تقرير HTML. الافتراضي موبايل، و`--desktop` للكمبيوتر. مثال: `tools/site_check.sh https://rozahut.com طلع/`
 - `liquid_check.mjs`: يفحص سكشن Liquid قبل لا نرفعه على Zoho Commerce (أخطاء الصياغة، السكيما، الإعدادات الناقصة، ألوان برا الهوية، صور بلا alt)، و`--render بيانات.json --png` يطلع معاينة موبايل. يوفر محاولات وكريدت Claude. مكتبة liquidjs المجانية (تنثبت مع `site_check.sh`). مثال: `node tools/liquid_check.mjs بنر.liquid --render بيانات.json --png معاينة.png`
+- `captions_local.py`: كابشن **كلمة بكلمة** بالعربي على الجهاز (faster-whisper، MIT، مجاني بلا مفتاح ولا حد يومي): يطلع srt عادي وsrt كلمة كلمة وJSON جاهز لـRemotion وHyperFrames. ~١١ ثانية لمقطع ١٦ ثانية. يحتاج مراجعة إملاء خفيفة. مثال: `~/.cache/editkit-venv/bin/python tools/captions_local.py فيديو.mp4`
+- `auto_cut.sh`: يقص السكتات والوقفات من فيديو أو صوت أوتوماتيك (auto-editor، مفتوح المصدر، مجاني)، أو يطلع تايملاين لبريمير وريزولف. مثال: `tools/auto_cut.sh خام.mp4 طلع.mp4 0.2s`
 - `qa_checklist.md`: قائمة التدقيق الثابتة (عام، كوخ روزا، جاسم الشخصي) اللي يمشي عليها بوخلف قبل لا يطلع أي شغل.
 
 ## مساعدات اللوقو (`jassim/logo/helpers/`)
