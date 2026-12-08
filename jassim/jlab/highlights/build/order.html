@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(baloo800.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#06070a}
+#c{position:absolute;inset:0;font-family:B;color:#FFF3E0;overflow:hidden;
+ background:radial-gradient(circle at 540px 760px,#2a1606 0%,#120c08 25%,#090B0F 50%,#06070a 100%)}
+.st{position:absolute;inset:0;opacity:0}
+.t{position:absolute;left:60px;right:60px;text-align:center;line-height:1.15}
+.o{color:#FF7A1A;text-shadow:0 0 40px rgba(255,122,26,.6)}
+.chip{display:inline-block;padding:14px 34px;margin:10px;border-radius:50px;border:3px solid #FF7A1A;color:#FFF3E0;font-size:52px;box-shadow:0 0 24px rgba(255,122,26,.35),inset 0 0 18px rgba(255,122,26,.15)}
+.row{display:flex;align-items:center;gap:28px;margin:30px 0;padding:26px 34px;border-radius:34px;background:rgba(255,122,26,.07);border:2px solid rgba(255,122,26,.4);box-shadow:0 0 30px rgba(255,122,26,.12)}
+.row .ic{font-size:84px;width:110px;text-align:center;flex:none}
+.row .nm{flex:1;font-size:62px;line-height:1.15}
+.row .nm small{display:block;font-size:40px;opacity:.7;margin-top:6px}
+.row .pr{flex:none;padding:12px 30px;border-radius:26px;background:#FF7A1A;color:#06070a;font-size:64px;box-shadow:0 0 30px rgba(255,122,26,.7);white-space:nowrap}
+.row .pr span{font-size:40px}
+#flash{position:absolute;inset:0;background:#FF7A1A;opacity:0;mix-blend-mode:screen}
+#bar{position:absolute;left:60px;right:60px;bottom:70px;font-size:44px;text-align:center;opacity:.7;direction:ltr}
+.list{position:absolute;left:70px;right:70px}
+.num{position:absolute;left:50%;top:230px;width:260px;height:260px;margin-left:-130px;border-radius:50%;border:6px solid #FF7A1A;display:flex;align-items:center;justify-content:center;font-size:170px;color:#FF7A1A;text-shadow:0 0 40px rgba(255,122,26,.7);box-shadow:0 0 50px rgba(255,122,26,.45),inset 0 0 30px rgba(255,122,26,.25)}
+.big{font-size:300px;text-align:center;position:absolute;left:0;right:0}
+.steps{position:absolute;left:0;right:0;top:1560px;display:flex;justify-content:center;gap:26px}
+.steps i{width:120px;height:14px;border-radius:7px;background:rgba(255,243,224,.18)}
+.steps i.on{background:#FF7A1A;box-shadow:0 0 20px #FF7A1A}
+</style></head><body><div id="c">
+<svg width="1080" height="1920" style="position:absolute;inset:0">
+ <defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <g id="tr" filter="url(#gl)" stroke="#FF7A1A" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+</svg>
+
+
+<!-- ١: أرسل فكرتك -->
+<div class="st" id="s1">
+ <div class="t" id="a0" style="top:120px;font-size:90px">كيف <span class="o">تطلب؟</span> 🤔</div>
+ <div class="num" id="a1" style="top:330px">١</div>
+ <div class="big" id="a2" style="top:640px">💬</div>
+ <div class="t" id="a3" style="top:1000px;font-size:110px">أرسل <span class="o">فكرتك</span></div>
+ <div class="t" id="a4" style="top:1160px;font-size:58px;opacity:.85">مع صورك وفيديوهاتك 📱</div>
+ <div class="t" id="a5" style="top:1330px;font-size:76px;direction:ltr"><span style="display:inline-flex;align-items:center;gap:24px;padding:18px 44px;border-radius:60px;background:#25D366;color:#fff;box-shadow:0 0 40px rgba(37,211,102,.5)">
+  <svg width="70" height="70" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.2.5.2.5.4.1.1.1.6-.1 1.2z"/></svg>33422488</span></div>
+ <div class="steps"><i class="on"></i><i></i><i></i></div>
+</div>
+
+<!-- ٢: نصمم لك -->
+<div class="st" id="s2">
+ <div class="num" id="b1">٢</div>
+ <div class="big" id="b2" style="top:560px">🎨</div>
+ <div class="t" id="b3" style="top:930px;font-size:110px">نصمم <span class="o">لك</span></div>
+ <div class="t" id="b4" style="top:1110px"><span class="chip">فيديو 🎬</span><span class="chip">تصميم 🖼️</span><span class="chip">لوقو ✨</span><span class="chip">بطاقة 💌</span></div>
+ <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+</div>
+
+<!-- ٣: تستلم -->
+<div class="st" id="s3">
+ <div class="num" id="c1">٣</div>
+ <div class="big" id="c2" style="top:560px">✅</div>
+ <div class="t" id="c3" style="top:930px;font-size:110px">تستلم <span class="o">شغلك</span></div>
+ <div class="t" id="c4" style="top:1100px;font-size:58px;opacity:.85">يوصلك على الواتساب، جاهز للنشر 🚀</div>
+ <div class="t" id="c5" style="top:1290px;font-size:76px;direction:ltr"><span style="display:inline-flex;align-items:center;gap:24px;padding:18px 44px;border-radius:60px;background:#25D366;color:#fff;box-shadow:0 0 40px rgba(37,211,102,.5)">
+  <svg width="70" height="70" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.2.5.2.5.4.1.1.1.6-.1 1.2z"/></svg>33422488</span></div>
+ <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+</div>
+<div id="bar">@jlab.bh</div>
+<div id="flash"></div>
+</div>
+<script src="gsap.min.js"></script>
+<script>
+const S=+(new URLSearchParams(location.search).get('s')||1);
+const tr=document.getElementById('tr');
+function P(pts,w,op){tr.innerHTML+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" stroke-width="${w||5}" opacity="${op||1}"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="${(w||5)*2.6}" fill="#FFB070" stroke="none" opacity="${op||1}"/>`}
+for(let i=0;i<9;i++){const y=140+i*210,x0=(i%2?40:1040),d=(i%2?1:-1);P([[x0,y],[x0+d*180,y],[x0+d*260,y+80],[x0+d*440,y+80]],3,.22);}
+const tl=gsap.timeline({paused:true});
+document.querySelectorAll('#tr polyline').forEach((p,i)=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;tl.to(p,{strokeDashoffset:0,duration:1.2,ease:'power2.out'},.05*i);});
+tl.from('#tr circle',{opacity:0,duration:.3,stagger:.04},.8);
+const fl=t=>tl.fromTo('#flash',{opacity:.45},{opacity:0,duration:.4,immediateRender:false},t);
+const rows=(ids,t0,gap)=>ids.forEach((s,i)=>{tl.from(s,{x:-800,opacity:0,duration:.4,ease:'power3.out'},t0+i*gap);tl.from(s+' .pr',{scale:0,rotation:-20,duration:.3,ease:'back.out(3)'},t0+i*gap+.3);});
+let T=5;
+const pop=(sel,t)=>tl.from(sel,{scale:0,rotation:-15,duration:.45,ease:'back.out(2.5)'},t);
+if(S===1){tl.set('#s1',{opacity:1},0);
+ tl.from('#a0',{y:-60,opacity:0,duration:.4,ease:'power3.out'},.1);
+ pop('#a1',.45);fl(.5);
+ tl.from('#a2',{y:120,opacity:0,scale:.5,duration:.5,ease:'back.out(2)'},.9);
+ tl.from('#a3',{y:60,opacity:0,duration:.4,ease:'power3.out'},1.3);
+ tl.from('#a4',{opacity:0,y:30,duration:.35},1.7);
+ tl.from('#a5',{scale:0,duration:.45,ease:'back.out(2.5)'},2.3);fl(2.35);
+ tl.to('#a5',{scale:1.05,duration:.4,yoyo:true,repeat:3,ease:'sine.inOut'},2.9);
+ tl.to('#a2',{rotation:8,duration:.5,yoyo:true,repeat:5,ease:'sine.inOut'},1.5);}
+if(S===2){tl.set('#s2',{opacity:1},0);
+ pop('#b1',.1);fl(.15);
+ tl.from('#b2',{y:120,opacity:0,scale:.5,duration:.5,ease:'back.out(2)'},.5);
+ tl.to('#b2',{rotation:-10,duration:.45,yoyo:true,repeat:6,ease:'sine.inOut'},1.1);
+ tl.from('#b3',{y:60,opacity:0,duration:.4,ease:'power3.out'},.9);
+ tl.from('#b4 .chip',{scale:0,duration:.3,stagger:.2,ease:'back.out(3)'},1.5);}
+if(S===3){tl.set('#s3',{opacity:1},0);
+ pop('#c1',.1);fl(.15);
+ tl.from('#c2',{scale:0,duration:.55,ease:'back.out(3)'},.5);fl(.6);
+ tl.from('#c3',{y:60,opacity:0,duration:.4,ease:'power3.out'},.9);
+ tl.from('#c4',{opacity:0,y:30,duration:.35},1.3);
+ tl.from('#c5',{scale:0,duration:.45,ease:'back.out(2.5)'},2.0);fl(2.05);
+ tl.to('#c5',{scale:1.05,duration:.4,yoyo:true,repeat:3,ease:'sine.inOut'},2.6);}
+window.TOTAL=T;
+window.seek=async s=>{tl.seek(s,false)};
+</script></body></html>
