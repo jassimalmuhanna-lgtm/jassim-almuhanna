@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(baloo800.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#06070a}
+#c{position:absolute;inset:0;font-family:B;color:#FFF3E0;overflow:hidden;
+ background:radial-gradient(circle at 540px 760px,#2a1606 0%,#120c08 25%,#090B0F 50%,#06070a 100%)}
+.st{position:absolute;inset:0;opacity:0}
+.t{position:absolute;left:60px;right:60px;text-align:center;line-height:1.15}
+.o{color:#FF7A1A;text-shadow:0 0 40px rgba(255,122,26,.6)}
+.chip{display:inline-block;padding:14px 34px;margin:10px;border-radius:50px;border:3px solid #FF7A1A;color:#FFF3E0;font-size:50px;box-shadow:0 0 24px rgba(255,122,26,.35),inset 0 0 18px rgba(255,122,26,.15)}
+.ck{display:flex;align-items:center;gap:30px;justify-content:flex-start;font-size:78px;margin:34px 0;padding:22px 40px;border-radius:30px;background:rgba(255,122,26,.07);border:2px solid rgba(255,122,26,.35)}
+.ck i{font-style:normal;width:92px;height:92px;border-radius:50%;background:#FF7A1A;color:#06070a;display:flex;align-items:center;justify-content:center;font-size:64px;box-shadow:0 0 30px rgba(255,122,26,.7);flex:none}
+.card{position:absolute;width:250px;height:330px;border-radius:30px;border:4px solid #FF7A1A;background:#0e1016;box-shadow:0 0 40px rgba(255,122,26,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:120px}
+.card span{font-size:44px;margin-top:16px;color:#FFF3E0}
+.arrow{position:absolute;font-size:80px;color:#FF7A1A;text-shadow:0 0 20px #FF7A1A}
+#flash{position:absolute;inset:0;background:#FF7A1A;opacity:0;mix-blend-mode:screen}
+#bar{position:absolute;left:60px;right:60px;bottom:70px;font-size:44px;text-align:center;opacity:.7;direction:ltr}
+</style></head><body><div id="c">
+<svg width="1080" height="1920" style="position:absolute;inset:0">
+ <defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <g id="tr" filter="url(#gl)" stroke="#FF7A1A" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+</svg>
+
+<!-- ١: هلا فيكم -->
+<div class="st" id="s1">
+ <img id="lg" src="logoframes/001.jpg" style="mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle,#000 62%,transparent 71%);position:absolute;left:90px;top:260px;width:900px;height:900px">
+ <div class="t" id="h1" style="top:1230px;font-size:120px">هلا فيكم <span class="o">👋</span></div>
+ <div class="t" id="h2" style="top:1400px;font-size:66px">استوديو إعلانات <span class="o">بحريني</span> 🇧🇭</div>
+</div>
+
+<!-- ٢: من صورك -->
+<div class="st" id="s2">
+ <div class="t" id="a1" style="top:260px;font-size:96px">إعلانك…</div>
+ <div class="t" id="a2" style="top:390px;font-size:96px" ><span class="o">من صورك وفيديوهاتك</span></div>
+ <div class="card" id="k1" style="left:735px;top:720px">📱<span>صورك</span></div>
+ <div class="arrow" id="r1" style="left:620px;top:840px">◀</div>
+ <div class="card" id="k2" style="left:415px;top:720px">✨<span>لمستنا</span></div>
+ <div class="arrow" id="r2" style="left:300px;top:840px">◀</div>
+ <div class="card" id="k3" style="left:95px;top:720px;background:#FF7A1A;color:#06070a">🚀<span style="color:#06070a">إعلانك</span></div>
+ <div class="t" id="chips" style="top:1200px"><span class="chip">مونتاج</span><span class="chip">موشن</span><span class="chip">ذكاء اصطناعي</span></div>
+ <div class="t" id="a3" style="top:1480px;font-size:58px;opacity:.85">ونطلع نصور بس إذا لزم 🎥</div>
+</div>
+
+<!-- ٣: ليش إحنا -->
+<div class="st" id="s3">
+ <div class="t" id="w0" style="top:250px;font-size:100px">ليش <span class="o">JLab</span>؟</div>
+ <div style="position:absolute;left:90px;right:90px;top:500px">
+  <div class="ck" id="c1"><i>✓</i>سعر في المتناول</div>
+  <div class="ck" id="c2"><i>✓</i>شغل راقي يشرف</div>
+  <div class="ck" id="c3"><i>✓</i>تعامل سهل وودي</div>
+ </div>
+ <div class="t" id="w4" style="top:1280px;font-size:72px">أرسل فكرتك <span class="o">👇</span></div>
+ <div class="t" id="w5" style="top:1400px;font-size:84px;direction:ltr"><span style="display:inline-flex;align-items:center;gap:24px;padding:18px 44px;border-radius:60px;background:#25D366;color:#fff;box-shadow:0 0 40px rgba(37,211,102,.5)">
+  <svg width="70" height="70" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.2.5.2.5.4.1.1.1.6-.1 1.2z"/></svg>33422488</span></div>
+</div>
+<div id="bar">@jlab.bh</div>
+<div id="flash"></div>
+</div>
+<script src="gsap.min.js"></script>
+<script>
+const S=+(new URLSearchParams(location.search).get('s')||1);
+const tr=document.getElementById('tr');
+function P(pts,w,op){tr.innerHTML+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" stroke-width="${w||5}" opacity="${op||1}"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="${(w||5)*2.6}" fill="#FFB070" stroke="none" opacity="${op||1}"/>`}
+for(let i=0;i<9;i++){const y=140+i*210,x0=(i%2?40:1040),d=(i%2?1:-1);P([[x0,y],[x0+d*180,y],[x0+d*260,y+80],[x0+d*440,y+80]],3,.22);}
+const tl=gsap.timeline({paused:true});
+// رسم الخطوط
+document.querySelectorAll('#tr polyline').forEach((p,i)=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;tl.to(p,{strokeDashoffset:0,duration:1.2,ease:'power2.out'},.05*i);});
+tl.from('#tr circle',{opacity:0,duration:.3,stagger:.04},.8);
+const fl=t=>tl.fromTo('#flash',{opacity:.45},{opacity:0,duration:.4,immediateRender:false},t);
+let T=5;
+if(S===1){T=6;tl.set('#s1',{opacity:1},0);
+ tl.from('#h1',{y:80,opacity:0,scale:.7,duration:.45,ease:'back.out(2)'},2.9);fl(2.9);
+ tl.from('#h2',{y:40,opacity:0,duration:.4},3.35);
+ tl.to('#lg',{scale:.95,duration:3,ease:'none'},3);}
+if(S===2){tl.set('#s2',{opacity:1},0);
+ tl.from('#a1',{x:300,opacity:0,duration:.35,ease:'power3.out'},.1);
+ tl.from('#a2',{scale:1.8,opacity:0,duration:.4,ease:'back.out(2)'},.4);fl(.45);
+ ['#k1','#r1','#k2','#r2','#k3'].forEach((s,i)=>tl.from(s,{y:120,opacity:0,scale:.5,duration:.35,ease:'back.out(2.5)'},1.0+i*.25));
+ fl(2.0);tl.to('#k3',{scale:1.08,duration:.25,yoyo:true,repeat:1},2.05);
+ tl.from('#chips .chip',{scale:0,duration:.3,stagger:.15,ease:'back.out(3)'},2.4);
+ tl.from('#a3',{opacity:0,y:30,duration:.4},3.2);}
+if(S===3){tl.set('#s3',{opacity:1},0);
+ tl.from('#w0',{scale:2,opacity:0,duration:.4,ease:'back.out(2)'},.1);fl(.15);
+ ['#c1','#c2','#c3'].forEach((s,i)=>{tl.from(s,{x:-700,opacity:0,duration:.4,ease:'power3.out'},.7+i*.45);tl.from(s+' i',{scale:0,rotation:-90,duration:.3,ease:'back.out(3)'},.95+i*.45);});
+ tl.from('#w4',{opacity:0,y:30,duration:.3},2.3);
+ tl.from('#w5',{scale:0,duration:.45,ease:'back.out(2.5)'},2.55);fl(2.6);
+ tl.to('#w5',{scale:1.05,duration:.4,yoyo:true,repeat:3,ease:'sine.inOut'},3.1);}
+window.TOTAL=T;
+const lg=document.getElementById('lg');
+window.seek=async s=>{tl.seek(s,false);if(S===1){const f=Math.min(90,Math.floor(s*30)+1);const src='logoframes/'+String(f).padStart(3,'0')+'.jpg';if(!lg.src.endsWith(src)){lg.src=src;await lg.decode().catch(()=>{});}}};
+</script></body></html>
