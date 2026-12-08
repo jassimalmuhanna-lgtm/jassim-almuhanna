@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:B;src:url(BalooBhaijaan2.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#13261d}
+#stage{position:absolute;inset:0;overflow:hidden;font-family:B;color:#F4F1E6}
+/* السبورة */
+.board{position:absolute;inset:-60px;background:
+ radial-gradient(ellipse at 30% 25%,rgba(255,255,255,.07),transparent 55%),
+ radial-gradient(ellipse at 75% 70%,rgba(255,255,255,.05),transparent 50%),
+ radial-gradient(ellipse at 50% 50%,#25493A 0%,#1C3A2D 60%,#132A20 100%)}
+.board:after{content:"";position:absolute;inset:0;filter:url(#chalknoise);opacity:.35;background:#fff;mix-blend-mode:overlay}
+.frame{position:absolute;inset:0;border:26px solid #8B5E3C;box-shadow:inset 0 0 0 6px #6E4529,inset 0 0 80px rgba(0,0,0,.55);pointer-events:none;z-index:50}
+.tray{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(#9C6B45,#6E4529);z-index:51}
+.chalkstick{position:absolute;bottom:30px;width:120px;height:22px;border-radius:8px;background:#F4F1E6;z-index:52}
+.scene{position:absolute;inset:0;opacity:0}
+.chalk{color:#F4F1E6;text-shadow:0 0 2px rgba(255,255,255,.6),0 0 14px rgba(255,255,255,.15);filter:url(#chalkedge)}
+.y{color:#FFD23F}
+/* الكابشن */
+#cap{position:absolute;left:60px;right:60px;top:1500px;height:200px;display:flex;align-items:center;justify-content:center;z-index:60}
+.cw{position:absolute;font-size:82px;font-weight:800;line-height:1.15;text-align:center;color:#fff;padding:14px 40px;border-radius:28px;
+ background:rgba(10,22,16,.72);border:4px solid #FFD23F;box-shadow:0 12px 40px rgba(0,0,0,.45);opacity:0;white-space:nowrap}
+.cw b{color:#FFD23F;font-weight:800}
+.pic{position:absolute;box-shadow:0 30px 70px rgba(0,0,0,.55);border-radius:10px;overflow:hidden;background:#fff}
+.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.tag{position:absolute;font-size:46px;padding:8px 28px;border-radius:40px;background:#FFD23F;color:#13261d;font-weight:800;white-space:nowrap}
+.tape{position:absolute;width:150px;height:46px;background:rgba(255,236,170,.75);transform:rotate(-8deg)}
+#eraser{position:absolute;width:300px;height:140px;border-radius:22px;background:linear-gradient(#2E2E2E 0 55%,#C9B79C 55%);z-index:70;left:1200px;top:800px;box-shadow:0 20px 40px rgba(0,0,0,.5)}
+#eraser:after{content:"JLab";position:absolute;top:14px;width:100%;text-align:center;font-size:44px;color:#FFD23F;font-weight:800}
+#wipe{position:absolute;inset:0;z-index:65;background:#1E3D2F;clip-path:inset(0 0 0 100%)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:90;pointer-events:none}
+.dust{position:absolute;width:14px;height:14px;border-radius:50%;background:rgba(244,241,230,.85);z-index:72;opacity:0}
+svg.draw path,svg.draw circle,svg.draw line,svg.draw rect{fill:none;stroke:#F4F1E6;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;filter:url(#chalkedge)}
+.grid line{stroke:#FFD23F!important;stroke-width:4!important;opacity:.8}
+/* الفلين */
+#cork{position:absolute;left:90px;top:330px;width:900px;height:1020px;border-radius:14px;border:22px solid #A87448;
+ background:radial-gradient(circle at 20% 30%,#D5A877,#C08E5C 60%,#A8784A);box-shadow:0 30px 70px rgba(0,0,0,.5)}
+.pin{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,#d62828);box-shadow:0 6px 10px rgba(0,0,0,.4)}
+#logoWrap{position:absolute;left:0;top:300px;width:1080px;height:1080px;opacity:0}
+#logoWrap img{width:1080px;height:1080px}
+.info{position:absolute;left:90px;right:90px;display:flex;align-items:center;gap:26px;justify-content:center;font-size:58px;font-weight:800;color:#fff;opacity:0;direction:ltr}
+.ico{width:78px;height:78px;border-radius:20px;display:flex;align-items:center;justify-content:center}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+ <filter id="chalknoise"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feColorMatrix type="saturate" values="0"/></filter>
+ <filter id="chalkedge"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="5" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+</svg>
+<div id="stage">
+ <div class="board" id="board"></div>
+
+ <!-- ١: الساعة والليل -->
+ <div class="scene" id="s1">
+  <div class="chalk" id="s1t" style="position:absolute;top:210px;width:100%;text-align:center;font-size:96px">بروجكت <span class="y">بكرة؟!</span></div>
+  <svg class="draw" id="clock" viewBox="0 0 400 400" style="position:absolute;left:290px;top:430px;width:500px;height:500px">
+   <circle cx="200" cy="200" r="170"/><g id="hh"><path d="M200 200 L200 110" style="filter:none"/></g><g id="mh"><path d="M200 200 L200 70" style="stroke:#FFD23F;filter:none"/></g>
+   <path d="M90 50 L60 20 M310 50 L340 20"/>
+  </svg>
+  <svg class="draw" id="moon" viewBox="0 0 200 200" style="position:absolute;left:760px;top:330px;width:190px;height:190px"><path d="M130 30 A80 80 0 1 0 170 140 A60 60 0 1 1 130 30Z"/></svg>
+  <div class="chalk" id="zzz" style="position:absolute;left:120px;top:420px;font-size:90px;transform:rotate(-12deg)">Zzz</div>
+  <div id="nosleep" class="tag" style="left:50%;top:1010px;font-size:70px;transform:translateX(-50%) rotate(-4deg);background:#FF6B57;color:#fff">لا تسهرون! 🚫😴</div>
+  <div class="chalk" id="late" style="position:absolute;left:0;right:0;top:1180px;text-align:center;font-size:110px">١٢:٠٠ <span class="y">بالليل</span> 😩</div>
+  <div class="pic" id="mom" style="left:240px;top:520px;width:600px;height:424px;transform:rotate(-5deg)"><img src="a-mother.jpg"></div>
+ </div>
+
+ <!-- ٢: الفكرة ← التصميم -->
+ <div class="scene" id="s2">
+  <div class="chalk" style="position:absolute;top:200px;width:100%;text-align:center;font-size:84px" id="s2t">من <span class="y">فكرة</span>… لـ<span class="y">لوحة</span></div>
+  <div class="pic" id="idea" style="left:300px;top:420px;width:480px;height:340px;transform:rotate(4deg)"><img src="a-mother.jpg"></div>
+  <div class="tape" style="left:465px;top:400px" id="tp1"></div>
+  <div class="tag" id="tg1" style="left:50%;top:790px;transform:translateX(-50%)">فكرة ولية الأمر</div>
+  <svg class="draw grid" id="grid" viewBox="0 0 960 680" style="position:absolute;left:60px;top:500px;width:960px;height:680px">
+   <rect x="10" y="10" width="940" height="660" rx="30" style="stroke:#FFD23F;stroke-width:6"/>
+   <line x1="320" y1="10" x2="320" y2="670"/><line x1="640" y1="10" x2="640" y2="670"/><line x1="10" y1="120" x2="950" y2="120"/><line x1="10" y1="580" x2="950" y2="580"/>
+  </svg>
+  <div id="dz" style="position:absolute;left:60px;top:500px;width:960px;height:679px;perspective:1600px">
+   <div class="pic" id="design" style="width:960px;height:679px;border-radius:14px"><img src="b-design.jpg"></div>
+  </div>
+  <div class="tag" id="tg2" style="left:50%;top:1230px;transform:translateX(-50%);font-size:52px">✨ تصميم JLab</div>
+ </div>
+
+ <!-- ٣: جاهز للطباعة ← مثال مطبوع ← معلقة في الصف -->
+ <div class="scene" id="s3">
+  <div id="file" style="position:absolute;left:290px;top:380px;width:500px;height:640px;background:#F4F1E6;border-radius:26px;box-shadow:0 30px 70px rgba(0,0,0,.5);overflow:hidden">
+   <div style="height:300px;background:url(b-design.jpg) center/cover"></div>
+   <div style="text-align:center;font-size:62px;color:#13261d;font-weight:800;margin-top:40px">ملف A4</div>
+   <div style="text-align:center;font-size:44px;color:#3b5a4a;margin-top:10px">بدقة عالية</div>
+   <div id="stamp" style="position:absolute;left:40px;top:420px;width:420px;padding:16px;border:8px solid #1E9E55;color:#1E9E55;border-radius:20px;text-align:center;font-size:58px;font-weight:800;transform:rotate(-10deg);opacity:0;background:rgba(244,241,230,.9)">جاهز للطباعة ✔</div>
+  </div>
+  <div class="pic" id="printed" style="left:215px;top:230px;width:650px;height:1155px;border-radius:24px;border:10px solid #F4F1E6"><img src="c-printed.jpg" style="object-position:50% 40%"></div>
+  <div class="tag" id="tg3" style="left:50%;top:1300px;transform:translateX(-50%) rotate(-3deg)">📸 مثال بعد الطباعة</div>
+  <div id="corkWrap" style="position:absolute;inset:0;opacity:0">
+   <div style="position:absolute;inset:0;background:linear-gradient(#EADFCB,#D8C8AB)"></div>
+   <div style="position:absolute;left:0;right:0;bottom:0;height:300px;background:linear-gradient(#B98A5E,#8E643F)"></div>
+   <div id="cork"></div>
+   <div class="pic" id="hung" style="left:170px;top:470px;width:740px;height:523px;transform:rotate(-2deg);border-radius:4px"><img src="b-design.jpg"></div>
+   <div class="pin" style="left:200px;top:470px"></div><div class="pin" style="left:860px;top:452px"></div>
+   <div class="chalk" style="position:absolute;left:0;right:0;top:120px;text-align:center;font-size:70px;color:#13261d;text-shadow:none;filter:none" id="cls">في الصف 🏫</div>
+  </div>
+ </div>
+
+ <!-- ٤: ارتاحوا -->
+ <div class="scene" id="s4">
+  <div class="chalk" id="relax" style="position:absolute;top:560px;width:100%;text-align:center;font-size:150px;line-height:1.2">ارتاحوا…<br><span class="y">شغلكم علينا</span></div>
+  <svg class="draw" viewBox="0 0 800 60" style="position:absolute;left:140px;top:950px;width:800px;height:60px"><path id="ul" d="M10 40 Q200 10 400 35 T790 25" style="stroke:#FFD23F"/></svg>
+ </div>
+
+ <!-- ٥: اللوقو والتواصل -->
+ <div class="scene" id="s5" style="background:#000">
+  <div class="chalk" id="svc" style="position:absolute;top:190px;width:100%;text-align:center;font-size:66px">تصاميم <span class="y">مشاريع الطلاب</span> 🎓</div>
+  <div id="logoWrap"><img id="lv" src="logo/001.jpg" style="width:1080px;height:1080px"></div>
+  <div class="info" id="i1" style="top:1420px"><div class="ico" style="background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff"/></svg></div><div class="ico" style="background:#000;border:3px solid #25F4EE"><svg width="44" height="44" viewBox="0 0 24 24" fill="#fff"><path d="M14 3h3a5 5 0 0 0 4 4v3a8 8 0 0 1-4-1.3V15a6 6 0 1 1-6-6v3a3 3 0 1 0 3 3V3z"/></svg></div><span>@jlab.bh</span></div>
+  <div class="info" id="i2" style="top:1560px"><div class="ico" style="background:#25D366"><svg width="48" height="48" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.2.5.2.5.4.1.1.1.6-.1 1.2z"/></svg></div><span>33422488</span></div>
+ </div>
+
+ <div id="wipe"></div>
+ <div id="eraser"></div>
+ <div id="dustbox"></div>
+ <div class="frame"></div><div class="tray"></div><div class="chalkstick" style="right:160px"></div><div class="chalkstick" style="right:320px;width:80px;background:#FFD23F"></div>
+ <div id="cap"></div>
+ <div id="flash"></div>
+</div>
+<script src="gsap.min.js"></script>
+<script>
+const tl=gsap.timeline({paused:true});
+const q=s=>document.querySelector(s);
+// تحضير رسم الطباشير
+function prep(sel){document.querySelectorAll(sel).forEach(p=>{const L=p.getTotalLength?p.getTotalLength():1000;p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p._L=L;});}
+prep('svg.draw path, svg.draw circle, svg.draw line, svg.draw rect');
+const draw=(sel,t,d=.5)=>document.querySelectorAll(sel).forEach((p,i)=>tl.to(p,{strokeDashoffset:0,duration:d,ease:'power2.out'},t+i*.06));
+// الكابشن
+const caps=[[0.35,'يا <b>أولياء الأمور</b>…'],[1.61,'بروجكت <b>بكرة؟</b>'],[2.65,'<b>لا تسهرون!</b>'],[3.65,'عطونا <b>الفكرة</b>،'],[4.75,'ونصممها <b>لوحة حلوة</b>'],[5.8,"<span style=\"font-size:68px\">تشرح فيها بنتكم <b>قدام الصف</b></span>"],[7.3,'توصلكم <b>جاهزة للطباعة</b>…'],[9.0,'وتطلع <b>بهالشكل!</b>'],[10.55,'<b>JLab</b>…'],[11.23,'ارتاحوا، <b>شغلكم علينا</b>']];
+const ends=[1.55,2.6,3.45,4.7,5.75,7.1,8.95,10.4,11.2,12.75];
+caps.forEach(([t,h],i)=>{const d=document.createElement('div');d.className='cw';d.innerHTML=h;q('#cap').appendChild(d);
+ tl.fromTo(d,{opacity:0,scale:.6,y:30},{opacity:1,scale:1,y:0,duration:.22,ease:'back.out(2.5)'},t);
+ tl.to(d,{opacity:0,scale:.9,duration:.12},ends[i]);});
+// غبار الطباشير
+function dust(t,x,y,n=18){for(let i=0;i<n;i++){const d=document.createElement('div');d.className='dust';q('#dustbox').appendChild(d);
+ const a=Math.random()*Math.PI*2,r=120+Math.random()*260,s=.5+Math.random()*1.6;
+ gsap.set(d,{left:x,top:y,scale:s});tl.fromTo(d,{opacity:.9,x:0,y:0},{opacity:0,x:Math.cos(a)*r,y:Math.sin(a)*r-60,duration:.9,ease:'power2.out',immediateRender:false},t);}}
+function flash(t,o=.85){tl.fromTo('#flash',{opacity:o},{opacity:0,duration:.35,ease:'power2.out',immediateRender:false},t);}
+function shake(t,a=18){tl.to('#stage',{keyframes:[{x:a,y:-a/2},{x:-a,y:a/2},{x:a/2,y:-a/3},{x:0,y:0}],duration:.28},t);}
+// انتقال الممسحة: تمسح السبورة وتغير المشهد
+function erase(t,from,to){tl.fromTo('#eraser',{left:1250,top:760,rotation:-15},{left:-420,top:900,rotation:10,duration:.45,ease:'power2.inOut',immediateRender:false},t);
+ tl.fromTo('#wipe',{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 0 0 0%)',duration:.22,ease:'none',immediateRender:false},t+.05);
+ tl.set(from,{opacity:0},t+.27);tl.set(to,{opacity:1},t+.27);
+ tl.to('#wipe',{clipPath:'inset(0 100% 0 0)',duration:.2,ease:'none'},t+.27);
+ dust(t+.2,700,860,22);}
+
+// ===== المشهد ١ =====
+tl.set('#s1',{opacity:1},0);
+tl.from('#s1t',{scale:2.4,opacity:0,duration:.35,ease:'back.out(2)'},0.15);
+draw('#clock circle, #clock > path',0.2,.5);draw('#hh path, #mh path',.45,.3);draw('#moon path',.4,.6);
+tl.fromTo('#mh',{rotation:0,svgOrigin:'200 200'},{rotation:1440,svgOrigin:'200 200',duration:2.3,ease:'power1.in'},0.7);
+tl.fromTo('#hh',{rotation:0,svgOrigin:'200 200'},{rotation:120,svgOrigin:'200 200',duration:2.3,ease:'power1.in'},0.7);
+tl.from('#late',{opacity:0,scale:1.8,duration:.3,ease:'back.out(2)'},1.6);
+tl.from('#zzz',{opacity:0,y:40,duration:.4},1.1);
+tl.to('#clock',{x:'random(-8,8)',duration:.05,repeat:14,yoyo:true},1.65);
+tl.fromTo('#nosleep',{scale:0,rotation:-25},{scale:1,rotation:-4,duration:.3,ease:'back.out(3)'},2.6);shake(2.65,14);
+tl.set('#mom',{opacity:0},0);
+
+// ===== انتقال ١: الممسحة =====
+erase(3.35,'#s1','#s2');
+// ===== المشهد ٢ =====
+tl.from('#idea',{y:-900,rotation:-30,duration:.45,ease:'back.out(1.6)'},3.6);
+tl.from('#tp1',{scale:0,duration:.2},3.95);
+tl.from('#tg1',{scale:0,duration:.25,ease:'back.out(3)'},4.0);
+tl.from('#s2t',{opacity:0,y:-40,duration:.3},3.7);
+tl.set('#grid',{opacity:1},4.6);draw('#grid rect, #grid line',4.6,.45);
+tl.to('#idea,#tp1,#tg1',{scale:.2,opacity:0,y:250,duration:.35,ease:'power3.in'},4.85);
+tl.set('#design',{opacity:0},0);
+tl.fromTo('#design',{opacity:0,rotationY:-80,scale:.7},{opacity:1,rotationY:0,scale:1,duration:.5,ease:'back.out(1.4)'},5.15);
+flash(5.2);shake(5.2,20);dust(5.25,540,840,26);
+tl.to('#grid',{opacity:0,duration:.3},5.35);
+// جولة سريعة على الكروت
+tl.to('#design',{scale:1.9,x:420,y:120,duration:.55,ease:'power2.inOut'},5.95);
+tl.to('#design',{x:-420,y:-80,duration:.5,ease:'power2.inOut'},6.5);
+tl.to('#design',{scale:1,x:0,y:0,duration:.35,ease:'power2.out'},6.95);
+tl.from('#tg2',{scale:0,duration:.3,ease:'back.out(3)'},5.5);
+
+// ===== انتقال ٢: قلب الورقة + تشويش =====
+tl.to('#dz',{rotationX:90,scale:.6,duration:.25,ease:'power2.in'},7.15);
+flash(7.38,.7);
+tl.set('#s2',{opacity:0},7.4);tl.set('#s3',{opacity:1},7.4);
+// ===== المشهد ٣ =====
+tl.set('#printed,#tg3',{opacity:0},0);
+tl.from('#file',{rotationY:90,scale:.5,duration:.4,ease:'back.out(1.5)'},7.4);
+tl.fromTo('#stamp',{opacity:0,scale:3},{opacity:1,scale:1,duration:.22,ease:'power4.in'},8.15);shake(8.37,16);dust(8.4,540,800,14);
+tl.to('#file',{x:-700,rotation:-20,opacity:0,duration:.35,ease:'power3.in'},8.85);
+tl.fromTo('#printed',{opacity:1,y:1500,rotation:12},{y:0,rotation:-2,duration:.5,ease:'back.out(1.3)',immediateRender:false},8.95);
+tl.fromTo('#tg3',{opacity:1,scale:0},{scale:1,duration:.3,ease:'back.out(3)',immediateRender:false},9.3);
+// إلى الصف: زوم دخول
+tl.to('#printed,#tg3',{scale:3,opacity:0,duration:.3,ease:'power3.in'},9.75);
+flash(9.98,.6);
+tl.set('#corkWrap',{opacity:1},10.0);
+tl.from('#corkWrap',{scale:1.35,duration:.6,ease:'power2.out'},10.0);
+tl.from('#hung',{y:-600,rotation:15,duration:.4,ease:'back.out(1.6)'},10.05);
+tl.from('#corkWrap .pin',{scale:0,duration:.15,stagger:.08},10.42);
+tl.from('#cls',{opacity:0,y:-30,duration:.3},10.2);
+
+// ===== انتقال ٣: الممسحة =====
+erase(10.75,'#s3','#s4');
+// ===== المشهد ٤ =====
+tl.from('#relax',{scale:.4,opacity:0,duration:.4,ease:'back.out(2)'},11.1);
+draw('#ul',11.5,.45);
+tl.to('#relax',{scale:1.08,duration:1,ease:'none'},11.6);
+
+// ===== المشهد ٥: اللوقو =====
+flash(12.7,1);
+tl.set('#s4',{opacity:0},12.75);tl.set('#s5',{opacity:1},12.75);tl.set('#logoWrap',{opacity:1},12.75);
+tl.from('#svc',{opacity:0,y:-40,duration:.35},13.0);
+tl.fromTo('#i1',{opacity:0,y:40},{opacity:1,y:0,duration:.35,ease:'back.out(2)'},13.9);
+tl.fromTo('#i2',{opacity:0,y:40},{opacity:1,y:0,duration:.35,ease:'back.out(2)'},14.15);
+tl.to('#logoWrap',{scale:.92,duration:3,ease:'none'},12.75);
+// خلفية تتنفس
+tl.to('#board',{scale:1.06,duration:12.7,ease:'none'},0);
+window.LOGO_START=12.75;
+window.TOTAL=16.6;
+const v=q('#lv');
+window.seek=async s=>{tl.seek(s,false);const lt=s-window.LOGO_START;
+ if(lt>=0){const f=Math.min(90,Math.max(1,Math.floor(lt*30)+1));const src='logo/'+String(f).padStart(3,'0')+'.jpg';
+  if(!v.src.endsWith(src)){v.src=src;await v.decode().catch(()=>{});}}};
+</script>
+<script>
+const tl=gsap.timeline({paused:true});
+const q=s=>document.querySelector(s);
+// تحضير رسم الطباشير
+function prep(sel){document.querySelectorAll(sel).forEach(p=>{const L=p.getTotalLength?p.getTotalLength():1000;p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p._L=L;});}
+prep('svg.draw path, svg.draw circle, svg.draw line, svg.draw rect');
+const draw=(sel,t,d=.5)=>document.querySelectorAll(sel).forEach((p,i)=>tl.to(p,{strokeDashoffset:0,duration:d,ease:'power2.out'},t+i*.06));
+// الكابشن
+const caps=[[0.35,'يا <b>أولياء الأمور</b>…'],[1.61,'بروجكت <b>بكرة؟</b>'],[2.65,'<b>لا تسهرون!</b>'],[3.65,'عطونا <b>الفكرة</b>،'],[4.75,'ونصممها <b>لوحة حلوة</b>'],[5.8,"<span style=\"font-size:68px\">تشرح فيها بنتكم <b>قدام الصف</b></span>"],[7.3,'توصلكم <b>جاهزة للطباعة</b>…'],[9.0,'وتطلع <b>بهالشكل!</b>'],[10.55,'<b>JLab</b>…'],[11.23,'ارتاحوا، <b>شغلكم علينا</b>']];
+const ends=[1.55,2.6,3.45,4.7,5.75,7.1,8.95,10.4,11.2,12.75];
+caps.forEach(([t,h],i)=>{const d=document.createElement('div');d.className='cw';d.innerHTML=h;q('#cap').appendChild(d);
+ tl.fromTo(d,{opacity:0,scale:.6,y:30},{opacity:1,scale:1,y:0,duration:.22,ease:'back.out(2.5)'},t);
+ tl.to(d,{opacity:0,scale:.9,duration:.12},ends[i]);});
+// غبار الطباشير
+function dust(t,x,y,n=18){for(let i=0;i<n;i++){const d=document.createElement('div');d.className='dust';q('#dustbox').appendChild(d);
+ const a=Math.random()*Math.PI*2,r=120+Math.random()*260,s=.5+Math.random()*1.6;
+ gsap.set(d,{left:x,top:y,scale:s});tl.fromTo(d,{opacity:.9,x:0,y:0},{opacity:0,x:Math.cos(a)*r,y:Math.sin(a)*r-60,duration:.9,ease:'power2.out',immediateRender:false},t);}}
+function flash(t,o=.85){tl.fromTo('#flash',{opacity:o},{opacity:0,duration:.35,ease:'power2.out',immediateRender:false},t);}
+function shake(t,a=18){tl.to('#stage',{keyframes:[{x:a,y:-a/2},{x:-a,y:a/2},{x:a/2,y:-a/3},{x:0,y:0}],duration:.28},t);}
+// انتقال الممسحة: تمسح السبورة وتغير المشهد
+function erase(t,from,to){tl.fromTo('#eraser',{left:1250,top:760,rotation:-15},{left:-420,top:900,rotation:10,duration:.45,ease:'power2.inOut',immediateRender:false},t);
+ tl.fromTo('#wipe',{clipPath:'inset(0 0 0 100%)'},{clipPath:'inset(0 0 0 0%)',duration:.22,ease:'none',immediateRender:false},t+.05);
+ tl.set(from,{opacity:0},t+.27);tl.set(to,{opacity:1},t+.27);
+ tl.to('#wipe',{clipPath:'inset(0 100% 0 0)',duration:.2,ease:'none'},t+.27);
+ dust(t+.2,700,860,22);}
+
+// ===== المشهد ١ =====
+tl.set('#s1',{opacity:1},0);
+tl.from('#s1t',{scale:2.4,opacity:0,duration:.35,ease:'back.out(2)'},0.15);
+draw('#clock circle, #clock > path',0.2,.5);draw('#hh path, #mh path',.45,.3);draw('#moon path',.4,.6);
+tl.fromTo('#mh',{rotation:0,svgOrigin:'200 200'},{rotation:1440,svgOrigin:'200 200',duration:2.3,ease:'power1.in'},0.7);
+tl.fromTo('#hh',{rotation:0,svgOrigin:'200 200'},{rotation:120,svgOrigin:'200 200',duration:2.3,ease:'power1.in'},0.7);
+tl.from('#late',{opacity:0,scale:1.8,duration:.3,ease:'back.out(2)'},1.6);
+tl.from('#zzz',{opacity:0,y:40,duration:.4},1.1);
+tl.to('#clock',{x:'random(-8,8)',duration:.05,repeat:14,yoyo:true},1.65);
+tl.fromTo('#nosleep',{scale:0,rotation:-25},{scale:1,rotation:-4,duration:.3,ease:'back.out(3)'},2.6);shake(2.65,14);
+tl.set('#mom',{opacity:0},0);
+
+// ===== انتقال ١: الممسحة =====
+erase(3.35,'#s1','#s2');
+// ===== المشهد ٢ =====
+tl.from('#idea',{y:-900,rotation:-30,duration:.45,ease:'back.out(1.6)'},3.6);
+tl.from('#tp1',{scale:0,duration:.2},3.95);
+tl.from('#tg1',{scale:0,duration:.25,ease:'back.out(3)'},4.0);
+tl.from('#s2t',{opacity:0,y:-40,duration:.3},3.7);
+tl.set('#grid',{opacity:1},4.6);draw('#grid rect, #grid line',4.6,.45);
+tl.to('#idea,#tp1,#tg1',{scale:.2,opacity:0,y:250,duration:.35,ease:'power3.in'},4.85);
+tl.set('#design',{opacity:0},0);
+tl.fromTo('#design',{opacity:0,rotationY:-80,scale:.7},{opacity:1,rotationY:0,scale:1,duration:.5,ease:'back.out(1.4)'},5.15);
+flash(5.2);shake(5.2,20);dust(5.25,540,840,26);
+tl.to('#grid',{opacity:0,duration:.3},5.35);
+// جولة سريعة على الكروت
+tl.to('#design',{scale:1.9,x:420,y:120,duration:.55,ease:'power2.inOut'},5.95);
+tl.to('#design',{x:-420,y:-80,duration:.5,ease:'power2.inOut'},6.5);
+tl.to('#design',{scale:1,x:0,y:0,duration:.35,ease:'power2.out'},6.95);
+tl.from('#tg2',{scale:0,duration:.3,ease:'back.out(3)'},5.5);
+
+// ===== انتقال ٢: قلب الورقة + تشويش =====
+tl.to('#dz',{rotationX:90,scale:.6,duration:.25,ease:'power2.in'},7.15);
+flash(7.38,.7);
+tl.set('#s2',{opacity:0},7.4);tl.set('#s3',{opacity:1},7.4);
+// ===== المشهد ٣ =====
+tl.set('#printed,#tg3',{opacity:0},0);
+tl.from('#file',{rotationY:90,scale:.5,duration:.4,ease:'back.out(1.5)'},7.4);
+tl.fromTo('#stamp',{opacity:0,scale:3},{opacity:1,scale:1,duration:.22,ease:'power4.in'},8.15);shake(8.37,16);dust(8.4,540,800,14);
+tl.to('#file',{x:-700,rotation:-20,opacity:0,duration:.35,ease:'power3.in'},8.85);
+tl.fromTo('#printed',{opacity:1,y:1500,rotation:12},{y:0,rotation:-2,duration:.5,ease:'back.out(1.3)',immediateRender:false},8.95);
+tl.fromTo('#tg3',{opacity:1,scale:0},{scale:1,duration:.3,ease:'back.out(3)',immediateRender:false},9.3);
+// إلى الصف: زوم دخول
+tl.to('#printed,#tg3',{scale:3,opacity:0,duration:.3,ease:'power3.in'},9.75);
+flash(9.98,.6);
+tl.set('#corkWrap',{opacity:1},10.0);
+tl.from('#corkWrap',{scale:1.35,duration:.6,ease:'power2.out'},10.0);
+tl.from('#hung',{y:-600,rotation:15,duration:.4,ease:'back.out(1.6)'},10.05);
+tl.from('#corkWrap .pin',{scale:0,duration:.15,stagger:.08},10.42);
+tl.from('#cls',{opacity:0,y:-30,duration:.3},10.2);
+
+// ===== انتقال ٣: الممسحة =====
+erase(10.75,'#s3','#s4');
+// ===== المشهد ٤ =====
+tl.from('#relax',{scale:.4,opacity:0,duration:.4,ease:'back.out(2)'},11.1);
+draw('#ul',11.5,.45);
+tl.to('#relax',{scale:1.08,duration:1,ease:'none'},11.6);
+
+// ===== المشهد ٥: اللوقو =====
+flash(12.7,1);
+tl.set('#s4',{opacity:0},12.75);tl.set('#s5',{opacity:1},12.75);tl.set('#logoWrap',{opacity:1},12.75);
+tl.from('#svc',{opacity:0,y:-40,duration:.35},13.0);
+tl.fromTo('#i1',{opacity:0,y:40},{opacity:1,y:0,duration:.35,ease:'back.out(2)'},13.9);
+tl.fromTo('#i2',{opacity:0,y:40},{opacity:1,y:0,duration:.35,ease:'back.out(2)'},14.15);
+tl.to('#logoWrap',{scale:.92,duration:3,ease:'none'},12.75);
+// خلفية تتنفس
+tl.to('#board',{scale:1.06,duration:12.7,ease:'none'},0);
+window.LOGO_START=12.75;
+window.TOTAL=16.6;
+const v=q('#lv');
+window.seek=async s=>{tl.seek(s,false);const lt=s-window.LOGO_START;
+ if(lt>=0&&lt<3){v.currentTime=Math.min(lt,2.98);await new Promise(r=>{v.onseeked=()=>r();setTimeout(r,400)});}};
+</script></body></html>

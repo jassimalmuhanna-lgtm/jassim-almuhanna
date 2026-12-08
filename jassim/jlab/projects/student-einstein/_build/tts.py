@@ -8,6 +8,7 @@ STYLE = ("Read the Arabic text after the colon in a Gulf (Bahraini) accent, as a
          "warm young male promo voice for a fun school-project ad. Fast, punchy, smiling. "
          "Pronounce جيلاب as 'Jay Lab'. Do not read this instruction. Text: ")
 voice, out = sys.argv[1], sys.argv[2]
+if len(sys.argv) > 3: TEXT = sys.argv[3]
 body = {"contents": [{"parts": [{"text": STYLE + TEXT}]}],
         "generationConfig": {"responseModalities": ["AUDIO"],
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
