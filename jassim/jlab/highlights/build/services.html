@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(baloo800.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#06070a}
+#c{position:absolute;inset:0;font-family:B;color:#FFF3E0;overflow:hidden;
+ background:radial-gradient(circle at 540px 760px,#2a1606 0%,#120c08 25%,#090B0F 50%,#06070a 100%)}
+.st{position:absolute;inset:0;opacity:0}
+.t{position:absolute;left:60px;right:60px;text-align:center;line-height:1.15}
+.o{color:#FF7A1A;text-shadow:0 0 40px rgba(255,122,26,.6)}
+.chip{display:inline-block;padding:14px 34px;margin:10px;border-radius:50px;border:3px solid #FF7A1A;color:#FFF3E0;font-size:52px;box-shadow:0 0 24px rgba(255,122,26,.35),inset 0 0 18px rgba(255,122,26,.15)}
+.row{display:flex;align-items:center;gap:28px;margin:30px 0;padding:26px 34px;border-radius:34px;background:rgba(255,122,26,.07);border:2px solid rgba(255,122,26,.4);box-shadow:0 0 30px rgba(255,122,26,.12)}
+.row .ic{font-size:84px;width:110px;text-align:center;flex:none}
+.row .nm{flex:1;font-size:62px;line-height:1.15}
+.row .nm small{display:block;font-size:40px;opacity:.7;margin-top:6px}
+.row .pr{flex:none;padding:12px 30px;border-radius:26px;background:#FF7A1A;color:#06070a;font-size:64px;box-shadow:0 0 30px rgba(255,122,26,.7);white-space:nowrap}
+.row .pr span{font-size:40px}
+#flash{position:absolute;inset:0;background:#FF7A1A;opacity:0;mix-blend-mode:screen}
+#bar{position:absolute;left:60px;right:60px;bottom:70px;font-size:44px;text-align:center;opacity:.7;direction:ltr}
+.list{position:absolute;left:70px;right:70px}
+</style></head><body><div id="c">
+<svg width="1080" height="1920" style="position:absolute;inset:0">
+ <defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <g id="tr" filter="url(#gl)" stroke="#FF7A1A" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"></g>
+</svg>
+
+<!-- ١: شنو نسوي لك -->
+<div class="st" id="s1">
+ <img id="lg" src="logoframes/001.jpg" style="position:absolute;left:140px;top:200px;width:800px;height:800px;mix-blend-mode:screen;-webkit-mask-image:radial-gradient(circle,#000 62%,transparent 71%)">
+ <div class="t" id="h1" style="top:1060px;font-size:110px">شنو نسوي <span class="o">لك؟</span> ⭐</div>
+ <div class="t" id="h2" style="top:1250px"><span class="chip">لطلابك 🎓</span><span class="chip">لمشروعك 🏠</span><span class="chip">لمحلك 🛍️</span><span class="chip">لمناسباتك 🎂</span></div>
+</div>
+
+<!-- ٢: الفيديو -->
+<div class="st" id="s2">
+ <div class="t" id="v0" style="top:230px;font-size:110px">🎬 <span class="o">فيديو</span></div>
+ <div class="t" id="v1" style="top:380px;font-size:52px;opacity:.85">ريلز • موشن • مونتاج • ذكاء اصطناعي</div>
+ <div class="list" style="top:560px">
+  <div class="row" id="r1"><div class="ic">⏱️</div><div class="nm">فيديو ٣٠ ثانية<small>إعلان سريع يشد</small></div><div class="pr">٥ <span>د.ب</span></div></div>
+  <div class="row" id="r2"><div class="ic">🎞️</div><div class="nm">فيديو دقيقة<small>تفاصيل أكثر وقصة كاملة</small></div><div class="pr">٧ <span>د.ب</span></div></div>
+ </div>
+ <div class="t" id="v3" style="top:1180px;font-size:56px">من <span class="o">صورك وفيديوهاتك</span> 📱</div>
+</div>
+
+<!-- ٣: التصاميم -->
+<div class="st" id="s3">
+ <div class="t" id="d0" style="top:230px;font-size:110px">🎨 <span class="o">تصاميم</span></div>
+ <div class="list" style="top:450px">
+  <div class="row" id="q1"><div class="ic">🖼️</div><div class="nm">بوست أو ستوري</div><div class="pr">٣ <span>د.ب</span></div></div>
+  <div class="row" id="q2"><div class="ic">🎓</div><div class="nm">لوحة مشروع مدرسي<small>جاهزة للطباعة</small></div><div class="pr">٣ <span>د.ب</span></div></div>
+  <div class="row" id="q3"><div class="ic">💌</div><div class="nm">بطاقة دعوة أو تهنئة</div><div class="pr">٢ <span>د.ب</span></div></div>
+  <div class="row" id="q4"><div class="ic">✨</div><div class="nm">لوقو</div><div class="pr">٦ <span>د.ب</span></div></div>
+ </div>
+</div>
+
+<!-- ٤: صور المنتجات + الطلب -->
+<div class="st" id="s4">
+ <div class="t" id="p0" style="top:230px;font-size:100px">📸 <span class="o">صور منتجاتك</span></div>
+ <div class="list" style="top:420px">
+  <div class="row" id="p1" style="padding:40px 34px"><div class="ic">🛍️</div><div class="nm" style="font-size:70px">٣٠ صورة<small>تعديل وتحسين لصور منتجاتك</small></div><div class="pr" style="font-size:80px">١٠ <span>د.ب</span></div></div>
+ </div>
+ <div class="t" id="p2" style="top:830px;font-size:58px"><span class="chip" style="font-size:56px">🎁 تعديل واحد مجاني مع كل طلب</span></div>
+ <div class="t" id="p3" style="top:1080px;font-size:74px">أرسل فكرتك <span class="o">👇</span></div>
+ <div class="t" id="p4" style="top:1210px;font-size:84px;direction:ltr"><span style="display:inline-flex;align-items:center;gap:24px;padding:18px 44px;border-radius:60px;background:#25D366;color:#fff;box-shadow:0 0 40px rgba(37,211,102,.5)">
+  <svg width="70" height="70" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.8-1.1-4.6-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.2.5.2.5.4.1.1.1.6-.1 1.2z"/></svg>33422488</span></div>
+</div>
+<div id="bar">@jlab.bh</div>
+<div id="flash"></div>
+</div>
+<script src="gsap.min.js"></script>
+<script>
+const S=+(new URLSearchParams(location.search).get('s')||1);
+const tr=document.getElementById('tr');
+function P(pts,w,op){tr.innerHTML+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" stroke-width="${w||5}" opacity="${op||1}"/><circle cx="${pts.at(-1)[0]}" cy="${pts.at(-1)[1]}" r="${(w||5)*2.6}" fill="#FFB070" stroke="none" opacity="${op||1}"/>`}
+for(let i=0;i<9;i++){const y=140+i*210,x0=(i%2?40:1040),d=(i%2?1:-1);P([[x0,y],[x0+d*180,y],[x0+d*260,y+80],[x0+d*440,y+80]],3,.22);}
+const tl=gsap.timeline({paused:true});
+document.querySelectorAll('#tr polyline').forEach((p,i)=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;tl.to(p,{strokeDashoffset:0,duration:1.2,ease:'power2.out'},.05*i);});
+tl.from('#tr circle',{opacity:0,duration:.3,stagger:.04},.8);
+const fl=t=>tl.fromTo('#flash',{opacity:.45},{opacity:0,duration:.4,immediateRender:false},t);
+const rows=(ids,t0,gap)=>ids.forEach((s,i)=>{tl.from(s,{x:-800,opacity:0,duration:.4,ease:'power3.out'},t0+i*gap);tl.from(s+' .pr',{scale:0,rotation:-20,duration:.3,ease:'back.out(3)'},t0+i*gap+.3);});
+let T=5;
+if(S===1){T=6;tl.set('#s1',{opacity:1},0);
+ tl.from('#h1',{y:80,opacity:0,scale:.7,duration:.45,ease:'back.out(2)'},2.9);fl(2.9);
+ tl.from('#h2 .chip',{scale:0,duration:.3,stagger:.18,ease:'back.out(3)'},3.4);
+ tl.to('#lg',{scale:.95,duration:3,ease:'none'},3);}
+if(S===2){tl.set('#s2',{opacity:1},0);
+ tl.from('#v0',{scale:2,opacity:0,duration:.4,ease:'back.out(2)'},.1);fl(.15);
+ tl.from('#v1',{opacity:0,y:30,duration:.35},.5);
+ rows(['#r1','#r2'],.9,.55);
+ tl.from('#v3',{opacity:0,y:30,duration:.4},2.4);}
+if(S===3){tl.set('#s3',{opacity:1},0);
+ tl.from('#d0',{scale:2,opacity:0,duration:.4,ease:'back.out(2)'},.1);fl(.15);
+ rows(['#q1','#q2','#q3','#q4'],.6,.4);}
+if(S===4){tl.set('#s4',{opacity:1},0);
+ tl.from('#p0',{scale:2,opacity:0,duration:.4,ease:'back.out(2)'},.1);fl(.15);
+ rows(['#p1'],.6,0);
+ tl.from('#p2 .chip',{scale:0,duration:.4,ease:'back.out(2.5)'},1.3);
+ tl.from('#p3',{opacity:0,y:30,duration:.3},2.0);
+ tl.from('#p4',{scale:0,duration:.45,ease:'back.out(2.5)'},2.25);fl(2.3);
+ tl.to('#p4',{scale:1.05,duration:.4,yoyo:true,repeat:3,ease:'sine.inOut'},2.8);}
+window.TOTAL=T;
+const lg=document.getElementById('lg');
+window.seek=async s=>{tl.seek(s,false);if(S===1){const f=Math.min(90,Math.floor(s*30)+1);const src='logoframes/'+String(f).padStart(3,'0')+'.jpg';if(!lg.src.endsWith(src)){lg.src=src;await lg.decode().catch(()=>{});}}};
+</script></body></html>
