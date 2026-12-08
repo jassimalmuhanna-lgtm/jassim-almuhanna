@@ -1,8 +1,8 @@
 """Gemini TTS (free, proxy injects key). usage: tts.py VOICE out.wav"""
 import json, base64, wave, urllib.request, time, sys
 TEXT = ("يا أولياء الأمور… بروجكت بكرة؟ لا تسهرون! "
-        "عطونا الفكرة، ونحولها لوحة حلوة تشرح فيها بنتكم قدام الصف. "
-        "من الفكرة… للتصميم… لين تنطبع بإيدها! "
+        "عطونا الفكرة، ونصممها لوحة حلوة تشرح فيها بنتكم قدام الصف. "
+        "توصلكم جاهزة للطباعة… وتطلع بهالشكل! "
         "جيلاب… ارتاحوا، شغلكم علينا.")
 STYLE = ("Read the Arabic text after the colon in a Gulf (Bahraini) accent, as an energetic, upbeat, "
          "warm young male promo voice for a fun school-project ad. Fast, punchy, smiling. "
