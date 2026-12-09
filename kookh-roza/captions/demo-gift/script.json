@@ -1,0 +1,19 @@
+{
+  "name": "roza-caption-gift",
+  "brand": "roza",
+  "bpm": 96,
+  "posterAt": 1.4,
+  "scenes": [
+    { "type": "hook", "tag": "هدية", "theme": "light", "dur": 2.6,
+      "head": "*هدية* مولود؟", "word": "محتارة؟" },
+    { "type": "cut", "tag": "عندنا", "theme": "dark", "dur": 2.4,
+      "head": "", "words": ["ملابس", "مستلزمات", "هدايا"], "final": "كله عندنا", "hold": 0.42 },
+    { "type": "stretch", "tag": "ناعمة", "theme": "light", "dur": 2.8,
+      "head": "*من تركيا* وبجودة عالية", "word": "ناعـ|ـمة", "max": 8, "label": "على بشرة البيبي 🤍" },
+    { "type": "morph", "tag": "حب", "theme": "dark", "dur": 2.6,
+      "head": "هديتج *تفرّح*", "from": "هدية", "to": "فرحة", "shapeFrom": "card", "shapeTo": "heart" },
+    { "type": "camera", "tag": "زورينا", "theme": "light", "dur": 2.8,
+      "head": "*زورينا* في عالي", "inner": "عالي", "label": "من ٤ إلى ١٠ مساءً" },
+    { "type": "outro", "dur": 3.0, "pills": ["اطلبي من الواتساب"] }
+  ]
+}
