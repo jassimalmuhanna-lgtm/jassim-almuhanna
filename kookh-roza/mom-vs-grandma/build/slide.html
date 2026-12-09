@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(BalooBhaijaan2.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1440px;overflow:hidden;font-family:B;position:relative;background:#FFF9F2}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#fade{position:absolute;left:0;right:0;top:0;height:420px;background:linear-gradient(#FFF9F2ee,#FFF9F299 55%,#FFF9F200)}
+#tag{position:absolute;top:40px;left:50%;transform:translateX(-50%);background:#FFF9F2;color:#0F5C63;font-size:46px;padding:6px 44px;border-radius:50px;border:4px solid #F2A9A0;box-shadow:0 6px 0 rgba(15,92,99,.18);white-space:nowrap}
+#h{position:absolute;top:120px;left:0;right:0;text-align:center;font-size:130px;line-height:1.1;color:#0F5C63;text-shadow:0 0 18px #FFF9F2,0 0 30px #FFF9F2,5px 5px 0 #F2A9A0}
+#card{position:absolute;left:150px;right:90px;bottom:120px;background:#FFF9F2f2;border:5px solid #F2A9A0;border-radius:44px;padding:30px 40px;box-shadow:0 10px 0 rgba(15,92,99,.18);color:#0F5C63;font-size:52px;line-height:1.35}
+#card b{color:#e07a6f;font-weight:normal}
+#card .sm{font-size:42px;color:#0F5C63;opacity:.9;margin-top:8px}
+#logo{position:absolute;left:24px;bottom:40px;width:150px;height:150px;border-radius:50%;background:#fff;padding:10px;border:5px solid #BFE3E0;box-shadow:0 6px 0 rgba(15,92,99,.15)}
+#sw{position:absolute;right:28px;bottom:36px;font-size:38px;color:#0F5C63;background:#FFF9F2;padding:4px 26px;border-radius:30px;border:3px solid #F2A9A0}
+.star{position:absolute;color:#BFE3E0;font-size:60px}
+</style></head><body>
+<img id="bg"><div id="fade"></div>
+<div id="tag"></div><div id="h"></div>
+<div id="card"></div>
+<img id="logo" src="logo.png"><div id="sw">اسحبي ⬅️</div>
+<script>
+const D={
+1:{img:'../ai/round1.jpg',tag:'🥊 الجولة ١',h:'البرد 🥶',c:'<b>الجدة 😎:</b> لازم ٣ طبقات وقبعة، لا يبرد!<br><b>الأم 👩:</b> يمّه… الجو ٢٥ درجة! 😅'},
+2:{img:'../ai/round2.jpg',tag:'🥊 الجولة ٢',h:'الطقم المتطابق',c:'<b>الأم 👩:</b> أنا والبيبي نفس اللون، صوريني!<br><b>الجدة 😎:</b> البيبي مو دمية حق الصور! 🙄'},
+3:{img:'../ai/round3.jpg',tag:'🥊 الجولة ٣',h:'الدلع 🛍️',c:'<b>الأم 👩:</b> بس شفت بلوزة وبادي حلوين…<br><b>الجدة 😎:</b> الكبت ما فيه مكان! 😱'},
+4:{img:'../ai/result.jpg',tag:'🏆 النتيجة',h:'الفايز: البيبي!',c:'انتو مع منو؟ <b>😎 الجدة</b> ولا <b>👩 الأم</b>؟<br>اكتبوا في التعليقات 👇<div class="sm">🌸 زورينا في عالي أو اطلبي من الواتساب</div>',last:1}};
+const d=D[+new URLSearchParams(location.search).get('s')];
+bg.src=d.img;tag.textContent=d.tag;h.textContent=d.h;card.innerHTML=d.c;
+if(d.last)sw.style.display='none';
+</script></body></html>
