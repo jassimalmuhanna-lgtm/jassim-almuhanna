@@ -23,6 +23,9 @@
 - `liquid_check.mjs`: يفحص سكشن Liquid قبل لا نرفعه على Zoho Commerce (أخطاء الصياغة، السكيما، الإعدادات الناقصة، ألوان برا الهوية، صور بلا alt)، و`--render بيانات.json --png` يطلع معاينة موبايل. يوفر محاولات وكريدت Claude. مكتبة liquidjs المجانية (تنثبت مع `site_check.sh`). مثال: `node tools/liquid_check.mjs بنر.liquid --render بيانات.json --png معاينة.png`
 - `captions_local.py`: كابشن **كلمة بكلمة** بالعربي على الجهاز (faster-whisper، MIT، مجاني بلا مفتاح ولا حد يومي): يطلع srt عادي وsrt كلمة كلمة وJSON جاهز لـRemotion وHyperFrames. ~١١ ثانية لمقطع ١٦ ثانية. يحتاج مراجعة إملاء خفيفة. مثال: `~/.cache/editkit-venv/bin/python tools/captions_local.py فيديو.mp4`
 - `auto_cut.sh`: يقص السكتات والوقفات من فيديو أو صوت أوتوماتيك (auto-editor، مفتوح المصدر، مجاني)، أو يطلع تايملاين لبريمير وريزولف. مثال: `tools/auto_cut.sh خام.mp4 طلع.mp4 0.2s`
+- `fonts_ar.sh`: ينزل ٢٠ خط عربي مجاني (رخصة OFL، تجاري مسموح) من Google Fonts في `jassim/jlab/fonts/` مع الرخص، ويطلع صورة معاينة `_preview.png` فيها كل خط ووين ينفع (عرس، روضات، رمضان، محلات). بلا مفتاح. مثال: `tools/fonts_ar.sh` أو `tools/fonts_ar.sh مجلد/ "نص المعاينة"`
+- `qr_brand.py`: باركود QR بألوان الزبون ونقاط دائرية ولوقو في النص (لوكيشن القاعة في الدعوات، واتساب برسالة جاهزة، واي فاي للمحل)، ويفحص بنفسه إنه ينقرا كبير وصغير قبل لا يسلمه، ويطلع PNG وSVG للطباعة. مجاني (segno وzxing-cpp). التثبيت في أول الملف. مثال: `~/.cache/qr-venv/bin/python tools/qr_brand.py --wa 973XXXXXXXX --msg "أبي أطلب" طلع.png --logo لوقو.png --dots`
+- `print_ready.py`: يحول التصميم لـPDF جاهز للمطبعة: مقاس بالملي (a3 لين a6، كرت شخصي، 4x6...)، هامش قص ٣ ملي، علامات قص، 300 DPI، ويحذر إذا الدقة واطية. `--cmyk` تحويل بسيط. Pillow بس، مجاني. مثال: `python3 tools/print_ready.py دعوة.png --size a5 -o دعوة.pdf`
 - `qa_checklist.md`: قائمة التدقيق الثابتة (عام، كوخ روزا، جاسم الشخصي) اللي يمشي عليها بوخلف قبل لا يطلع أي شغل.
 
 ## مساعدات اللوقو (`jassim/logo/helpers/`)
