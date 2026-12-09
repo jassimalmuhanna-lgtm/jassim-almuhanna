@@ -1,0 +1,21 @@
+{
+  "name": "jlab-kinetic-carwash",
+  "handle": "@jlab.bh",
+  "bpm": 120,
+  "posterAt": 1.4,
+  "scenes": [
+    { "type": "hook", "tag": "الوقفة", "theme": "light", "dur": 2.6,
+      "head": "شوف *سيارتك*", "word": "مغبّرة؟" },
+    { "type": "cut", "tag": "القص", "theme": "dark", "dur": 2.9,
+      "head": "", "words": ["غبار", "طين", "بقع", "شمس"], "final": "خلاص!" },
+    { "type": "stretch", "tag": "المد", "theme": "light", "dur": 2.8,
+      "head": "بعد الغسيل *تلمع*", "word": "تلمـ|ـع", "max": 9, "label": "لمعة من صدق" },
+    { "type": "morph", "tag": "التحول", "theme": "dark", "dur": 2.6,
+      "head": "سيارتك *تتحوّل*", "from": "تعبانة", "to": "تنحب", "shapeFrom": "card", "shapeTo": "heart" },
+    { "type": "camera", "tag": "الكاميرا", "theme": "light", "dur": 2.8,
+      "head": "*أحمد* يجيك", "inner": "أحمد", "label": "لين باب بيتك" },
+    { "type": "counter", "tag": "العداد", "theme": "dark", "dur": 2.6,
+      "head": "نظافة *كاملة*", "from": 0, "to": 100, "suffix": "%", "label": "من داخل ومن برا" },
+    { "type": "outro", "dur": 3.2, "pills": ["تابعنا", "صُنع في JLab"] }
+  ]
+}

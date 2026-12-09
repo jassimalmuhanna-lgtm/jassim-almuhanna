@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>JLab Kinetic</title>
+<style>
+@font-face { font-family: "Baloo"; src: url("fonts/BalooBhaijaan2.ttf"); font-weight: 400 800; }
+:root {
+  --navy: #0A1633; --orange: #FF7A1A; --cream: #FFF4E6; --ink: #070B18; --gray: #8A93A8; --soft: #FFB27A;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--navy); }
+body { font-family: "Baloo", sans-serif; -webkit-font-smoothing: antialiased; }
+.mono { font-family: "DejaVu Sans Mono", monospace; letter-spacing: 2px; direction: ltr; }
+#stage { position: absolute; inset: 0; overflow: hidden; }
+.scene { position: absolute; inset: 0; overflow: hidden; visibility: hidden; will-change: transform; }
+.scene.light { background: var(--cream); color: var(--navy); }
+.scene.dark  { background: var(--navy); color: var(--cream); }
+.scene.ink   { background: var(--ink); color: var(--cream); }
+.edge { position: absolute; top: 0; bottom: 0; width: 8px; background: var(--orange); left: -8px; }
+
+/* chrome: header + side handle */
+.hdr { position: absolute; top: 150px; left: 90px; right: 90px; height: 40px; display: flex; justify-content: space-between; align-items: center; }
+.hdr .lbl { font-size: 26px; font-weight: 600; opacity: .75; }
+.dashes { display: flex; gap: 10px; direction: ltr; }
+.dashes i { width: 46px; height: 6px; border-radius: 3px; background: currentColor; opacity: .22; display: block; }
+.dashes i.on { background: var(--orange); opacity: 1; }
+.side { position: absolute; left: 34px; top: 50%; transform: translateY(-50%) rotate(-90deg); transform-origin: center; font-size: 22px; opacity: .35; white-space: nowrap; }
+
+/* headline */
+.head { position: absolute; top: 260px; right: 90px; left: 90px; font-size: 92px; font-weight: 800; line-height: 1.25; text-align: right; }
+.head .w { display: inline-block; margin-left: 22px; }
+.hl { position: relative; display: inline-block; padding: 0 18px; color: var(--navy); z-index: 0; }
+.hl::before { content: ""; position: absolute; inset: 8px 0 4px 0; background: var(--orange); border-radius: 10px; z-index: -1; transform: scaleX(var(--k, 1)); transform-origin: right; }
+.dark .hl, .ink .hl { color: var(--ink); }
+
+.center { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+.big { font-size: 230px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
+.boxword { position: relative; display: inline-block; padding: 10px 56px 0; font-size: 200px; font-weight: 800; color: var(--ink); z-index: 0; }
+.boxword::before { content: ""; position: absolute; inset: 0; background: var(--orange); border-radius: 22px; z-index: -1; transform: scaleX(var(--k, 1)); transform-origin: right; }
+.chips { display: flex; gap: 22px; margin-top: 110px; direction: ltr; }
+.chip { width: 104px; height: 120px; border: 4px solid currentColor; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 46px; font-weight: 800; }
+.chip small { font-size: 22px; font-family: "DejaVu Sans Mono", monospace; }
+.chip.on { background: var(--orange); border-color: var(--orange); color: var(--ink); }
+
+.timeline { position: absolute; left: 140px; right: 140px; bottom: 560px; height: 110px; }
+.timeline .track { position: absolute; left: 0; right: 0; top: 40px; height: 64px; display: flex; gap: 8px; direction: ltr; }
+.timeline .clip { flex: 1; border-radius: 10px; border: 3px solid currentColor; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; opacity: .5; }
+.timeline .clip.on { background: var(--orange); border-color: var(--orange); color: var(--ink); opacity: 1; }
+.timeline .tc { position: absolute; top: 0; font-size: 22px; }
+.timeline .ph { position: absolute; top: 30px; height: 84px; width: 4px; background: var(--orange); }
+.timeline .base { position: absolute; left: 0; right: 0; top: 112px; height: 3px; background: currentColor; opacity: .4; }
+
+.stretchword { font-size: 230px; font-weight: 800; white-space: nowrap; direction: rtl; }
+.stretchword .k { color: var(--orange); }
+.ruler { position: relative; height: 120px; margin-top: 30px; }
+.ruler .ticks { position: absolute; top: 0; height: 26px; left: 0; right: 0; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 22px); opacity: .3; }
+.ruler .brk { position: absolute; top: 34px; height: 18px; border: 3px solid var(--orange); border-top: none; }
+.ruler .px { position: absolute; top: 60px; font-size: 26px; color: var(--orange); }
+.sublabel { font-size: 58px; font-weight: 700; margin-top: 30px; }
+
+.cam .ring { position: absolute; border-radius: 50%; }
+.cam .disk { position: absolute; border-radius: 50%; background: var(--navy); }
+.cam .arch { position: absolute; width: 300px; height: 380px; border-radius: 150px 150px 20px 20px; background: var(--orange); display: flex; align-items: center; justify-content: center; flex-direction: column; }
+.cam .arch b { width: 220px; height: 220px; border-radius: 50%; background: var(--cream); color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 74px; font-weight: 800; }
+.corner { position: absolute; width: 70px; height: 70px; border-color: currentColor; border-style: solid; border-width: 0; }
+.rec { position: absolute; bottom: 470px; left: 150px; font-size: 24px; display: flex; gap: 34px; align-items: center; }
+.rec .dot { width: 20px; height: 20px; border-radius: 50%; background: var(--orange); display: inline-block; margin-right: 10px; vertical-align: middle; }
+
+.num { font-size: 300px; font-weight: 800; direction: ltr; font-variant-numeric: tabular-nums; line-height: 1; }
+.strike { position: relative; display: inline-block; opacity: .4; font-size: 200px; font-weight: 800; direction: ltr; }
+.strike::after { content: ""; position: absolute; left: -10px; right: -10px; top: 52%; height: 14px; background: var(--orange); transform: scaleX(var(--k, 0)); transform-origin: left; }
+.bar { display: flex; gap: 6px; margin-top: 60px; direction: ltr; }
+.bar i { width: 22px; height: 44px; border-radius: 4px; background: currentColor; opacity: .15; display: block; }
+.bar i.on { background: var(--orange); opacity: 1; }
+
+.chapnum { font-size: 330px; font-weight: 800; direction: ltr; line-height: 1; }
+.chaplbl { font-size: 64px; font-weight: 700; margin-top: 10px; }
+.uline { width: 90px; height: 8px; background: var(--orange); border-radius: 4px; margin-top: 24px; }
+
+.logo { width: 760px; height: 760px; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(circle, #000 58%, transparent 71%); }
+.handle { font-size: 54px; font-weight: 700; margin-top: 10px; direction: ltr; opacity: .8; }
+.pills { display: flex; gap: 20px; margin-top: 50px; }
+.pill { unicode-bidi: isolate; padding: 10px 36px 4px; border-radius: 40px; font-size: 44px; font-weight: 700; border: 3px solid currentColor; }
+.pill.on { background: var(--orange); border-color: var(--orange); color: var(--ink); }
+.burst i { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--orange); }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+/* ===== JLab Kinetic: one deterministic seek(t) renders any frame. ===== */
+const BRAND = { handle: "@jlab.bh" };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const prog = (t, a, d) => clamp((t - a) / d);
+const eOut = k => 1 - Math.pow(1 - k, 3);
+const eInOut = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eBack = k => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const TR = 0.4; // transition length (s)
+
+/* headline: "شوف *سيارتك* الحين" -> words, *x* highlighted */
+function buildHead(parent, text) {
+  if (!text) return [];
+  const head = h("div", "head"); parent.appendChild(head);
+  return text.split(/\s+/).filter(Boolean).map(w => {
+    const hl = /^\*.*\*$/.test(w); const s = h("span", "w" + (hl ? " hl" : ""), hl ? w.slice(1, -1) : w);
+    head.appendChild(s); return s;
+  });
+}
+function animHead(words, lt, start = 0.1, gap = 0.12) {
+  words.forEach((w, i) => {
+    const k = prog(lt, start + i * gap, 0.3), e = eOut(k);
+    w.style.opacity = k > 0 ? 1 : 0;
+    w.style.transform = `translateY(${(1 - e) * 60}px)`;
+    w.style.clipPath = `inset(0 0 ${(1 - e) * 100}% 0)`;
+    if (w.classList.contains("hl")) w.style.setProperty("--k", eOut(prog(lt, start + i * gap + 0.12, 0.3)));
+  });
+}
+const headEnd = (words, start = 0.1, gap = 0.12) => start + words.length * gap + 0.3;
+
+/* ===== scene types ===== */
+const TYPES = {};
+
+TYPES.hook = { // headline + big word in an orange box + optional numbered chips
+  build(el, s) {
+    const c = { words: buildHead(el, s.head) };
+    const cen = h("div", "center"); el.appendChild(cen);
+    c.box = h("div", "boxword", s.word); cen.appendChild(c.box);
+    c.chips = [];
+    if (s.chips) { const row = h("div", "chips"); cen.appendChild(row);
+      for (let i = 0; i < s.chips; i++) { const ch = h("div", "chip" + (i === 0 ? " on" : ""), `<small>${String(i + 1).padStart(2, "0")}</small>${i === 0 ? (s.chip1 || "✓") : "؟"}`); row.appendChild(ch); c.chips.push(ch); } }
+    return c;
+  },
+  update(c, s, lt, d) {
+    animHead(c.words, lt);
+    const t0 = headEnd(c.words) - 0.1;
+    c.box.style.setProperty("--k", eOut(prog(lt, t0, 0.3)));
+    const kp = prog(lt, t0 + 0.15, 0.35);
+    c.box.style.color = kp > 0 ? "" : "transparent";
+    const sc = lerp(0.6, 1, eBack(kp)), sh = Math.sin(lt * 60) * 4 * (1 - kp) * (kp > 0);
+    c.box.style.transform = `scale(${kp > 0 ? sc : 1}) rotate(${-2 + sh * 0.3}deg)`;
+    c.chips.forEach((ch, i) => { const k = eBack(prog(lt, t0 + 0.5 + i * 0.09, 0.3)); ch.style.transform = `scale(${k})`; ch.style.opacity = k > 0 ? 1 : 0; });
+  },
+  events(s, c) { const t0 = headEnd(c.words) - 0.1; const ev = c.words.map((_, i) => ["tick", 0.1 + i * 0.12]); ev.push(["pop", t0 + 0.15]); c.chips.forEach((_, i) => ev.push(["tick", t0 + 0.5 + i * 0.09])); return ev; }
+};
+
+TYPES.cut = { // hard cuts between words, a timeline strip shows the edit
+  build(el, s) {
+    const c = { words: buildHead(el, s.head), el };
+    const cen = h("div", "center"); el.appendChild(cen);
+    c.big = h("div", "big"); cen.appendChild(c.big);
+    const tl = h("div", "timeline"); el.appendChild(tl);
+    c.tc = h("div", "tc mono"); tl.appendChild(c.tc);
+    const tr = h("div", "track"); tl.appendChild(tr);
+    c.clips = (s.words.concat([s.final])).map(w => { const x = h("div", "clip", w); tr.appendChild(x); return x; });
+    c.ph = h("div", "ph"); tl.appendChild(c.ph); tl.appendChild(h("div", "base"));
+    c.hold = s.hold || 0.38;
+    return c;
+  },
+  update(c, s, lt, d) {
+    animHead(c.words, lt);
+    const start = c.words.length ? headEnd(c.words) - 0.2 : 0.15;
+    const all = s.words.concat([s.final]);
+    const i = clamp(Math.floor((lt - start) / c.hold), -1, all.length - 1);
+    const isFinal = i === all.length - 1;
+    c.big.textContent = i >= 0 ? all[i] : "";
+    c.big.className = "big" + (isFinal ? " boxword" : "");
+    if (isFinal) { const k = prog(lt, start + i * c.hold, 0.25); c.big.style.setProperty("--k", eOut(k)); c.big.style.transform = `scale(${lerp(1.25, 1, eOut(k))})`; }
+    else { const k = prog(lt, start + Math.max(i, 0) * c.hold, 0.12); c.big.style.transform = `scale(${lerp(1.12, 1, eOut(k))})`; }
+    const bgs = s.flash || ["#0A1633", "#1B2A4F", "#0A1633", "#2A3550"];
+    c.el.style.background = i >= 0 && !isFinal ? bgs[i % bgs.length] : "";
+    c.clips.forEach((x, j) => x.classList.toggle("on", j === i));
+    const tot = all.length * c.hold, pk = clamp((lt - start) / tot);
+    c.ph.style.left = `calc(${pk * 100}% - 2px)`; c.tc.style.left = `calc(${pk * 100}% - 70px)`;
+    const fr = Math.max(0, Math.floor((lt - start) * 30)); c.tc.textContent = `00:${String(Math.floor(fr / 30)).padStart(2, "0")}:${String(fr % 30).padStart(2, "0")}`;
+  },
+  events(s, c) { const start = c.words.length ? headEnd(c.words) - 0.2 : 0.15; const n = s.words.length + 1; const ev = []; for (let i = 0; i < n; i++) ev.push([i === n - 1 ? "hit" : "cut", start + i * c.hold]); return ev; }
+};
+
+TYPES.stretch = { // Arabic kashida grows: "تلم|ع" stretches at the |
+  build(el, s) {
+    const c = { words: buildHead(el, s.head) };
+    const cen = h("div", "center"); el.appendChild(cen);
+    const [a, b] = s.word.split("|");
+    c.w = h("div", "stretchword"); cen.appendChild(c.w);
+    c.w.append(document.createTextNode(a)); c.k = h("span", "k"); c.w.append(c.k); c.w.append(document.createTextNode(b));
+    const r = h("div", "ruler"); r.style.width = "760px"; cen.appendChild(r);
+    r.appendChild(h("div", "ticks")); c.brk = h("div", "brk"); r.appendChild(c.brk); c.px = h("div", "px mono"); r.appendChild(c.px); c.r = r;
+    c.lab = h("div", "sublabel", s.label || ""); cen.appendChild(c.lab);
+    c.max = s.max || 9;
+    return c;
+  },
+  update(c, s, lt, d) {
+    animHead(c.words, lt);
+    const t0 = Math.max(0.25, headEnd(c.words) - 0.15);
+    const kin = eOut(prog(lt, 0.05, 0.35));
+    c.w.style.opacity = kin; c.w.style.transform = `translateY(${(1 - kin) * 50}px)`;
+    const k = eInOut(prog(lt, t0, Math.min(1.3, d - t0 - 0.6)));
+    const n = Math.round(lerp(1, c.max, k));
+    c.k.textContent = "ـ".repeat(n);
+    const kr = c.k.getBoundingClientRect(), rr = c.r.getBoundingClientRect();
+    c.brk.style.left = (kr.left - rr.left) + "px"; c.brk.style.width = kr.width + "px";
+    c.px.style.left = (kr.left - rr.left) + "px"; c.px.textContent = "+" + Math.round(kr.width - 0) + "px";
+    c.brk.style.opacity = c.px.style.opacity = k > 0 ? 1 : 0;
+    const kl = eOut(prog(lt, t0 + 0.9, 0.3)); c.lab.style.opacity = kl; c.lab.style.transform = `translateY(${(1 - kl) * 30}px)`;
+  },
+  events(s, c) { const t0 = Math.max(0.25, headEnd(c.words) - 0.15); return [["rise", t0], ["pop", t0 + 0.9]]; }
+};
+
+/* morph: rounded card -> heart (same 4-cubic structure so it interpolates) */
+const SHAPES = {
+  card:  [[0,95],[-75,95,-75,95,-75,20],[-75,-95,-75,-95,0,-95],[75,-95,75,-95,75,20],[75,95,75,95,0,95]],
+  heart: [[0,85],[-60,35,-105,0,-105,-38],[-105,-80,-48,-100,0,-55],[48,-100,105,-80,105,-38],[105,0,60,35,0,85]],
+  circle:[[0,95],[-52,95,-95,52,-95,0],[-95,-52,-52,-95,0,-95],[52,-95,95,-52,95,0],[95,52,52,95,0,95]],
+  star:  [[0,95],[-20,40,-90,40,-95,-10],[-40,-20,-30,-90,0,-95],[30,-90,40,-20,95,-10],[90,40,20,40,0,95]],
+};
+const pathOf = (A, B, k) => { const p = A.map((seg, i) => seg.map((v, j) => lerp(v, B[i][j], k)));
+  let d = `M${p[0][0]},${p[0][1]}`; for (let i = 1; i < p.length; i++) d += ` C${p[i].join(",")}`; return d + "Z"; };
+
+TYPES.morph = {
+  build(el, s) {
+    const c = { words: buildHead(el, s.head) };
+    const cen = h("div", "center"); el.appendChild(cen);
+    cen.insertAdjacentHTML("beforeend", `<svg width="560" height="560" viewBox="-140 -140 280 280"><path fill="#FFB27A"/></svg>`);
+    c.svg = cen.lastChild; c.p = c.svg.querySelector("path");
+    c.burst = h("div", "burst"); c.burst.style.cssText = "position:absolute;left:540px;top:960px"; el.appendChild(c.burst);
+    c.dots = Array.from({ length: 14 }, () => { const d = h("i"); c.burst.appendChild(d); return d; });
+    const lw = h("div"); lw.style.cssText = "position:relative;height:90px;width:700px;margin-top:40px"; cen.appendChild(lw);
+    c.la = h("div", "sublabel", s.from || ""); c.lb = h("div", "sublabel", s.to || "");
+    [c.la, c.lb].forEach(x => { x.style.cssText += ";position:absolute;inset:0;text-align:center;margin:0"; lw.appendChild(x); });
+    return c;
+  },
+  update(c, s, lt, d) {
+    animHead(c.words, lt);
+    const A = SHAPES[s.shapeFrom || "card"], B = SHAPES[s.shapeTo || "heart"];
+    const t0 = Math.max(0.5, headEnd(c.words) + 0.1);
+    const kin = eBack(prog(lt, 0.1, 0.4)), k = eInOut(prog(lt, t0, 0.55));
+    c.p.setAttribute("d", pathOf(A, B, k));
+    c.p.setAttribute("fill", k < .5 ? "#FFB27A" : "#FF7A1A");
+    const pulse = 1 + 0.08 * Math.sin(prog(lt, t0 + 0.55, 0.5) * Math.PI);
+    c.svg.style.transform = `scale(${kin * pulse}) rotate(${lerp(-10, 0, k)}deg)`;
+    c.la.style.opacity = 1 - k; c.la.style.transform = `translateY(${-k * 30}px)`; c.la.style.filter = `blur(${k * 6}px)`;
+    c.lb.style.opacity = k; c.lb.style.transform = `translateY(${(1 - k) * 30}px)`; c.lb.style.color = "var(--orange)";
+    const kb = prog(lt, t0 + 0.45, 0.6);
+    c.dots.forEach((dt, i) => { const a = i / c.dots.length * Math.PI * 2, r = eOut(kb) * 330;
+      dt.style.transform = `translate(${Math.cos(a) * r - 9}px,${Math.sin(a) * r - 9 - 60}px) scale(${1 - kb})`; dt.style.opacity = kb > 0 && kb < 1 ? 1 : 0; });
+  },
+  events(s, c) { const t0 = Math.max(0.5, headEnd(c.words) + 0.1); return [["whoosh", t0 - 0.05], ["hit", t0 + 0.45]]; }
+};
+
+TYPES.camera = { // viewfinder; the lens disk grows until it swallows the frame
+  build(el, s) {
+    el.classList.add("cam");
+    const c = { words: buildHead(el, s.head), el };
+    c.disk = h("div", "disk"); el.appendChild(c.disk);
+    el.insertAdjacentHTML("beforeend", `<svg class="ring" width="900" height="900" viewBox="-450 -450 900 900" style="position:absolute;left:90px;top:510px">${
+      Array.from({ length: 72 }, (_, i) => `<line x1="0" y1="-430" x2="0" y2="${i % 6 ? -410 : -395}" stroke="currentColor" stroke-width="3" opacity=".45" transform="rotate(${i * 5})"/>`).join("")}</svg>`);
+    c.ring = el.lastChild;
+    c.arch = h("div", "arch", `<b>${s.inner || "JLab"}</b>`); el.appendChild(c.arch);
+    c.corners = [[1,1],[1,-1],[-1,1],[-1,-1]].map(([x, y]) => { const q = h("div", "corner");
+      q.style.borderTopWidth = y > 0 ? "5px" : 0; q.style.borderBottomWidth = y < 0 ? "5px" : 0; q.style.borderLeftWidth = x > 0 ? "5px" : 0; q.style.borderRightWidth = x < 0 ? "5px" : 0;
+      q.dataset.x = x; q.dataset.y = y; el.appendChild(q); return q; });
+    c.rec = h("div", "rec mono", `<span><span class="dot"></span>REC</span><span class="z"></span><span>F 2.8</span>`); el.appendChild(c.rec);
+    c.z = c.rec.querySelector(".z"); c.dot = c.rec.querySelector(".dot");
+    c.lab = h("div", "sublabel", s.label || ""); c.lab.style.cssText = "position:absolute;bottom:330px;left:0;right:0;text-align:center"; el.appendChild(c.lab);
+    return c;
+  },
+  update(c, s, lt, d) {
+    animHead(c.words, lt);
+    const kin = eBack(prog(lt, 0.1, 0.45));
+    const kz = eInOut(prog(lt, d - 1.0, 0.85));
+    const R = lerp(260, 1400, kz) * kin, cx = 540, cy = 960;
+    Object.assign(c.disk.style, { width: 2 * R + "px", height: 2 * R + "px", left: cx - R + "px", top: cy - R + "px" });
+    c.ring.style.transform = `rotate(${lt * 20}deg) scale(${lerp(0.75, 2.6, kz) * kin})`; c.ring.style.opacity = 1 - kz;
+    const ka = eBack(prog(lt, 0.3, 0.4)); c.arch.style.left = cx - 150 + "px"; c.arch.style.top = cy - 190 + "px";
+    c.arch.style.transform = `scale(${ka * lerp(1, 1.5, kz)})`;
+    const g = lerp(430, 470, Math.sin(lt * 3) * 0.5 + 0.5);
+    c.corners.forEach(q => { q.style.left = cx + q.dataset.x * -g - 35 + "px"; q.style.top = cy + q.dataset.y * -g - 35 + "px"; q.style.opacity = 1 - kz; });
+    c.z.textContent = "Z " + String(Math.round(lerp(100, 2400, kz) + lt * 37)).padStart(4, "0");
+    c.dot.style.opacity = Math.floor(lt * 2.5) % 2 ? 0.2 : 1;
+    c.rec.style.opacity = 1 - kz;
+    const kl = eOut(prog(lt, 0.6, 0.3)); c.lab.style.opacity = kl * (1 - kz);
+  },
+  events(s, c, d) { return [["pop", 0.3], ["rise", d - 1.0], ["whoosh", d - 0.45]]; }
+};
+
+TYPES.counter = { // number runs to a target; optional struck-out old number
+  build(el, s) {
+    const c = { words: buildHead(el, s.head) };
+    const cen = h("div", "center"); el.appendChild(cen);
+    if (s.strike != null) { c.st = h("div", "strike", String(s.strike)); cen.appendChild(c.st); }
+    c.n = h("div", "num"); cen.appendChild(c.n);
+    c.lab = h("div", "sublabel", s.label || ""); cen.appendChild(c.lab);
+    const bar = h("div", "bar"); cen.appendChild(bar);
+    c.seg = Array.from({ length: 24 }, () => { const i = h("i"); bar.appendChild(i); return i; });
+    return c;
+  },
+  update(c, s, lt, d) {
+    animHead(c.words, lt);
+    const t0 = 0.3, dur = Math.min(1.6, d - t0 - 0.6);
+    if (c.st) { c.st.style.setProperty("--k", eOut(prog(lt, 0.15, 0.3))); c.st.style.transform = `translateY(${-eOut(prog(lt, t0, 0.4)) * 20}px)`; }
+    const k = eOut(prog(lt, t0, dur));
+    const v = lerp(s.from || 0, s.to, k), dec = s.decimals || 0;
+    c.n.textContent = v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + (s.suffix || "");
+    const land = prog(lt, t0 + dur, 0.25); c.n.style.transform = `scale(${1 + 0.12 * Math.sin(land * Math.PI)})`;
+    c.n.style.color = land > 0 ? "var(--orange)" : "";
+    c.seg.forEach((x, i) => x.classList.toggle("on", i < Math.round(k * c.seg.length)));
+    c.lab.style.opacity = eOut(prog(lt, 0.4, 0.3));
+  },
+  events(s, c, d) { const t0 = 0.3, dur = Math.min(1.6, d - t0 - 0.6); const ev = [["rise", t0]]; for (let i = 0; i < 10; i++) ev.push(["tick", t0 + dur * eOutInv(i / 10)]); ev.push(["hit", t0 + dur]); return ev; }
+};
+const eOutInv = y => 1 - Math.cbrt(1 - y);
+
+TYPES.chapter = { // "02 / القص" interstitial
+  build(el, s) {
+    const cen = h("div", "center"); el.appendChild(cen);
+    const c = { sm: h("div", "chaplbl", s.kicker || "حركة"), n: h("div", "chapnum", s.num), l: h("div", "chaplbl", s.label || ""), u: h("div", "uline") };
+    c.sm.style.cssText = "font-size:34px;opacity:.6"; [c.sm, c.n, c.l, c.u].forEach(x => cen.appendChild(x)); return c;
+  },
+  update(c, s, lt) {
+    const k = eBack(prog(lt, 0.05, 0.4)); c.n.style.transform = `scale(${k})`;
+    c.l.style.opacity = eOut(prog(lt, 0.25, 0.3)); c.u.style.transform = `scaleX(${eOut(prog(lt, 0.3, 0.4))})`;
+  },
+  events() { return [["pop", 0.05]]; }
+};
+
+TYPES.outro = { // logo animation + handle + pills
+  build(el, s) {
+    const cen = h("div", "center"); el.appendChild(cen);
+    const c = { img: h("img", "logo"), hd: h("div", "handle", s.handle || BRAND.handle), pills: [] };
+    cen.appendChild(c.img); cen.appendChild(c.hd);
+    const row = h("div", "pills"); cen.appendChild(row);
+    (s.pills || []).forEach((p, i) => { const x = h("div", "pill" + (i === (s.pills.length - 1) ? " on" : ""), p); row.appendChild(x); c.pills.push(x); });
+    return c;
+  },
+  update(c, s, lt, d) {
+    const f = clamp(Math.floor(lt * 30) + 1, 1, LOGO.length); c.img.src = LOGO[f - 1].src;
+    const kh = eOut(prog(lt, 1.2, 0.4)); c.hd.style.opacity = kh; c.hd.style.transform = `translateY(${(1 - kh) * 30}px)`;
+    c.pills.forEach((p, i) => { const k = eBack(prog(lt, 1.5 + i * 0.12, 0.35)); p.style.transform = `scale(${k})`; });
+  },
+  events(s, c) { return [["hit", 0.25], ["tick", 1.2], ...c.pills.map((_, i) => ["pop", 1.5 + i * 0.12])]; }
+};
+
+/* ===== timeline ===== */
+let LOGO = [], SC = [], TOTAL = 0;
+function header(el, s, idx, n, theme) {
+  if (s.type === "outro") return;
+  const hd = h("div", "hdr"); el.appendChild(hd);
+  hd.appendChild(h("div", "lbl", `${String(idx + 1).padStart(2, "0")} · ${s.tag || ""}`));
+  const ds = h("div", "dashes"); hd.appendChild(ds);
+  for (let i = 0; i < n; i++) { const x = h("i"); if (i === idx) x.className = "on"; ds.appendChild(x); }
+  el.appendChild(h("div", "side mono", BRAND.handle));
+}
+async function setup(script) {
+  if (script.handle) BRAND.handle = script.handle;
+  LOGO = await Promise.all(Array.from({ length: 90 }, (_, i) => new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(im); im.src = `assets/logo-frames/${String(i + 1).padStart(3, "0")}.jpg`; })));
+  await document.fonts.load("800 100px Baloo"); await document.fonts.load("400 100px Baloo"); await document.fonts.ready;
+  const stage = document.getElementById("stage");
+  const counted = script.scenes.filter(s => s.type !== "outro" && s.type !== "chapter").length;
+  let t = 0, idx = 0;
+  for (const s of script.scenes) {
+    const el = h("div", "scene " + (s.theme || (s.type === "outro" ? "ink" : "light"))); stage.appendChild(el);
+    const counts = s.type !== "outro" && s.type !== "chapter";
+    header(el, s, counts ? idx : Math.max(0, idx - 1), counted, s.theme);
+    const c = TYPES[s.type].build(el, s);
+    el.appendChild(h("div", "edge"));
+    SC.push({ s, el, c, start: t, dur: s.dur, edge: el.lastChild });
+    t += s.dur; if (counts) idx++;
+  }
+  TOTAL = t;
+}
+function seek(t) {
+  SC.forEach((x, i) => {
+    const lt = t - x.start, next = SC[i + 1];
+    const visible = lt >= 0 && (!next || lt < x.dur + TR);
+    x.el.style.visibility = visible ? "visible" : "hidden";
+    if (!visible) return;
+    // incoming slide (RTL reading: new card enters from the left)
+    const kin = i === 0 ? 1 : eInOut(prog(lt, 0, TR));
+    const kout = next ? eInOut(prog(lt, x.dur, TR)) : 0;
+    x.el.style.transform = `translateX(${-(1 - kin) * 1080 + kout * 320}px)`;
+    x.el.style.zIndex = i;
+    x.el.style.filter = kout > 0 ? `brightness(${1 - kout * 0.45})` : "";
+    x.edge.style.left = "auto"; x.edge.style.right = "-8px"; x.edge.style.opacity = kin < 1 ? 1 : 0;
+    TYPES[x.s.type].update(x.c, x.s, Math.min(lt, x.dur + TR), x.dur);
+  });
+}
+function events() {
+  const ev = [];
+  SC.forEach((x, i) => { if (i) ev.push(["whoosh", x.start - 0.05]);
+    (TYPES[x.s.type].events?.(x.s, x.c, x.dur) || []).forEach(([k, at]) => ev.push([k, +(x.start + at).toFixed(3)])); });
+  return ev.filter(e => e[1] >= 0 && e[1] < TOTAL);
+}
+window.JL = { setup, seek, events, total: () => TOTAL };
+</script>
+</body>
+</html>
