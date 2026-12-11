@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>كوخ روزا: قروب أمهات عالي</title>
+<style>
+@font-face{font-family:Baloo;src:url(fonts/BalooBhaijaan2.ttf);font-weight:400 800}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#E9F4F2}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Baloo,sans-serif;color:#0F5C63;direction:rtl}
+.abs{position:absolute}.c{position:absolute;left:0;right:0;text-align:center}
+#bg{position:absolute;inset:0;background:#E9F4F2;background-image:radial-gradient(rgba(15,92,99,.08) 3px,transparent 3px);background-size:60px 60px}
+#night{position:absolute;inset:0;background:#0B3F45;opacity:0}
+#top{position:absolute;left:0;right:0;top:0;height:250px;background:#0F5C63;color:#FFF9F2;display:flex;align-items:center;padding:60px 44px 0;gap:28px;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+#top .av{width:124px;height:124px;border-radius:50%;background:#FFF9F2;overflow:hidden;flex:none}
+#top .av img{width:100%;height:100%}
+#title{font-size:58px;font-weight:800;line-height:1.1}
+#sub{font-size:38px;opacity:.85;height:46px}
+#badge{position:absolute;left:44px;top:110px;background:#E0796D;color:#fff;font-weight:800;font-size:40px;border-radius:40px;padding:4px 22px;direction:ltr}
+#list{position:absolute;left:0;right:0;bottom:215px;display:flex;flex-direction:column;justify-content:flex-end;z-index:2}
+.w{overflow:visible;position:relative;flex:none}
+.m{position:absolute;bottom:0;max-width:780px;padding:20px 34px 26px;border-radius:44px;font-size:52px;font-weight:700;line-height:1.35;box-shadow:0 6px 0 rgba(15,92,99,.12)}
+.home{right:44px;background:#fff;border-top-right-radius:10px;transform-origin:100% 0}
+.out{left:44px;background:#FDE3DE;border-top-left-radius:10px;transform-origin:0 0}
+.mid{left:50%;transform-origin:50% 50%;background:#FFF3C4;border-radius:30px;font-size:46px;text-align:center;white-space:nowrap;padding:16px 40px}
+.n{font-size:36px;font-weight:800;display:block;margin-bottom:2px}
+.home .n{color:#0F5C63}.out .n{color:#E0796D}
+.ph{display:block;height:430px;width:360px;object-fit:contain;border-radius:30px;margin:6px 0 10px}
+.home .ph{background:#BFE3E0}.out .ph{background:#F8D5CF}
+.hero{display:inline-block;font-weight:800;font-size:96px;line-height:1;vertical-align:-6px}
+.home .hero{color:#0F5C63}.out .hero{color:#E0796D}
+.tm{font-size:30px;opacity:.5;margin-right:14px;font-weight:700}
+#bar{position:absolute;left:0;right:0;bottom:0;height:200px;background:#fff;display:flex;align-items:center;padding:0 40px 30px;gap:24px;z-index:5}
+#inp{flex:1;height:110px;border-radius:60px;background:#F1F1F1;font-size:44px;color:#999;display:flex;align-items:center;padding:0 40px}
+#snd{width:110px;height:110px;border-radius:50%;background:#0F5C63;color:#fff;font-size:54px;display:flex;align-items:center;justify-content:center}
+.poll .opt{margin-top:18px;position:relative;border-radius:24px;background:#EEF6F5;height:96px;overflow:hidden;width:640px}
+.poll .fill{position:absolute;right:0;top:0;bottom:0;border-radius:24px}
+.poll .lb{position:absolute;right:26px;top:14px;font-size:50px;font-weight:800}
+.poll .pc{position:absolute;left:26px;top:14px;font-size:46px;font-weight:800;direction:ltr}
+#fx{position:absolute;inset:0;z-index:6;pointer-events:none}
+#end{position:absolute;inset:0;z-index:8;opacity:0}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div id="bg"></div><div id="night"></div>
+ <div id="top"><div class="av"><img src="img/logo.png"></div><div><div id="title">قروب أمهات عالي 🌸</div><div id="sub"></div></div><div id="badge">+99</div></div>
+ <div id="list"></div>
+ <div id="bar"><div id="inp">اكتبي رسالة…</div><div id="snd">➤</div></div>
+ <div id="fx"></div>
+ <div id="end"></div>
+</div>
+<script>
+const TEAL='#0F5C63',PEACH='#F2A9A0',MINT='#BFE3E0',CREAM='#FFF9F2',CORAL='#E0796D';
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), lin=(t,a,b)=>cl((t-a)/(b-a));
+const eOut=x=>1-Math.pow(1-x,3), eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack=x=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eEl=x=>x<=0?0:x>=1?1:Math.pow(2,-9*x)*Math.sin((x*10-.75)*2*Math.PI/3)+1;
+const NAME={home:'أم سارة 🌙',out:'أم حمد ☀️',mid:''};
+// one message per voice line; {h} marks the one word that moves with its meaning
+const MSG={
+ l01:{side:'mid',html:'⚡ هالسؤال {h} الأمهات نصين!',hero:'قسم',fx:'split'},
+ l02:{html:'هذي {h} 😴',hero:'بيجامة!',fx:'zzz'},
+ l03:{html:'لا! هذا طقم {h} 🛍️',hero:'طلعة!',fx:'pop'},
+ l04:{img:'kid2',html:'قطن تركي ناعم، {h} فيه وهو مرتاح 😌',hero:'ينام',fx:'sleep'},
+ l05:{img:'kid1',html:'ينام؟ بهالألوان؟ هذا {h} فيه المول!',hero:'يطلع',fx:'up'},
+ l06:{img:'kid3',html:'والبنطلون مريح {h}',hero:'ويتمدد',fx:'stretch'},
+ l07:{img:'kid4',html:'والرسمة {h} في الصور! ✨',hero:'تلمع',fx:'shine'},
+ l08:{html:'{h}',hero:'بيجامة!',fx:'slam'},
+ l09:{html:'{h}',hero:'طقم!',fx:'slam'},
+ l10:{html:'طيب… كم {h}',hero:'سعره؟',fx:'wobble'},
+ l11:{html:'٣ دينار {h} 😍',hero:'بس!',fx:'price'},
+ l12:{html:'يعني بيجامة {h} 🌙',hero:'بالليل',fx:'night'},
+ l13:{html:'وطقم في {h} ☀️',hero:'الصبح',fx:'sun'},
+ l14:{poll:1,html:'وإنتي؟ مع أي فريق؟ قولي لنا في {h} 👇',hero:'الكومنت',fx:'poll'}
+};
+let CUES,END,TOTAL; const L=document.getElementById('list'), FX=document.getElementById('fx'), EN=document.getElementById('end');
+const items=[];
+function hTime(c){const m=MSG[c.id];const i=Math.max(0,c.text.indexOf(m.hero.replace(/[!؟]/g,'').replace(/^و/,'')));return c.start+(c.end-c.start)*(i/c.text.length)*0.9}
+function build(){
+  // opening message (on screen from the first frame): the photo + the question
+  const first={id:'l00',side:'out',name:'أم نورة 🌸',start:-1,html:`<img class="ph" src="img/kids-group.png" style="width:640px;height:430px">بيجامة… ولا طقم طلعة؟ 🤔`};
+  const all=[first,...CUES.map(c=>({...c,...MSG[c.id],side:MSG[c.id].side||c.team}))];
+  all.forEach((d,i)=>{
+    const w=document.createElement('div');w.className='w';
+    const m=document.createElement('div');m.className='m '+d.side+(d.poll?' poll':'');
+    let inner=(d.side!=='mid'?`<span class="n">${d.name||NAME[d.side]}</span>`:'');
+    if(d.img) inner+=`<img class="ph" src="img/${d.img}.png">`;
+    inner+=d.html.replace('{h}',`<span class="hero">${d.hero||''}</span>`);
+    if(d.poll) inner=`<span class="n">${NAME.home}</span><div style="font-size:56px;font-weight:800">📊 مع أي فريق؟</div><div class="opt"><div class="fill" style="background:${MINT}"></div><div class="lb">🌙 فريق البيت</div><div class="pc">0%</div></div><div class="opt"><div class="fill" style="background:${PEACH}"></div><div class="lb">☀️ فريق الطلعة</div><div class="pc">0%</div></div><div style="margin-top:16px">${d.html.replace('{h}',`<span class="hero">${d.hero}</span>`)}</div>`;
+    if(d.side!=='mid') inner+=`<span class="tm">٩:${String(41+Math.floor(i/3)).padStart(2,'0')}</span>`;
+    m.innerHTML=inner; w.appendChild(m); L.appendChild(w);
+    m.style.position='relative'; const H=m.offsetHeight+22; m.style.position='';
+    items.push({d,w,m,H,hero:m.querySelector('.hero'),fills:[...m.querySelectorAll('.fill')],pcs:[...m.querySelectorAll('.pc')]});
+  });
+}
+const star=(x,y,s,col,rot=0,op=1)=>`<svg style="position:absolute;left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;opacity:${op};transform:rotate(${rot}deg)" viewBox="-10 -10 20 20"><path d="M0-10Q1.2-1.2 10 0Q1.2 1.2 0 10Q-1.2 1.2-10 0Q-1.2-1.2 0-10Z" fill="${col}"/></svg>`;
+const heart=(x,y,s,col,op=1)=>`<svg style="position:absolute;left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;opacity:${op}" viewBox="0 0 24 22"><path d="M12 21C5 15 0 11 0 6a6 6 0 0 1 12-1 6 6 0 0 1 12 1c0 5-5 9-12 15z" fill="${col}"/></svg>`;
+
+function render(t){
+  if(!CUES) return;
+  let fx='';
+  let ci=-1; for(let i=0;i<CUES.length;i++) if(t>=CUES[i].start-0.05) ci=i;
+  const next=CUES[Math.min(ci+1,CUES.length-1)];
+  // header: who is typing
+  const typing=CUES.find(c=>t>=c.start-0.45&&t<c.end);
+  document.getElementById('sub').textContent=typing&&MSG[typing.id].side!=='mid'?NAME[typing.team].replace(/ .+/,'')+' '+NAME[typing.team].split(' ')[1]+' تكتب…':'أم سارة، أم حمد، أم نورة و٢٤٠ عضو';
+  document.getElementById('badge').style.transform=`scale(${1+0.15*Math.abs(Math.sin(t*5))})`;
+  // night (l12) and back to day (l13)
+  let night=0; const c12=CUES.find(c=>c.id==='l12'),c13=CUES.find(c=>c.id==='l13');
+  night=eIO(lin(t,hTime(c12)-0.1,hTime(c12)+0.4))*(1-eIO(lin(t,hTime(c13)-0.1,hTime(c13)+0.4)));
+  document.getElementById('night').style.opacity=.9*night;
+  if(night>0){for(let i=0;i<14;i++){const x=(i*173)%1000+40,y=(i*331)%1100+300;fx+=star(x,y,18+(i%3)*10,'#FFF3C4',i*20,night*(.5+.5*Math.sin(t*4+i)))}}
+  // messages
+  items.forEach((it,i)=>{
+    const d=it.d; const st=d.start<0?-1:d.start;
+    const k=d.start<0?1:eOut(lin(t,st-0.02,st+0.22));
+    if(k<=0){it.w.style.display='none';return}
+    it.w.style.display='block'; it.w.style.height=(it.H*k)+'px';
+    const pop=d.start<0?eBack(lin(t,0,0.3)):eBack(lin(t,st-0.02,st+0.28));
+    const base=d.side==='mid'?'translateX(-50%) ':'';
+    let shake=0; if(d.fx==='slam'){const a=t-st;shake=a>0?Math.sin(a*60)*16*cl(1-a/0.35):0}
+    it.m.style.transform=base+`translateX(${shake}px) scale(${.6+.4*pop})`; it.m.style.opacity=cl(pop*1.5);
+    if(!it.hero) return;
+    const ht=d.start<0?0:hTime(d), a=t-ht, k5=cl(a/0.5); const h=it.hero; let s='';
+    switch(d.fx){
+      case 'split':h.style.cssText=`font-size:60px;color:${CORAL};vertical-align:0`;break;
+      case 'zzz':s=`transform:rotate(${a>0?-6+Math.sin(t*3)*3:0}deg) scale(${a>0?eBack(k5):1})`;break;
+      case 'pop':s=`transform:scale(${a>0?eEl(k5):1}) rotate(${a>0?(1-k5)*-12:0}deg)`;break;
+      case 'sleep':{const p=eIO(cl(a/0.55));s=`transform-origin:20% 90%;transform:rotate(${p*-16+Math.sin(t*2.5)*3*p}deg) scaleY(${1-0.12*p}) translateY(${p*10}px)`;break;}
+      case 'up':{let y=0; if(a>0&&a<0.22)y=-eOut(a/0.22)*900; else if(a>=0.22&&a<0.32)y=-900; else if(a>=0.32)y=-900*(1-eBack(cl((a-0.32)/0.4)));s=`transform:translateY(${y}px)`;break;}
+      case 'stretch':{const p=a<0?0:eEl(cl(a/0.6));s=`transform-origin:100% 50%;transform:scaleX(${1+0.7*p}) scaleY(${1-0.1*p})`;break;}
+      case 'shine':{const sw=cl(a/0.5)*100;s=`background:linear-gradient(100deg,${CORAL} ${sw-15}%,#FFF6D6 ${sw}%,${CORAL} ${sw+15}%);-webkit-background-clip:text;background-clip:text;color:transparent`;
+        if(a>0&&a<0.12) fx+=`<div style="position:absolute;inset:0;background:#fff;opacity:${1-a/0.12}"></div>`;break;}
+      case 'slam':s=`transform:scale(${a>0?1+0.6*(1-eBack(cl(a/0.3))):1})`;h.style.fontSize='130px';break;
+      case 'wobble':s=`transform:rotate(${a>0?Math.sin(a*22)*12*cl(1-a/0.7):0}deg)`;break;
+      case 'price':s=`transform:scale(${a>0?1+0.7*(1-eBack(cl(a/0.35))):1}) rotate(-6deg)`;break;
+      case 'night':s=`transform:translateY(${a>0?(1-eOut(k5))*30:0}px);color:${a>0?'#0B3F45':TEAL}`;break;
+      case 'sun':s=`transform:translateY(${a>0?(1-eBack(k5))*60:0}px)`;break;
+      case 'poll':{s=`transform:scale(${a>0?eBack(k5):1})`;const v=eOut(lin(t,st+0.4,st+2.2));
+        const pa=Math.round(52*v),pb=Math.round(48*v);
+        it.fills[0].style.width=(pa*0.95)+'%';it.fills[1].style.width=(pb*0.95)+'%';it.pcs[0].textContent=pa+'%';it.pcs[1].textContent=pb+'%';break;}
+    }
+    if(d.fx!=='split') h.style.cssText=s;
+    // little extras around the moving word
+    if(a>0&&a<1.6&&!['split','poll'].includes(d.fx)){const r=h.getBoundingClientRect();
+      if(d.fx==='zzz'||d.fx==='sleep'){for(let j=0;j<3;j++){const p=((t*0.9+j/3)%1);fx+=`<div style="position:absolute;left:${r.left-30-p*50}px;top:${r.top-p*120}px;font-size:${40+j*14}px;font-weight:800;color:${TEAL};opacity:${1-p}">z</div>`}}
+      if(d.fx==='shine'||d.fx==='pop'){[[r.left-30,r.top],[r.right+20,r.top+20],[r.left+r.width/2,r.top-40]].forEach(([x,y],j)=>{fx+=star(x,y,34+24*Math.abs(Math.sin(t*6+j)),'#F7B267',t*60,cl(1.5-a))})}
+      if(d.fx==='price'){[[r.left-40,r.top],[r.right+30,r.bottom]].forEach(([x,y],j)=>{fx+=heart(x,y+Math.sin(t*4+j)*8,56,CORAL,cl(1.6-a))})}
+      if(d.fx==='sun'){fx+=`<div style="position:absolute;left:${r.left-110}px;top:${r.top-20}px;font-size:90px;transform:rotate(${t*60}deg)">☀️</div>`}
+    }
+  });
+  // HOOK: from frame 1, the question over the chat; "قسم" cracks in two on the word
+  { const c1=CUES[0], hk=hTime(c1), out=lin(t,c1.end+0.05,c1.end+0.4);
+    if(out<1){ const p=eOut(lin(t,hk,hk+0.45)); const o=1-out; const sc=1-0.3*eIO(out);
+      fx+=`<div style="position:absolute;inset:0;background:rgba(255,249,242,${.78*o})"></div>`;
+      fx+=`<div style="position:absolute;left:0;right:0;top:520px;text-align:center;opacity:${o};transform:scale(${sc}) translateY(${-out*300}px)">
+        <div style="font-size:80px;font-weight:800;color:${TEAL}">هالسؤال</div>
+        <div style="position:relative;height:330px">
+          <div style="position:absolute;left:0;right:0;font-size:300px;font-weight:800;line-height:1.1;color:${CORAL};clip-path:inset(0 50% 0 0);transform:translate(${-p*70}px,${p*10}px) rotate(${-p*9}deg)">قسم</div>
+          <div style="position:absolute;left:0;right:0;font-size:300px;font-weight:800;line-height:1.1;color:${TEAL};clip-path:inset(0 0 0 50%);transform:translate(${p*70}px,${-p*8}px) rotate(${p*9}deg)">قسم</div>
+          <svg style="position:absolute;left:520px;top:20px;opacity:${p}" width="40" height="300" viewBox="0 0 40 300"><path d="M20 0 L8 50 L32 100 L8 150 L32 200 L8 250 L20 300" stroke="${TEAL}" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${300*p} 400"/></svg>
+        </div>
+        <div style="font-size:80px;font-weight:800;color:${TEAL};opacity:${t>c1.start+(c1.end-c1.start)*0.6?1:.25}">الأمهات نصين!</div>
+        <div style="margin-top:40px"><span style="display:inline-block;background:${TEAL};color:${CREAM};border-radius:999px;padding:12px 44px;font-size:62px;font-weight:800">بيجامة… ولا طقم طلعة؟</span></div>
+      </div>`; } }
+  // end card: notification from the shop, then logo + line
+  const ek=lin(t,END-0.1,END+0.45);
+  if(ek>0){
+    const k=eBack(lin(t,END,END+0.55)), k2=eOut(lin(t,END+0.4,END+0.9)), k3=eOut(lin(t,END+0.8,END+1.3));
+    EN.style.opacity=ek;
+    EN.innerHTML=`<div style="position:absolute;inset:0;background:${CREAM}"></div>
+    <div style="position:absolute;left:-200px;top:300px;width:1480px;height:1480px;border-radius:50%;background:${MINT};opacity:.45"></div>
+    <div style="position:absolute;left:280px;top:330px;width:520px;height:520px;border-radius:50%;background:${CREAM};box-shadow:0 0 0 14px ${PEACH},0 24px 50px rgba(15,92,99,.2);transform:scale(${k}) rotate(${(1-k)*-30}deg);overflow:hidden"><img src="img/logo.png" style="width:100%;height:100%"></div>
+    <div class="c" style="top:930px;font-size:84px;font-weight:800;color:${TEAL};opacity:${k2};transform:translateY(${(1-k2)*40}px)">راحة تدوم مع طفلك</div>
+    <div class="c" style="top:1060px;opacity:${k2}"><span style="display:inline-block;border-radius:999px;padding:14px 46px;font-weight:800;background:${PEACH};color:${TEAL};font-size:52px">أطقم قطن تركية · من ٢ إلى ٥ سنين</span></div>
+    <div class="c" style="top:1200px;opacity:${k3};transform:scale(${.8+.2*k3})"><span style="display:inline-block;border-radius:999px;padding:14px 46px;font-weight:800;background:${CORAL};color:${CREAM};font-size:70px">بـ ٣ دينار بس</span></div>
+    <div class="c" style="top:1370px;font-size:52px;font-weight:800;color:${TEAL};opacity:${k3}">عالي · واتساب 36660824</div>
+    <div class="c" style="top:1450px;font-size:44px;font-weight:700;color:${TEAL};opacity:${k3*.8};direction:ltr">@rozahut.bh</div>`;
+  } else EN.style.opacity=0;
+  FX.innerHTML=fx;
+}
+window.setT=t=>render(t);
+window.ready=fetch('cues.json').then(r=>r.json()).then(async d=>{CUES=d.cues;END=d.endcard;TOTAL=d.total;
+  await Promise.all(['kids-group','kid1','kid2','kid3','kid4','logo'].map(n=>new Promise(r=>{const i=new Image();i.onload=r;i.onerror=r;i.src='img/'+n+'.png'})));
+  await document.fonts.load('800 60px Baloo');await document.fonts.ready;build();render(0);return TOTAL});
+if(!navigator.webdriver){window.ready.then(()=>{const t0=performance.now();(function loop(){render(((performance.now()-t0)/1000)%TOTAL);requestAnimationFrame(loop)})()})}
+</script>
+</body>
+</html>
