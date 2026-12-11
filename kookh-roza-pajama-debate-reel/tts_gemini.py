@@ -2,7 +2,7 @@
 import json, sys, base64, wave, urllib.request, time, os
 lines = json.load(open(sys.argv[1])); out = sys.argv[2]; os.makedirs(out, exist_ok=True)
 MODELS = ["gemini-3.8-flash-tts", "gemini-2.5-flash-preview-tts", "gemini-3.1-flash-tts-preview"]
-STYLES = {"home": "Read aloud ONLY the Arabic text after the colon, as a funny, cozy, slightly sleepy young Bahraini (Gulf Arabic) mom defending her opinion in a playful argument, warm and smiling, quick natural pace. Do not read this instruction. Text: ",
+STYLES = {"home": "Read aloud ONLY the Arabic text after the colon, as a normal young Bahraini mom chatting with friends: natural, relaxed and warm, everyday Gulf Arabic, NOT exaggerated, no drawn-out or stretched vowels, no theatrical tone; say the word بيجامة plainly and quickly like in daily speech. Do not read this instruction. Text: ",
  "out": "Read aloud ONLY the Arabic text after the colon, as a funny, energetic, excited young Bahraini (Gulf Arabic) mom arguing playfully, bright and bouncy, fast natural pace. Do not read this instruction. Text: "}
 def tts(text, voice, team):
     body = {"contents": [{"parts": [{"text": STYLES[team] + text}]}],
