@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>كوخ روزا: بيجامة ولا طقم طلعة؟</title>
+<style>
+@font-face{font-family:Baloo;src:url(fonts/BalooBhaijaan2.ttf);font-weight:400 800}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#FFF9F2}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Baloo,sans-serif;color:#0F5C63;direction:rtl}
+.abs{position:absolute}
+.c{position:absolute;left:0;right:0;text-align:center}
+.pill{display:inline-block;border-radius:999px;padding:14px 46px;font-weight:800}
+.card{position:absolute;border-radius:56px;overflow:hidden;box-shadow:0 18px 40px rgba(15,92,99,.18)}
+.tag{display:inline-block;padding:0 18px;margin:0 6px;border-radius:18px;transform:rotate(-2deg)}
+.faint{opacity:.28}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+const TEAL='#0F5C63',PEACH='#F2A9A0',MINT='#BFE3E0',MINT2='#A9D9D6',CREAM='#FFF9F2',CORAL='#E0796D';
+let CUES=null, END=0, TOTAL=0;
+const S=document.getElementById('stage');
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lin=(t,a,b)=>cl((t-a)/(b-a));
+const eOut=x=>1-Math.pow(1-x,3);
+const eIO=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eBack=x=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eEl=x=>x<=0?0:x>=1?1:Math.pow(2,-9*x)*Math.sin((x*10-.75)*2*Math.PI/3)+1;
+const mix=(a,b,k)=>a+(b-a)*k;
+
+// --- scenes: hero word + its motion (one word per sentence) ---
+const SC={
+ l01:{hero:'قسم',fx:'split'},
+ l02:{hero:'بيجامة!',fx:'zzz',big:1},
+ l03:{hero:'طقم طلعة!',fx:'pop',big:1},
+ l04:{hero:'ينام',fx:'sleep',img:'kid2'},
+ l05:{hero:'يطلع',fx:'up',img:'kid1'},
+ l06:{hero:'يتمدد',fx:'stretch',img:'kid3'},
+ l07:{hero:'تلمع',fx:'shine',img:'kid4'},
+ l08:{hero:'بيجامة!',fx:'slamR',big:1},
+ l09:{hero:'طقم!',fx:'slamL',big:1},
+ l10:{hero:'سعره',fx:'wobble'},
+ l11:{hero:'بس!',fx:'price'},
+ l12:{hero:'بالليل',fx:'night'},
+ l13:{hero:'الصبح',fx:'sun'},
+ l14:{hero:'الكومنت',fx:'vote'}
+};
+
+function heroTime(c){ // when the hero word is spoken (proportional to its place in the line)
+  const h=SC[c.id].hero.replace('!',''); const i=Math.max(0,c.text.indexOf(h));
+  return c.start+(c.end-c.start)*(i/c.text.length)*0.92;
+}
+
+const star=(x,y,s,col,rot=0,op=1)=>`<svg class="abs" style="left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;opacity:${op};transform:rotate(${rot}deg)" viewBox="-10 -10 20 20"><path d="M0-10Q1.2-1.2 10 0Q1.2 1.2 0 10Q-1.2 1.2-10 0Q-1.2-1.2 0-10Z" fill="${col}"/></svg>`;
+const heart=(x,y,s,col,op=1)=>`<svg class="abs" style="left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;opacity:${op}" viewBox="0 0 24 22"><path d="M12 21C5 15 0 11 0 6a6 6 0 0 1 12-1 6 6 0 0 1 12 1c0 5-5 9-12 15z" fill="${col}"/></svg>`;
+const moon=(x,y,s,col,op=1)=>`<svg class="abs" style="left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;opacity:${op}" viewBox="0 0 24 24"><path d="M15 2a10 10 0 1 0 7 15A9 9 0 0 1 15 2z" fill="${col}"/></svg>`;
+const sun=(x,y,s,col,op=1,rot=0)=>`<svg class="abs" style="left:${x-s/2}px;top:${y-s/2}px;width:${s}px;height:${s}px;opacity:${op};transform:rotate(${rot}deg)" viewBox="-12 -12 24 24"><circle r="5.5" fill="${col}"/>${[0,45,90,135,180,225,270,315].map(a=>`<rect x="-1" y="-11.5" width="2" height="4" rx="1" fill="${col}" transform="rotate(${a})"/>`).join('')}</svg>`;
+
+function smallLine(c,t,color,hl){ // sentence revealed word by word, hero word tagged
+  const words=c.text.split(' '); const n=words.length; const h=SC[c.id].hero.replace('!','');
+  return words.map((w,i)=>{
+    const wt=c.start+(c.end-c.start)*(i/n)*0.92; const on=t>=wt-0.05;
+    const isH=w.replace(/[!،.؟?]/g,'').includes(h) && h.length>1;
+    const st=isH?`background:${hl};color:${CREAM}`:'';
+    return `<span class="${isH?'tag':''}" style="${st};opacity:${on?1:.25};transition:none">${w}</span>`;
+  }).join(' ');
+}
+
+function render(t){
+  if(!CUES) return;
+  let h='';
+  // current cue (scene holds until next cue begins)
+  let ci=0; for(let i=0;i<CUES.length;i++) if(t>=CUES[i].start-0.12) ci=i;
+  const c=CUES[ci], sc=SC[c.id], ht=heroTime(c), hk=t-ht; // hk: seconds since hero word
+  const sceneIn=lin(t,c.start-0.12,c.start+0.18);
+  const endK=lin(t,END-0.1,END+0.45);
+
+  // ---------- background ----------
+  const splitT=heroTime(CUES[0]);
+  const split=eOut(lin(t,splitT,splitT+0.45));
+  let night=0; if(c.id==='l12') night=eIO(lin(t,heroTime(c)-0.1,heroTime(c)+0.4)); if(c.id==='l13') night=1-eIO(lin(t,heroTime(c)-0.1,heroTime(c)+0.45));
+  h+=`<div class="abs" style="inset:0;background:${CREAM}"></div>`;
+  // two halves: right = team home (mint), left = team out (peach); zigzag crack in the middle
+  const gapX=split*0; const zz=Array.from({length:21},(_,i)=>`${540+(i%2?22:-22)*split}px ${i*96}px`).join(',');
+  h+=`<div class="abs" style="inset:0;background:${MINT};opacity:${.55*split};clip-path:polygon(1080px 0,${zz},1080px 1920px)"></div>`;
+  h+=`<div class="abs" style="inset:0;background:${PEACH};opacity:${.45*split};clip-path:polygon(0 0,${zz},0 1920px)"></div>`;
+  // soft dots/stars on the bg
+  [[120,300,34],[960,420,28],[90,1180,24],[985,1240,30],[160,1700,26],[930,1760,22]].forEach(([x,y,s],i)=>{h+=star(x,y+Math.sin(t*1.6+i)*8,s,i%2?TEAL:CORAL,t*20+i*30,.35)});
+  // night overlay
+  if(night>0){h+=`<div class="abs" style="inset:0;background:#0B3F45;opacity:${.93*night}"></div>`;
+    for(let i=0;i<14;i++){const x=(i*173)%1000+40,y=(i*331)%900+180;h+=star(x,y,18+(i%3)*10,'#FFF3C4',i*20,night*(.5+.5*Math.sin(t*4+i)))}
+    h+=moon(820,330-60*(1-night),190,'#FFE6A8',night);}
+  if(c.id==='l13'){const k=eBack(lin(t,heroTime(c),heroTime(c)+0.55));h+=sun(540,mix(900,330,k),260,'#F7B267',k,t*30)}
+
+  // ---------- header: the question + team badges ----------
+  const hdr=1;
+  h+=`<div class="c" style="top:${120}px;transform:scale(${hdr});opacity:${(1-endK)}"><span class="pill" style="background:${TEAL};color:${CREAM};font-size:64px;box-shadow:0 10px 0 ${MINT2}">بيجامة… ولا طقم طلعة؟</span></div>`;
+  const bdg=eBack(lin(t,2.6,3.0))*(1-endK);
+  const act=CUES[ci].team; const pulse=1+0.06*Math.sin(t*10);
+  const hb=(act==='home'&&t>3)?1.12*pulse:1, ob=(act==='out'&&t>3)?1.12*pulse:1;
+  h+=`<div class="abs" style="right:70px;top:270px;transform:scale(${bdg*hb});transform-origin:right center"><span class="pill" style="background:${CREAM};border:6px solid ${TEAL};color:${TEAL};font-size:46px;padding:8px 30px 8px 70px;position:relative">فريق البيت${moon(30,38,52,TEAL)}</span></div>`;
+  h+=`<div class="abs" style="left:70px;top:270px;transform:scale(${bdg*ob});transform-origin:left center"><span class="pill" style="background:${CREAM};border:6px solid ${CORAL};color:${CORAL};font-size:46px;padding:8px 70px 8px 30px;position:relative">فريق الطلعة${sun(300,38,56,CORAL,1,t*40)}</span></div>`;
+
+  // ---------- pictures ----------
+  const groupScenes=['l01','l02','l03','l08','l09','l10','l11','l12','l13','l14'];
+  if(groupScenes.includes(c.id) && endK<1){
+    const sep=split*70; let lk=1,rk=1; // dim the side that is not talking
+    if(['l02','l08','l12'].includes(c.id)) lk=.45; if(['l03','l09','l13'].includes(c.id)) rk=.45;
+    let shake=0; if(c.id==='l08'||c.id==='l09'){shake=Math.sin(hk*60)*14*cl(1-hk/0.35)*(hk>0)}
+    const drop=eBack(lin(t,0,0.3)); const gy=420+(1-drop)*60;
+    const W=900,Hh=W*0.807; const x0=(1080-W)/2;
+    const nightImg=night?`filter:brightness(${1-.25*night})`:'';
+    h+=`<div class="abs" style="left:${x0-sep+shake}px;top:${gy}px;width:${W/2}px;height:${Hh}px;overflow:hidden;opacity:${(.35+.65*lk)*(1-endK)};${nightImg}"><img src="img/kids-group.png" style="width:${W}px;position:absolute;left:0;top:0"></div>`;
+    h+=`<div class="abs" style="left:${x0+W/2+sep+shake}px;top:${gy}px;width:${W/2}px;height:${Hh}px;overflow:hidden;opacity:${(.35+.65*rk)*(1-endK)};${nightImg}"><img src="img/kids-group.png" style="width:${W}px;position:absolute;left:${-W/2}px;top:0"></div>`;
+  }
+  if(sc.img){
+    const home=c.team==='home'; const k=eBack(sceneIn);
+    const cx=home?600:480; const rot=home?3:-3;
+    h+=`<div class="card" style="left:${cx-280}px;top:${400+(1-k)*80}px;width:560px;height:760px;background:${home?MINT:PEACH};transform:rotate(${rot*k}deg) scale(${.7+.3*k});opacity:${cl(sceneIn*2)}"><img src="img/${sc.img}.png" style="position:absolute;left:50%;bottom:-10px;height:720px;transform:translateX(-50%)"></div>`;
+    [[cx+250,430],[cx-250,1120]].forEach(([x,y],i)=>{h+=heart(x,y+Math.sin(t*3+i)*10,54,home?TEAL:CORAL,k)});
+  }
+
+  // ---------- words ----------
+  if(endK<1){
+    const onDark=night>.5; const col=c.team==='home'?TEAL:CORAL;
+    const txtCol=onDark?CREAM:TEAL;
+    // small context line
+    if(!sc.big){h+=`<div class="c" style="top:1225px;font-size:58px;font-weight:800;color:${txtCol};opacity:${cl(sceneIn*2)*(1-endK)};padding:0 70px;line-height:1.35">${smallLine(c,t,onDark?CORAL:col,col)}</div>`}
+    // the hero word moves with its meaning (~0.5 s), then rests
+    let st='',extra='',heroCol=onDark?'#FFE6A8':col; const a=hk;
+    const appear=a>-0.05||c.id==='l01'; let size=sc.big?200:170; let top=sc.big?1260:1360; let word=sc.hero;
+    const k5=cl(a/0.5);
+    switch(sc.fx){
+      case 'split':{ // the word is on screen from frame 1, then cracks into two halves
+        const s=eOut(k5); st='display:none';
+        const half=(side,dx,rot,col)=>`<div class="abs" style="left:0;width:1080px;top:1290px;text-align:center;font-size:240px;font-weight:800;line-height:1.1;color:${col};clip-path:inset(0 ${side==='L'?'50%':'0'} 0 ${side==='R'?'50%':'0'});transform:translateX(${dx}px) rotate(${rot}deg)">قسم</div>`;
+        extra+=half('L',-s*80,-s*7,CORAL)+half('R',s*80,s*7,TEAL);
+        extra+=`<div class="c" style="top:1225px;font-size:58px;font-weight:800;color:${TEAL}">${smallLine(c,t,CORAL,TEAL)}</div>`;
+        break;}
+      case 'zzz':{const s=eBack(k5);st=`transform:scale(${s}) rotate(${-4+Math.sin(t*3)*2}deg)`;
+        for(let i=0;i<3;i++){const p=((t*0.9+i/3)%1);extra+=`<div class="abs" style="left:${660+i*40+p*80}px;top:${1250-p*220}px;font-size:${50+i*18}px;font-weight:800;color:${TEAL};opacity:${appear?(1-p):0}">z</div>`}
+        top=1330;break;}
+      case 'pop':{const s=eEl(k5);st=`transform:scale(${s}) rotate(${(1-s)*-10}deg)`;
+        for(let i=0;i<5;i++){const an=i*72+30,r=260*eOut(k5);extra+=star(540+Math.cos(an*Math.PI/180)*r,1430+Math.sin(an*Math.PI/180)*r*.5,44,CORAL,t*90,appear?cl(1.4-k5):0)}
+        top=1330;break;}
+      case 'sleep':{const s=eIO(cl(a/0.55));st=`transform-origin:20% 90%;transform:rotate(${s*-18+Math.sin(t*2.5)*3*s}deg) scaleY(${1-0.12*s}) translateY(${s*14}px)`;
+        for(let i=0;i<3;i++){const p=((t*0.8+i/3)%1);extra+=`<div class="abs" style="left:${380+p*60}px;top:${1360-p*200}px;font-size:${42+i*14}px;font-weight:800;color:${TEAL};opacity:${a>0.4?(1-p):0}">z</div>`}
+        break;}
+      case 'up':{let y; if(a<0)y=0; else if(a<0.22) y=-eOut(a/0.22)*1300; else if(a<0.32) y=-1300; else y=-1300*(1-eBack(cl((a-0.32)/0.4)));
+        st=`transform:translateY(${y}px)`; if(a>0&&a<0.32) extra+=`<div class="abs" style="left:520px;top:${1380+y}px;width:40px;height:${-y*.6}px;background:linear-gradient(${CORAL},transparent);opacity:.5;border-radius:20px"></div>`;break;}
+      case 'stretch':{const s=a<0?0:eEl(cl(a/0.6));st=`transform:scaleX(${1+0.75*s}) scaleY(${1-0.12*s})`;
+        extra+=`<div class="c" style="top:1580px;font-size:70px;font-weight:800;color:${TEAL};opacity:${appear?1:0};letter-spacing:${s*40}px">←→</div>`;break;}
+      case 'shine':{const sw=cl(a/0.5);st=`background:linear-gradient(100deg,${CORAL} 0%,${CORAL} ${sw*100-15}%,#FFF6D6 ${sw*100}%,${CORAL} ${sw*100+15}%);-webkit-background-clip:text;background-clip:text;color:transparent`;
+        if(a>0&&a<0.12) extra+=`<div class="abs" style="inset:0;background:#fff;opacity:${1-a/0.12}"></div>`;
+        [[330,1360],[760,1400],[700,1310],[380,1500]].forEach(([x,y],i)=>{extra+=star(x,y,40+30*Math.abs(Math.sin(t*6+i)),'#F7B267',t*60,appear?1:0)});break;}
+      case 'slamR':case 'slamL':{const dir=sc.fx==='slamR'?1:-1;const s=eBack(cl(a/0.3));st=`transform:translateX(${dir*(1-s)*900}px) rotate(${dir*(1-s)*12}deg)`;
+        top=1300; size=230; break;}
+      case 'wobble':{st=`transform:rotate(${a>0?Math.sin(a*22)*10*cl(1-a/0.7):0}deg)`;extra+=`<div class="abs" style="left:250px;top:${1330}px;font-size:200px;font-weight:800;color:${TEAL};opacity:${appear?1:0};transform:rotate(${Math.sin(t*5)*12}deg)">؟</div>`;break;}
+      case 'price':{const s=eBack(cl(a/0.35));const b=eBack(lin(t,c.start-0.05,c.start+0.3));
+        extra+=`<div class="abs" style="left:${540-180}px;top:${560}px;width:360px;height:360px;border-radius:50%;background:${CORAL};border:12px solid ${CREAM};box-shadow:0 0 0 8px ${CORAL},0 20px 40px rgba(0,0,0,.2);transform:scale(${b*(1+0.04*Math.sin(t*8))}) rotate(${-8+ (1-b)*-40}deg);display:flex;flex-direction:column;align-items:center;justify-content:center;color:${CREAM};font-weight:800"><div style="font-size:150px;line-height:1">٣</div><div style="font-size:70px;line-height:1">دينار</div></div>`;
+        st=`transform:scale(${a<0?0:1+0.5*(1-s)}) rotate(-4deg)`;size=210;top=1340;break;}
+      case 'night':{st=`opacity:${appear?.4+.6*cl(a/0.5):0};color:#FFE6A8`;break;}
+      case 'sun':{const s=eBack(k5);st=`transform:translateY(${(1-s)*120}px)`;heroCol=CORAL;break;}
+      case 'vote':{const k=eBack(lin(t,c.start,c.start+0.4));const tap=lin(t,c.start+1.2,c.start+1.45);
+        extra+=`<div class="c" style="top:${1590}px;transform:scale(${k})"><span class="pill" style="background:${TEAL};color:${CREAM};font-size:52px;margin:0 14px;transform:scale(${1-0.08*Math.sin(tap*Math.PI)});display:inline-block">فريق البيت</span><span class="pill" style="background:${CORAL};color:${CREAM};font-size:52px;margin:0 14px">فريق الطلعة</span></div>`;
+        const bounce=Math.abs(Math.sin(t*6))*30;extra+=`<div class="c" style="top:${1700+bounce}px;font-size:90px;font-weight:800;color:${CORAL};opacity:${appear?1:0}">↓</div>`;
+        st=`transform:scale(${appear?eBack(k5):0})`;top=1430;size=120;break;}
+    }
+    if(sc.fx!=='split') h+=`<div class="c" style="top:${top}px;font-size:${size}px;font-weight:800;line-height:1.1;color:${heroCol};opacity:${appear?1:0}"><span style="display:inline-block;${st}">${word}</span></div>`;
+    h+=extra;
+  }
+
+  // ---------- end card: logo + shop line ----------
+  if(endK>0){
+    const k=eBack(lin(t,END,END+0.55)), k2=eOut(lin(t,END+0.4,END+0.9)), k3=eOut(lin(t,END+0.8,END+1.3));
+    h+=`<div class="abs" style="inset:0;background:${CREAM};opacity:${endK}"></div>`;
+    h+=`<div class="abs" style="left:-200px;top:300px;width:1480px;height:1480px;border-radius:50%;background:${MINT};opacity:${.45*endK}"></div>`;
+    h+=`<div class="abs" style="left:${540-260}px;top:330px;width:520px;height:520px;border-radius:50%;background:${CREAM};box-shadow:0 0 0 14px ${PEACH},0 24px 50px rgba(15,92,99,.2);transform:scale(${k}) rotate(${(1-k)*-30}deg);overflow:hidden"><img src="img/logo.png" style="width:100%;height:100%"></div>`;
+    h+=`<div class="c" style="top:930px;font-size:84px;font-weight:800;color:${TEAL};opacity:${k2};transform:translateY(${(1-k2)*40}px)">راحة تدوم مع طفلك</div>`;
+    h+=`<div class="c" style="top:1060px;opacity:${k2}"><span class="pill" style="background:${PEACH};color:${TEAL};font-size:52px">أطقم قطن تركية · من ٢ إلى ٥ سنين</span></div>`;
+    h+=`<div class="c" style="top:1200px;opacity:${k3};transform:scale(${.8+.2*k3})"><span class="pill" style="background:${CORAL};color:${CREAM};font-size:70px">بـ ٣ دينار بس</span></div>`;
+    h+=`<div class="c" style="top:1370px;font-size:52px;font-weight:800;color:${TEAL};opacity:${k3}">عالي · واتساب 36660824</div>`;
+    h+=`<div class="c" style="top:1450px;font-size:44px;font-weight:700;color:${TEAL};opacity:${k3*.8};direction:ltr">@rozahut.bh</div>`;
+    [[170,420],[900,560],[150,1000],[930,1150]].forEach(([x,y],i)=>{h+=i%2?heart(x,y+Math.sin(t*3+i)*12,60,CORAL,k2):star(x,y,60,TEAL,t*40,k2)});
+  }
+  S.innerHTML=h;
+}
+window.setT=t=>render(t);
+window.ready=fetch('cues.json').then(r=>r.json()).then(async d=>{CUES=d.cues;END=d.endcard;TOTAL=d.total;
+  await Promise.all([...['kids-group','kid1','kid2','kid3','kid4','logo']].map(n=>new Promise(r=>{const i=new Image();i.onload=r;i.onerror=r;i.src='img/'+n+'.png'})));
+  await document.fonts.load('800 60px Baloo');await document.fonts.ready;render(0);return TOTAL});
+// live preview when opened in a browser
+if(!navigator.webdriver){window.ready.then(()=>{const t0=performance.now();(function loop(){render(((performance.now()-t0)/1000)%TOTAL);requestAnimationFrame(loop)})()})}
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+[
+ {"id":"l01","team":"out","voice":"Zephyr","text":"هالسؤال قسم الأمهات نصين!"},
+ {"id":"l02","team":"home","voice":"Leda","text":"هذي بيجامة!"},
+ {"id":"l03","team":"out","voice":"Zephyr","text":"لا! هذا طقم طلعة!"},
+ {"id":"l04","team":"home","voice":"Leda","text":"قطن تركي ناعم، ينام فيه وهو مرتاح."},
+ {"id":"l05","team":"out","voice":"Zephyr","text":"ينام؟ بهالألوان؟ هذا يطلع فيه المول!"},
+ {"id":"l06","team":"home","voice":"Leda","text":"والبنطلون مريح ويتمدد."},
+ {"id":"l07","team":"out","voice":"Zephyr","text":"والرسمة تلمع في الصور!"},
+ {"id":"l08","team":"home","voice":"Leda","text":"بيجامة!"},
+ {"id":"l09","team":"out","voice":"Zephyr","text":"طقم!"},
+ {"id":"l10","team":"home","voice":"Leda","text":"طيب، كم سعره؟"},
+ {"id":"l11","team":"out","voice":"Zephyr","text":"ثلاث دنانير بس!"},
+ {"id":"l12","team":"home","voice":"Leda","text":"يعني بيجامة بالليل..."},
+ {"id":"l13","team":"out","voice":"Zephyr","text":"وطقم في الصبح!"},
+ {"id":"l14","team":"home","voice":"Leda","text":"وإنتي؟ مع أي فريق؟ قولي لنا في الكومنت!"}
+]
