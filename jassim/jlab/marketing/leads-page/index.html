@@ -59,7 +59,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <header><div class="wrap">
   <h1>زباين <b>JLab</b></h1>
   <div class="count">
-    <div><strong id="cNew">0</strong><span>ما راسلناهم</span></div>
+    <div><strong id="cNew">0</strong><span>باقي اليوم من ٣٠</span></div>
     <div><strong id="cDue">0</strong><span>متابعة اليوم</span></div>
     <div><strong id="cWon">0</strong><span>طلبوا</span></div>
   </div>
@@ -110,12 +110,24 @@ const isDue=r=>r.status==="sent"&&!r.followed&&r.sentAt&&Date.now()-r.sentAt>=3*
 const href=r=>{const l=String(r.link||"").trim().replace(/^@/,"");if(!l)return"";
   if(r.ch==="wa"){const d=l.replace(/\D/g,"");return d?"https://wa.me/"+(d.length===8?"973"+d:d):""}
   return /^[\w.]+$/.test(l)?"https://www.instagram.com/"+l:""};
+const PRI={kg:0,acad:1,school:2,home:3,shop:4};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+function todayNew(){
+  const t0=today0(),sent=rows.filter(r=>r.sentAt>=t0);
+  const left=Math.max(0,30-sent.length);
+  const pool=rows.filter(r=>r.status==="new").sort((a,b)=>(PRI[a.cat]??9)-(PRI[b.cat]??9)||(b.createdAt||0)-(a.createdAt||0));
+  const lw=Math.max(0,15-sent.filter(r=>r.ch==="wa").length),li=Math.max(0,15-sent.filter(r=>r.ch!=="wa").length);
+  let pick=[...pool.filter(r=>r.ch==="wa").slice(0,lw),...pool.filter(r=>r.ch!=="wa").slice(0,li)];
+  if(pick.length<left)pick=pick.concat(pool.filter(r=>!pick.includes(r)).slice(0,left-pick.length));
+  return {left,pick:pick.slice(0,left).sort((a,b)=>(PRI[a.cat]??9)-(PRI[b.cat]??9))};
+}
 function show(){
-  const due=rows.filter(isDue);
-  $("cNew").textContent=rows.filter(r=>r.status==="new").length;
+  const due=rows.filter(isDue),tn=todayNew();
+  $("cNew").textContent=tn.left;
   $("cDue").textContent=due.length;
   $("cWon").textContent=rows.filter(r=>r.status==="won").length;
-  let list=tab==="all"?rows:tab==="today"?[...due,...rows.filter(r=>r.status==="new")]:rows.filter(r=>r.status===tab);
+  let list=tab==="all"?rows:tab==="today"?[...due,...tn.pick]:rows.filter(r=>r.status===tab);
+  if(tab==="today"&&!list.length){$("list").innerHTML=`<p class="empty">${rows.length?"خلصت شغل اليوم 💪 نكمل باجر":"ما في زباين للحين."}</p>`;return}
   if(!list.length){$("list").innerHTML=`<p class="empty">${rows.length?"ما في شي هني الحين 👌":"ما في زباين للحين. أضف أول زبون تحت، أو خل Claude يضيفهم لك."}</p>`;return}
   $("list").innerHTML=list.map(r=>{
     const due=isDue(r),h=href(r),s=ST[r.status]||ST.new;
