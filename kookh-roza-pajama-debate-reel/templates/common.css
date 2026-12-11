@@ -1,0 +1,4 @@
+@font-face{font-family:Baloo;src:url(../fonts/BalooBhaijaan2.ttf);font-weight:400 800}
+*{box-sizing:border-box;margin:0;padding:0}
+html{overflow:hidden;width:1080px}body{width:1080px;height:1920px;overflow:hidden;font-family:Baloo,sans-serif;direction:rtl;color:#0F5C63;position:relative}
+.a{position:absolute}.c{position:absolute;left:0;right:0;text-align:center}
