@@ -133,7 +133,7 @@ function show(){
   if(!list.length){$("list").innerHTML=`<p class="empty">${rows.length?"ما في شي هني الحين 👌":"ما في زباين للحين. أضف أول زبون تحت، أو خل Claude يضيفهم لك."}</p>`;return}
   $("list").innerHTML=list.map(r=>{
     const due=isDue(r),h=href(r),s=ST[r.status]||ST.new;
-    const main=(r.ch==="wa"&&h)?"":due?`<button class="b1" data-a="copyF" data-id="${esc(r.id)}">انسخ رسالة المتابعة</button>`
+    const main=due?`<button class="b1" data-a="copyF" data-id="${esc(r.id)}">انسخ رسالة المتابعة</button>`
       :`<button class="b1" data-a="copy" data-id="${esc(r.id)}">انسخ الرسالة</button>`;
     const wa=r.ch==="wa",txt=due?MSG.follow:(MSG[r.cat]||MSG.home),hh=wa&&h?h+"?text="+encodeURIComponent(txt):h;
     const open=hh?`<a class="b2" href="${esc(hh)}" target="_blank" rel="noopener">${wa?"أرسل بالواتساب ✉️":"افتح الانستا"}</a>`:"";
