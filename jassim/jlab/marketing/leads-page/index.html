@@ -57,7 +57,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </head>
 <body>
 <header><div class="wrap">
-  <h1>زباين <b>JLab</b></h1>
+  <h1>روضات <b>JLab</b></h1>
   <div class="count">
     <div><strong id="cNew">0</strong><span>باقي اليوم من ٣٠</span></div>
     <div><strong id="cDue">0</strong><span>متابعة اليوم</span></div>
@@ -95,7 +95,8 @@ const CATS={home:"مشروع منزلي",shop:"محل صغير / جديد",kg:"�
 const MSG={
 home:"هلا والله 🤍 شفنا حسابكم وعجبنا شغلكم ما شاء الله.\nمعكم فريق JLab، نسوي إعلانات وتصاميم من صوركم نفسها، بشكل راقي وسعر بسيط:\n• تصميم بوست أو ستوري: ٣ د.ب\n• فيديو ٣٠ ثانية: ٥ د.ب\n• تعديل صور المنتجات: ٣٠ صورة بـ١٠ د.ب\nإذا حابين نرسل لكم نماذج من شغلنا 🙏",
 shop:"مبروك الافتتاح 🎉 الله يوفقكم.\nمعكم فريق JLab، نسوي إعلان افتتاح يبين محلكم مشرّف، من صوركم وفيديوهاتكم:\n• فيديو ٣٠ ثانية: ٥ د.ب\n• فيديو دقيقة: ٧ د.ب\n• لوقو: ٦ د.ب\nتحبون نرسل لكم نماذج؟",
-kg:"السلام عليكم ورحمة الله وبركاته 🌷\nتحية طيبة لإدارة الروضة الكريمة، معكم فريق JLab للتصميم والإنتاج المرئي.\n\nكل يوم في روضتكم فيه لحظات تستاهل تنشاف: فعاليات الأطفال، التخرج، اليوم الوطني، القرقاعون، وإعلانات التسجيل.\nدورنا نحوّل هاللحظات لتصاميم وفيديوهات راقية تبيّن روضتكم بأجمل حلّة، تطمّن أولياء الأمور وتجذب تسجيلات جديدة.\n\nونقدر نكون فريقكم الإعلامي طول السنة، نغطي فعالياتكم أول بأول بهوية موحدة تميّز حسابكم.\nيسعدنا نرسل لكم نماذج من شغلنا، أو نرتب معكم مكالمة قصيرة نتعرف فيها على احتياجاتكم 🤍",
+kg:"السلام عليكم ورحمة الله 🌷\nمعكم فريق JLab.\nنرتقي بحساب روضتكم في السوشال ميديا: نحوّل صوركم وفيديوهاتكم لتصاميم وإعلانات راقية تبيّن الروضة بأجمل حلّة قدام أولياء الأمور.\nونقدر نكون معكم طول السنة بهوية موحدة تميّز حسابكم.\nيسعدنا نرسل لكم نماذج من شغلنا 🤍",
+
 
 school:"هلا 🤍 معكم فريق JLab.\nنسوي لوحات المشاريع المدرسية، بوسترات، وفيديو يعرض المشروع بشكل حلو:\n• لوحة أو تصميم: ٣ د.ب\n• بطاقة دعوة أو تهنئة: ٢ د.ب\n• فيديو ٣٠ ثانية: ٥ د.ب\nأرسلوا لنا الفكرة ونبدأ 🙏",
 acad:"هلا والله 🤍 معكم فريق JLab.\nنسوي إعلانات التسجيل، ريلز من لقطات التمرين أو الحملة، وفيديو نهاية الموسم:\n• تصميم بوست أو ستوري: ٣ د.ب\n• فيديو ٣٠ ثانية: ٥ د.ب\n• فيديو دقيقة: ٧ د.ب\nإذا حابين نرسل لكم نماذج 🙏",
@@ -105,7 +106,7 @@ const DAY=86400000;
 let rows=[],tab="today",db=null,col=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-$("fCat").innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("fCat").innerHTML=Object.entries({kg:CATS.kg}).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800)};
 const isDue=r=>r.status==="sent"&&!r.followed&&r.sentAt&&Date.now()-r.sentAt>=3*DAY;
 const href=r=>{const l=String(r.link||"").trim().replace(/^@/,"");if(!l)return"";
@@ -169,7 +170,7 @@ $("add").addEventListener("submit",e=>{e.preventDefault();
   if(!db){clearTimeout(timer);$("list").innerHTML='<p class="empty">لازم تسجل دخول في Claude عشان تنحفظ الزباين.</p>';return}
   col=db.collection("leads");
   col.onSnapshot(snap=>{clearTimeout(timer);
-    rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));show()},
+    rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.cat==="kg").sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));show()},
     ()=>{clearTimeout(timer);$("list").innerHTML='<p class="empty">صار خطأ في التحميل.</p>'});
 })();
 }
