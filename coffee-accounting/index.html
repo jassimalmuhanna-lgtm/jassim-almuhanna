@@ -8,6 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ROAM">
 <meta name="theme-color" content="#463b35">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -281,8 +283,8 @@ dialog::backdrop{background:#0006}
 <div id="toast"><span id="tMsg"></span><button id="tUndo">تراجع</button></div>
 <dialog id="dlg"><p id="dMsg"></p><div class="row"><button class="btn" id="dYes">نعم</button><button class="btn alt" id="dNo">لا</button></div></dialog>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="lib/html2canvas.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
 <script>
 {
 const PW_HASH='7f609a82177a203a19b2f3f71c6fb3684b215e29adf0605aed2e6963ce5cb7d3';
@@ -538,5 +540,6 @@ $('wipeBtn').onclick=async()=>{if(!await ask('متأكد؟ بينمسح كل ش�
 all();resetForm();
 }
 </script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
