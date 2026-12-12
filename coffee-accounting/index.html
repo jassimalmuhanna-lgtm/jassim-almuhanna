@@ -242,6 +242,7 @@ dialog::backdrop{background:#0006}
     <label for="shIg">انستقرام (اختياري)</label><input id="shIg" placeholder="@">
     <label>اللوقو</label>
     <div class="row" style="align-items:center"><img id="logoPrev" class="logo-prev" alt="" style="flex:none"><input type="file" id="logoFile" accept="image/*"></div>
+    <button type="button" class="btn alt" id="logoReset" style="margin-top:8px">رجّع لوقو ROAM الأصلي</button>
     <label for="shFoot">سطر آخر الفاتورة</label><input id="shFoot">
     <h3>أنواع الحبوب وأسعارها (سعر الكيس 250g)</h3>
     <div id="typeSet"></div>
@@ -395,7 +396,7 @@ function rRep(){
 }
 function rSet(){
   const s=S.shop;$('shName').value=s.name;$('shPhone').value=s.phone;$('shCR').value=s.cr;$('shAddr').value=s.addr;$('shIg').value=s.ig;$('shFoot').value=s.foot;
-  $('logoPrev').src=s.logo||'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+  $('logoPrev').src=s.logo||LOGO_AR;
   $('opening').value=S.opening||'';$('nextNo').value=S.nextNo;
   $('typeSet').innerHTML=S.types.map((t,i)=>`<div class="row" style="align-items:end">
     <div><label for="tn${i}">النوع</label><input id="tn${i}" value="${esc(t.name)}"></div>
@@ -513,6 +514,7 @@ $('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new 
     c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     S.shop.logo=c.toDataURL('image/png');$('logoPrev').src=S.shop.logo;URL.revokeObjectURL(img.src)};
   img.src=URL.createObjectURL(f)};
+$('logoReset').onclick=()=>{S.shop.logo='';$('logoFile').value='';$('logoPrev').src=LOGO_AR;save();toast('رجع اللوقو الأصلي')};
 $('setForm').onsubmit=e=>{e.preventDefault();
   Object.assign(S.shop,{name:$('shName').value.trim(),phone:$('shPhone').value.trim(),cr:$('shCR').value.trim(),addr:$('shAddr').value.trim(),ig:$('shIg').value.trim(),foot:$('shFoot').value.trim()});
   S.types.forEach((t,i)=>{t.name=$('tn'+i).value.trim()||t.name;t.price=num($('tp'+i).value);t.min=num($('tm'+i).value)});
