@@ -107,6 +107,8 @@ dialog::backdrop{background:#0006}
 .paper .ty .ig{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:#8a7463;direction:ltr}
 #lock{position:fixed;inset:0;z-index:50;background:var(--brown);color:#f7efe4;display:flex;align-items:center;justify-content:center;padding:24px}
 #lock.off{display:none}
+.credit{text-align:center;font-size:12px;line-height:1.8;color:var(--muted,#8a7463);margin:28px 0 8px}
+.credit.lk{color:#ecd3b8;opacity:.75;margin-top:36px}
 #lock form{width:100%;max-width:340px;text-align:center}
 #lock h2{font-size:26px;margin:0 0 6px}
 #lock input{text-align:center;margin-top:16px;background:#fff;color:#2b1a11;border:0}
@@ -122,6 +124,7 @@ dialog::backdrop{background:#0006}
   <p style="opacity:.85;margin:0">اكتب الرقم السري</p>
   <input id="lockPw" type="password" autocomplete="current-password" aria-label="الرقم السري" required>
   <button class="btn">دخول</button>
+  <p class="credit lk">تم الإنشاء بواسطة <b dir="ltr">Jlab.bh</b><br>إحدى شركات بوخَلَف سلوشن ذ م ش</p>
   <div class="err" id="lockErr"></div>
 </form></div>
 <header>
@@ -255,6 +258,7 @@ dialog::backdrop{background:#0006}
     <input type="file" id="rsFile" accept=".json,application/json" hidden>
     <button class="btn alt" id="wipeBtn" style="color:var(--bad)">مسح كل البيانات</button>
   </div>
+  <p class="credit">تم الإنشاء بواسطة <b dir="ltr">Jlab.bh</b><br>إحدى شركات بوخَلَف سلوشن ذ م ش</p>
 </section>
 </main>
 
@@ -281,7 +285,7 @@ dialog::backdrop{background:#0006}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const PW_HASH='1269935820ef834060ce29f40839364708498677a62e2ada39c5d8a261801a50';
+const PW_HASH='7f609a82177a203a19b2f3f71c6fb3684b215e29adf0605aed2e6963ce5cb7d3';
 const lock=document.getElementById('lock');
 try{if(sessionStorage.getItem('beans-ok')===PW_HASH)lock.classList.add('off')}catch(e){}
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
