@@ -96,10 +96,25 @@ dialog::backdrop{background:#0006}
 .paper .paid{margin:14px 26px 0;display:flex;justify-content:space-between;align-items:center;font-size:13px}
 .paper .stamp{border:2px solid #4f7a3a;color:#4f7a3a;border-radius:8px;padding:2px 14px;font-weight:800;transform:rotate(-4deg)}
 .paper .ft{margin:18px 26px 0;text-align:center;font-size:12px;color:#7a6253}
+#lock{position:fixed;inset:0;z-index:50;background:var(--brown);color:#f7efe4;display:flex;align-items:center;justify-content:center;padding:24px}
+#lock.off{display:none}
+#lock form{width:100%;max-width:340px;text-align:center}
+#lock h2{font-size:26px;margin:0 0 6px}
+#lock input{text-align:center;margin-top:16px;background:#fff;color:#2b1a11;border:0}
+#lock .btn{width:100%;background:var(--acc)}
+#lock .err{color:#f2c18d;min-height:24px;margin-top:8px;font-size:14px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="lock"><form id="lockForm">
+  <div style="font-size:44px">☕</div>
+  <h2>حسابات القهوة</h2>
+  <p style="opacity:.85;margin:0">اكتب الرقم السري</p>
+  <input id="lockPw" type="password" autocomplete="current-password" aria-label="الرقم السري" required>
+  <button class="btn">دخول</button>
+  <div class="err" id="lockErr"></div>
+</form></div>
 <header>
   <div class="top">
     <h1 id="hName">☕ حسابات القهوة</h1>
@@ -256,6 +271,15 @@ dialog::backdrop{background:#0006}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
+{
+const PW_HASH='1269935820ef834060ce29f40839364708498677a62e2ada39c5d8a261801a50';
+const lock=document.getElementById('lock');
+try{if(sessionStorage.getItem('beans-ok')===PW_HASH)lock.classList.add('off')}catch(e){}
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+document.getElementById('lockForm').onsubmit=async e=>{e.preventDefault();const i=document.getElementById('lockPw');
+  if(await sha(i.value.trim())===PW_HASH){lock.classList.add('off');try{sessionStorage.setItem('beans-ok',PW_HASH)}catch(_){}}
+  else{document.getElementById('lockErr').textContent='الرقم السري غلط';i.value='';i.focus()}};
+}
 {
 const KEY='beans-acc-v1';
 const PAY={cash:'نقدي',benefit:'بنفت',card:'بطاقة',transfer:'تحويل بنكي'};
