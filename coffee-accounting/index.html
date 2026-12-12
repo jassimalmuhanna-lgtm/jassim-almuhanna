@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>حسابات القهوة</title>
-<meta name="claude:search" content="نظام محاسبة داخلي بسيط لمشروع قهوة فيه أربع أنواع. تسجل البيع بضغطة، والمصاريف، والمخزون، وتشوف الرصيد والربح. ألوان بنية وكريمية، ويشتغل من التلفون مثل التطبيق. Coffee shop point of sale and bookkeeping app.">
+<meta name="claude:search" content="داشبورد محاسبة لمحل يبيع أربع أنواع حبوب قهوة بالكيلو: إثيوبي وكولومبي وبرازيلي وإنفيوز. يسجل المخزون ويسوي فواتير بيع ويصدرها PDF رسمي للزبون، مع المصاريف والتقرير والرصيد. ألوان بنية وكريمية ويشتغل من التلفون. Coffee beans inventory and invoicing app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="حسابات القهوة">
 <meta name="theme-color" content="#3b2418">
@@ -20,34 +20,40 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,system-ui,sans-serif;overflow-x:clip;
 padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 header{background:var(--brown);color:#f7efe4;padding:calc(14px + env(safe-area-inset-top)) 18px 18px}
-header h1{margin:0;font-size:22px;line-height:1.2}
+header .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+header h1{margin:0;font-size:21px;line-height:1.2}
+header .gear{background:#ffffff1a;border:0;color:#f7efe4;border-radius:12px;min-width:44px;min-height:44px;cursor:pointer}
 header .bal{display:flex;justify-content:space-between;align-items:end;margin-top:10px;gap:10px;flex-wrap:wrap}
-header .bal b{font-size:34px;line-height:1.05;color:#f2c18d}
+header .bal b{font-size:32px;line-height:1.05;color:#f2c18d}
 header small{opacity:.8;font-size:13px}
 main{max-width:760px;margin:0 auto;padding:16px}
 section{display:none}section.on{display:block}
 h2{font-size:20px;margin:6px 0 12px}
 h3{font-size:16px;margin:18px 0 8px;color:var(--mute)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.cof{border:0;border-radius:18px;padding:18px 10px;background:var(--brown);color:#f7efe4;font:inherit;cursor:pointer;
-min-height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation}
-.cof:nth-child(2){background:#6b3f26}.cof:nth-child(3){background:#8a5a36}.cof:nth-child(4){background:var(--acc)}
-.cof b{font-size:19px;line-height:1.2}.cof span{opacity:.85;font-size:14px}.cof i{font-style:normal;font-size:13px;background:#0003;border-radius:99px;padding:0 10px;margin-top:4px}
-.cof:active{transform:scale(.97)}
+.stk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.stk div{border-radius:16px;padding:12px;color:#f7efe4;background:var(--brown)}
+.stk div:nth-child(2){background:#6b3f26}.stk div:nth-child(3){background:#8a5a36}.stk div:nth-child(4){background:var(--acc)}
+.stk b{display:block;font-size:24px;line-height:1.2}.stk small{opacity:.85;font-size:13px}
+.stk .warn{display:inline-block;background:#fff;color:var(--bad);border-radius:99px;padding:0 8px;font-size:12px;font-weight:600}
 .seg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
 .seg button{flex:1;border:0;background:none;font:inherit;padding:8px;border-radius:9px;color:var(--ink);min-height:40px;cursor:pointer}
 .seg button.on{background:var(--brown);color:#f7efe4}
 label{display:block;font-size:14px;color:var(--mute);margin:8px 0 4px}
-input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+.line{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) minmax(0,.9fr) 40px;gap:6px;align-items:end;padding:8px 0;border-bottom:1px dashed var(--line)}
+.line label{margin-top:0}
 .btn{border:0;background:var(--brown);color:#f7efe4;font:inherit;font-weight:600;padding:11px 16px;border-radius:12px;min-height:44px;cursor:pointer;margin-top:10px}
 .btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
 .btn.acc{background:var(--acc)}
+.btn.full{width:100%}
+.total{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:800;margin-top:12px}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .list li:last-child{border:0}
+.list li.tap{cursor:pointer}
 .list .t{font-size:13px;color:var(--mute)}
 .x{border:0;background:none;color:var(--bad);font-size:22px;min-width:40px;min-height:40px;cursor:pointer}
 .kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -55,23 +61,50 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outli
 .kpi small{color:var(--mute);font-size:13px}.kpi b{display:block;font-size:22px;direction:ltr;text-align:right}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
 .bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:4px}.bar span{display:block;height:100%;background:var(--acc)}
-.low{color:var(--bad);font-weight:600}
 nav{position:fixed;bottom:0;inset-inline:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
 nav button{flex:1;border:0;background:none;font:inherit;font-size:13px;color:var(--mute);padding:8px 2px 10px;min-height:58px;cursor:pointer}
 nav button svg{display:block;margin:0 auto 2px;width:24px;height:24px}
 nav button.on{color:var(--acc);font-weight:600}
-#toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));inset-inline:16px;max-width:440px;margin:auto;background:var(--brown);color:#f7efe4;border-radius:14px;padding:10px 14px;display:none;justify-content:space-between;align-items:center;gap:10px;z-index:9;box-shadow:0 6px 24px #0004}
+#toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));inset-inline:16px;max-width:440px;margin:auto;background:var(--brown);color:#f7efe4;border-radius:14px;padding:10px 14px;display:none;justify-content:space-between;align-items:center;gap:10px;z-index:30;box-shadow:0 6px 24px #0004}
 #toast button{background:#f2c18d;color:var(--brown);border:0;border-radius:10px;font:inherit;font-weight:600;padding:6px 14px;min-height:40px}
 .note{font-size:14px;color:var(--mute)}
 .empty{color:var(--mute);text-align:center;padding:14px}
 dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);max-width:380px;width:calc(100% - 32px)}
 dialog::backdrop{background:#0006}
-@media(prefers-reduced-motion:reduce){.cof:active{transform:none}}
+.logo-prev{width:64px;height:64px;border-radius:12px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+/* invoice viewer */
+#inv{position:fixed;inset:0;background:#0009;z-index:20;display:none;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom))}
+#inv.on{display:block}
+#inv .bar2{max-width:560px;margin:0 auto 10px;display:flex;gap:8px}
+#inv .bar2 .btn{margin:0;flex:1}
+#paperWrap{max-width:560px;margin:0 auto;overflow:hidden;border-radius:6px}
+/* the paper (fixed design, always light) */
+.paper{width:560px;background:#fff;color:#2b1a11;font-family:Cairo,sans-serif;direction:rtl;padding:0 0 22px;color-scheme:light}
+.paper .ph{background:#3b2418;color:#f7efe4;padding:22px 26px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.paper .ph img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:10px}
+.paper .ph h4{margin:0;font-size:22px;line-height:1.2}
+.paper .ph p{margin:2px 0 0;font-size:12px;opacity:.85}
+.paper .tag{text-align:left}.paper .tag b{display:block;font-size:20px;color:#f2c18d}.paper .tag span{font-size:12px}
+.paper .meta{display:flex;justify-content:space-between;gap:12px;padding:16px 26px;font-size:13px;border-bottom:1px solid #eadccb}
+.paper .meta b{display:block;font-size:15px}
+.paper table{width:calc(100% - 52px);margin:14px 26px 0;border-collapse:collapse;font-size:13px}
+.paper th{background:#f7efe4;color:#7a6253;font-weight:600;padding:8px;text-align:right}
+.paper td{padding:9px 8px;border-bottom:1px solid #f0e4d6}
+.paper td.n,.paper th.n{text-align:left;direction:ltr}
+.paper .sum{display:flex;justify-content:space-between;align-items:center;margin:14px 26px 0;background:#3b2418;color:#f7efe4;border-radius:10px;padding:12px 16px;font-size:16px}
+.paper .sum b{font-size:22px;color:#f2c18d;direction:ltr}
+.paper .paid{margin:14px 26px 0;display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.paper .stamp{border:2px solid #4f7a3a;color:#4f7a3a;border-radius:8px;padding:2px 14px;font-weight:800;transform:rotate(-4deg)}
+.paper .ft{margin:18px 26px 0;text-align:center;font-size:12px;color:#7a6253}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1>☕ حسابات القهوة</h1>
+  <div class="top">
+    <h1 id="hName">☕ حسابات القهوة</h1>
+    <button class="gear" id="gear" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></button>
+  </div>
   <div class="bal">
     <div><small>رصيد الصندوق الحين</small><br><b id="hBal">0.000</b> <small>د.ب</small></div>
     <div style="text-align:left"><small>بيع اليوم</small><br><b id="hToday" style="font-size:22px">0.000</b></div>
@@ -79,17 +112,54 @@ dialog::backdrop{background:#0006}
 </header>
 
 <main>
-<!-- البيع -->
-<section id="s-sell" class="on">
-  <div class="seg" id="paySeg">
-    <button data-p="cash" class="on">نقدي</button>
-    <button data-p="benefit">بنفت</button>
-    <button data-p="card">بطاقة</button>
-  </div>
-  <div class="grid" id="cofGrid"></div>
-  <p class="note">اضغط على القهوة = بيع كوب واحد. تقدر تتراجع من الشريط اللي يطلع تحت.</p>
-  <h3>آخر المبيعات اليوم</h3>
-  <div class="card"><ul class="list" id="salesList"></ul></div>
+<!-- فاتورة جديدة -->
+<section id="s-new" class="on">
+  <div class="stk" id="stkCards"></div>
+  <form class="card" id="invForm">
+    <h2 style="margin-top:0">فاتورة بيع جديدة</h2>
+    <div class="row">
+      <div><label for="cName">اسم الزبون</label><input id="cName" required autocomplete="off" list="custList"></div>
+      <div><label for="cPhone">رقم الزبون (اختياري)</label><input id="cPhone" inputmode="tel" autocomplete="off"></div>
+    </div>
+    <datalist id="custList"></datalist>
+    <div id="lines"></div>
+    <button type="button" class="btn alt" id="addLine">+ صنف ثاني</button>
+    <label for="iPay">طريقة الدفع</label>
+    <select id="iPay"><option value="cash">نقدي</option><option value="benefit">بنفت</option><option value="card">بطاقة</option><option value="transfer">تحويل بنكي</option></select>
+    <label for="iNote">ملاحظة على الفاتورة (اختياري)</label><input id="iNote">
+    <div class="total"><span>الإجمالي</span><span><span id="iTotal">0.000</span> د.ب</span></div>
+    <button class="btn acc full">حفظ الفاتورة وإصدار PDF</button>
+  </form>
+</section>
+
+<!-- الفواتير -->
+<section id="s-list">
+  <h2>الفواتير</h2>
+  <input id="search" placeholder="دوّر باسم الزبون أو رقم الفاتورة" style="margin-bottom:12px">
+  <div class="card"><ul class="list" id="invList"></ul></div>
+</section>
+
+<!-- المخزون -->
+<section id="s-stock">
+  <h2>المخزون</h2>
+  <div class="stk" id="stkCards2"></div>
+  <h3>استلام بضاعة (يزيد المخزون ويسجل مصروف)</h3>
+  <form class="card" id="buyForm">
+    <label for="bItem">النوع</label><select id="bItem"></select>
+    <div class="row">
+      <div><label for="bQty">الكمية (كيلو)</label><input id="bQty" type="number" step="any" min="0" inputmode="decimal" required></div>
+      <div><label for="bCost">التكلفة (د.ب)</label><input id="bCost" type="number" step="0.001" min="0" inputmode="decimal"></div>
+    </div>
+    <button class="btn">تسجيل الاستلام</button>
+  </form>
+  <h3>جرد (تعديل الكمية الموجودة فعلاً)</h3>
+  <form class="card" id="adjForm">
+    <label for="aItem">النوع</label><select id="aItem"></select>
+    <label for="aQty">الكمية الموجودة (كيلو)</label><input id="aQty" type="number" step="any" min="0" inputmode="decimal" required>
+    <button class="btn alt">تحديث الكمية</button>
+  </form>
+  <h3>آخر حركات المخزون</h3>
+  <div class="card"><ul class="list" id="moveList"></ul></div>
 </section>
 
 <!-- المصاريف -->
@@ -99,37 +169,16 @@ dialog::backdrop{background:#0006}
     <div class="row">
       <div><label for="eAmt">المبلغ (د.ب)</label><input id="eAmt" type="number" step="0.001" min="0" inputmode="decimal" required></div>
       <div><label for="eCat">النوع</label>
-        <select id="eCat"><option>إيجار</option><option>رواتب</option><option>كهرباء وماي</option><option>صيانة</option><option>تسويق</option><option>أخرى</option></select></div>
+        <select id="eCat"><option>إيجار</option><option>رواتب</option><option>كهرباء وماي</option><option>تغليف وأكياس</option><option>توصيل</option><option>تسويق</option><option>أخرى</option></select></div>
     </div>
-    <label for="eNote">ملاحظة</label><input id="eNote" placeholder="مثال: فاتورة الكهرباء">
+    <label for="eNote">ملاحظة</label><input id="eNote">
     <button class="btn">إضافة المصروف</button>
   </form>
   <h3>آخر المصاريف</h3>
   <div class="card"><ul class="list" id="expList"></ul></div>
 </section>
 
-<!-- المخزون -->
-<section id="s-stock">
-  <h2>المخزون</h2>
-  <div class="card"><ul class="list" id="stockList"></ul></div>
-  <h3>شراء بضاعة (يزيد المخزون ويسجل مصروف)</h3>
-  <form class="card" id="buyForm">
-    <label for="bItem">الصنف</label><select id="bItem"></select>
-    <div class="row">
-      <div><label for="bQty">الكمية</label><input id="bQty" type="number" step="any" min="0" inputmode="decimal" required></div>
-      <div><label for="bCost">التكلفة (د.ب)</label><input id="bCost" type="number" step="0.001" min="0" inputmode="decimal" required></div>
-    </div>
-    <button class="btn">تسجيل الشراء</button>
-  </form>
-  <h3>تعديل يدوي (جرد)</h3>
-  <form class="card" id="adjForm">
-    <label for="aItem">الصنف</label><select id="aItem"></select>
-    <label for="aQty">الكمية الموجودة فعلاً</label><input id="aQty" type="number" step="any" min="0" inputmode="decimal" required>
-    <button class="btn alt">تحديث الكمية</button>
-  </form>
-</section>
-
-<!-- التقارير -->
+<!-- التقرير -->
 <section id="s-rep">
   <h2>التقرير والرصيد</h2>
   <div class="seg" id="perSeg">
@@ -139,14 +188,13 @@ dialog::backdrop{background:#0006}
   </div>
   <div class="kpi" id="kpi"></div>
   <h3>المبيعات حسب النوع</h3>
-  <div class="card" id="byCof"></div>
-  <h3>حسب طريقة الدفع</h3>
-  <div class="card" id="byPay"></div>
+  <div class="card" id="byType"></div>
+  <h3>أكثر الزباين شراء</h3>
+  <div class="card" id="byCust"></div>
   <h3>المصاريف حسب النوع</h3>
   <div class="card" id="byExp"></div>
-  <h3>تصدير</h3>
   <div class="card">
-    <p class="note" style="margin-top:0">ملف إكسل فيه كل المبيعات والمصاريف.</p>
+    <p class="note" style="margin-top:0">ملف إكسل فيه كل الفواتير والمصاريف.</p>
     <button class="btn acc" id="csvBtn">تنزيل ملف إكسل</button>
   </div>
 </section>
@@ -155,18 +203,27 @@ dialog::backdrop{background:#0006}
 <section id="s-set">
   <h2>الإعدادات</h2>
   <form class="card" id="setForm">
-    <label for="opening">الرصيد الافتتاحي في الصندوق (د.ب)</label>
-    <input id="opening" type="number" step="0.001" inputmode="decimal">
-    <h3>أنواع القهوة الأربع</h3>
-    <div id="cofSet"></div>
-    <h3>أصناف المخزون</h3>
-    <div id="stkSet"></div>
-    <button type="button" class="btn alt" id="addStk">+ صنف جديد</button>
-    <br><button class="btn">حفظ الإعدادات</button>
+    <h3 style="margin-top:0">بيانات المحل (تطلع في الفاتورة)</h3>
+    <label for="shName">اسم المحل</label><input id="shName">
+    <div class="row">
+      <div><label for="shPhone">رقم التلفون</label><input id="shPhone" inputmode="tel"></div>
+      <div><label for="shCR">السجل التجاري (اختياري)</label><input id="shCR"></div>
+    </div>
+    <label for="shAddr">العنوان (اختياري)</label><input id="shAddr">
+    <label for="shIg">انستقرام (اختياري)</label><input id="shIg" placeholder="@">
+    <label>اللوقو</label>
+    <div class="row" style="align-items:center"><img id="logoPrev" class="logo-prev" alt="" style="flex:none"><input type="file" id="logoFile" accept="image/*"></div>
+    <label for="shFoot">سطر آخر الفاتورة</label><input id="shFoot">
+    <h3>أنواع الحبوب وأسعارها (للكيلو)</h3>
+    <div id="typeSet"></div>
+    <h3>الصندوق</h3>
+    <label for="opening">الرصيد الافتتاحي (د.ب)</label><input id="opening" type="number" step="0.001" inputmode="decimal">
+    <label for="nextNo">رقم الفاتورة الجاية</label><input id="nextNo" type="number" min="1" step="1" inputmode="numeric">
+    <button class="btn full">حفظ الإعدادات</button>
   </form>
   <h3>نسخة احتياطية</h3>
   <div class="card">
-    <p class="note" style="margin-top:0">البيانات محفوظة في هالتلفون بس. نزّل نسخة كل أسبوع واحفظها في الملفات أو الواتساب.</p>
+    <p class="note" style="margin-top:0">البيانات محفوظة في هالتلفون بس. نزّل نسخة كل أسبوع واحفظها في الملفات.</p>
     <div class="row">
       <button class="btn acc" id="bkBtn">تنزيل نسخة</button>
       <button class="btn alt" id="rsBtn">استرجاع نسخة</button>
@@ -178,25 +235,35 @@ dialog::backdrop{background:#0006}
 </main>
 
 <nav id="nav">
-  <button data-s="sell" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 2v3M12 2v3"/></svg>بيع</button>
+  <button data-s="new" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M13 12v6M10 15h6"/></svg>فاتورة</button>
+  <button data-s="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>الفواتير</button>
+  <button data-s="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="5.5" ry="8.5" transform="rotate(30 12 12)"/><path d="M9 6c2 3 4 9 6 12"/></svg>المخزون</button>
   <button data-s="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>مصاريف</button>
-  <button data-s="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>مخزون</button>
   <button data-s="rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>تقرير</button>
-  <button data-s="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>إعدادات</button>
 </nav>
 
-<div id="toast"><span id="tMsg"></span><button id="tUndo">تراجع</button></div>
+<div id="inv">
+  <div class="bar2">
+    <button class="btn acc" id="pdfBtn">تنزيل / إرسال PDF</button>
+    <button class="btn alt" id="invClose" style="background:var(--card)">إغلاق</button>
+  </div>
+  <div id="paperWrap"></div>
+</div>
 
+<div id="toast"><span id="tMsg"></span><button id="tUndo">تراجع</button></div>
 <dialog id="dlg"><p id="dMsg"></p><div class="row"><button class="btn" id="dYes">نعم</button><button class="btn alt" id="dNo">لا</button></div></dialog>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 {
-const KEY='coffee-acc-v1';
-const PAY={cash:'نقدي',benefit:'بنفت',card:'بطاقة'};
+const KEY='beans-acc-v1';
+const PAY={cash:'نقدي',benefit:'بنفت',card:'بطاقة',transfer:'تحويل بنكي'};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const m=n=>(+n||0).toFixed(3);
-const num=v=>{const n=parseFloat(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));return isFinite(n)?n:0};
+const kg=n=>String(+(+n||0).toFixed(3));
+const num=v=>{const n=parseFloat(String(v??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫','.'));return isFinite(n)?n:0};
 const pad=n=>String(n).padStart(2,'0');
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const monKey=t=>dayKey(t).slice(0,7);
@@ -204,110 +271,183 @@ const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes()
 const $=id=>document.getElementById(id);
 
 function fresh(){
-  const stock=[
-    {id:'beans',name:'بن',unit:'غرام',qty:0,min:0},
-    {id:'milk',name:'حليب',unit:'مل',qty:0,min:0},
-    {id:'cups',name:'أكواب',unit:'حبة',qty:0,min:0}];
-  return {opening:0,stock,
-    products:[1,2,3,4].map(i=>({id:'p'+i,name:'قهوة '+i,price:0,recipe:{beans:0,milk:0,cups:1}})),
-    sales:[],expenses:[]};
+  return {opening:0,nextNo:1,
+    shop:{name:'',phone:'',cr:'',addr:'',ig:'',logo:'',foot:'شكراً لتعاملكم معنا ☕'},
+    types:[['eth','إثيوبي'],['col','كولومبي'],['bra','برازيلي'],['inf','إنفيوز']].map(([id,name])=>({id,name,price:0,qty:0,min:0})),
+    invoices:[],expenses:[],moves:[]};
 }
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('تنبيه: ما قدرت أحفظ في التلفون')}};
+const typeById=id=>S.types.find(t=>t.id===id);
+const invTotal=v=>v.lines.reduce((a,l)=>a+l.qty*l.price,0);
 
-let pay='cash',per='day',undoFn=null,tT;
+let per='day',undoFn=null,tT,curInv=null;
 function toast(msg,undo){
   $('tMsg').textContent=msg;undoFn=undo||null;$('tUndo').style.display=undo?'':'none';
   $('toast').style.display='flex';clearTimeout(tT);tT=setTimeout(()=>{$('toast').style.display='none';undoFn=null},5000);
 }
 function ask(msg){return new Promise(r=>{$('dMsg').textContent=msg;const d=$('dlg');
   $('dYes').onclick=()=>{d.close();r(true)};$('dNo').onclick=()=>{d.close();r(false)};d.showModal()})}
-
-const stockById=id=>S.stock.find(s=>s.id===id);
-function applyRecipe(p,qty,sign){
-  for(const[sid,amt]of Object.entries(p.recipe||{})){const s=stockById(sid);if(s)s.qty=+(s.qty-sign*amt*qty).toFixed(3)}
-}
+function move(tid,qty,why){S.moves.push({id:uid(),t:Date.now(),tid,qty,why});if(S.moves.length>300)S.moves.splice(0,S.moves.length-300)}
 
 /* ---------- render ---------- */
 function header(){
-  const sales=S.sales.reduce((a,s)=>a+s.price*s.qty,0),exp=S.expenses.reduce((a,e)=>a+e.amount,0);
-  const bal=S.opening+sales-exp;$('hBal').textContent=m(bal);
+  const inc=S.invoices.reduce((a,v)=>a+invTotal(v),0),out=S.expenses.reduce((a,e)=>a+e.amount,0);
+  $('hBal').textContent=m(S.opening+inc-out);
   const today=dayKey(Date.now());
-  $('hToday').textContent=m(S.sales.filter(s=>dayKey(s.t)===today).reduce((a,s)=>a+s.price*s.qty,0));
+  $('hToday').textContent=m(S.invoices.filter(v=>dayKey(v.t)===today).reduce((a,v)=>a+invTotal(v),0));
+  $('hName').textContent='☕ '+(S.shop.name||'حسابات القهوة');
 }
-function rSell(){
-  const today=dayKey(Date.now());
-  const cnt=id=>S.sales.filter(s=>s.pid===id&&dayKey(s.t)===today).reduce((a,s)=>a+s.qty,0);
-  $('cofGrid').innerHTML=S.products.map(p=>`<button class="cof" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><span>${m(p.price)} د.ب</span><i>اليوم: ${cnt(p.id)}</i></button>`).join('');
-  const list=S.sales.filter(s=>dayKey(s.t)===today).slice(-15).reverse();
-  $('salesList').innerHTML=list.length?list.map(s=>`<li><div>${esc(s.name)} <span class="t">· ${PAY[s.pay]||''} · ${hm(s.t)}</span></div><div>${m(s.price*s.qty)} <button class="x" data-del-sale="${esc(s.id)}" aria-label="حذف">×</button></div></li>`).join(''):'<li class="empty">ما في بيع اليوم للحين</li>';
+function stkCards(){
+  const h=S.types.map(t=>{const low=t.min>0&&t.qty<=t.min;
+    return `<div><small>${esc(t.name)}</small><b>${kg(t.qty)} <small>كيلو</small></b>${low||t.qty<0?'<span class="warn">قارب يخلص</span>':`<small>${m(t.price)} د.ب / كيلو</small>`}</div>`}).join('');
+  $('stkCards').innerHTML=h;$('stkCards2').innerHTML=h;
+  const opts=S.types.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+  $('bItem').innerHTML=opts;$('aItem').innerHTML=opts;
+  const ml=S.moves.slice(-15).reverse();
+  $('moveList').innerHTML=ml.length?ml.map(x=>`<li><div>${esc(typeById(x.tid)?.name||'')} <span class="t">· ${esc(x.why)} · ${dayKey(x.t)}</span></div><b class="${x.qty<0?'neg':'pos'}" style="direction:ltr">${x.qty>0?'+':''}${kg(x.qty)}</b></li>`).join(''):'<li class="empty">ما في حركات</li>';
+}
+function lineRow(l={}){
+  const d=document.createElement('div');d.className='line';
+  const t=typeById(l.tid)||S.types[0];
+  d.innerHTML=`<div><label>النوع</label><select class="lt">${S.types.map(x=>`<option value="${esc(x.id)}"${x.id===t.id?' selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+  <div><label>كيلو</label><input class="lq" type="number" step="any" min="0" inputmode="decimal" value="${l.qty||''}" required></div>
+  <div><label>سعر الكيلو</label><input class="lp" type="number" step="0.001" min="0" inputmode="decimal" value="${l.price??t.price??''}"></div>
+  <button type="button" class="x" aria-label="حذف السطر">×</button>`;
+  $('lines').appendChild(d);calc();
+}
+function readLines(){return [...$('lines').querySelectorAll('.line')].map(d=>({tid:d.querySelector('.lt').value,qty:num(d.querySelector('.lq').value),price:num(d.querySelector('.lp').value)}))}
+function calc(){$('iTotal').textContent=m(readLines().reduce((a,l)=>a+l.qty*l.price,0))}
+function resetForm(){$('invForm').reset();$('lines').innerHTML='';lineRow();
+  $('custList').innerHTML=[...new Set(S.invoices.map(v=>v.cust))].map(c=>`<option value="${esc(c)}">`).join('')}
+function rList(){
+  const q=$('search').value.trim();
+  const list=S.invoices.filter(v=>!q||v.cust.includes(q)||String(v.no).includes(q)).slice().reverse().slice(0,60);
+  $('invList').innerHTML=list.length?list.map(v=>`<li class="tap" data-open="${esc(v.id)}"><div><b>#${v.no}</b> · ${esc(v.cust)}<div class="t">${dayKey(v.t)} · ${v.lines.map(l=>esc(typeById(l.tid)?.name||'')+' '+kg(l.qty)+' كغ').join('، ')}</div></div><div style="display:flex;align-items:center"><b>${m(invTotal(v))}</b><button class="x" data-del="${esc(v.id)}" aria-label="حذف">×</button></div></li>`).join(''):'<li class="empty">ما في فواتير</li>';
 }
 function rExp(){
   const list=S.expenses.slice(-25).reverse();
   $('expList').innerHTML=list.length?list.map(e=>`<li><div>${esc(e.cat)}${e.note?' · '+esc(e.note):''}<div class="t">${dayKey(e.t)} ${hm(e.t)}</div></div><div>${m(e.amount)} <button class="x" data-del-exp="${esc(e.id)}" aria-label="حذف">×</button></div></li>`).join(''):'<li class="empty">ما في مصاريف</li>';
 }
-function rStock(){
-  $('stockList').innerHTML=S.stock.map(s=>{const low=s.min>0&&s.qty<=s.min;
-    return `<li><div>${esc(s.name)}${low?' <span class="low">· قارب يخلص</span>':''}</div><div class="${s.qty<0||low?'low':''}">${+s.qty.toFixed(2)} ${esc(s.unit)}</div></li>`}).join('');
-  const opts=S.stock.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(s.unit)})</option>`).join('');
-  $('bItem').innerHTML=opts;$('aItem').innerHTML=opts;
-}
 function inPer(t){const now=Date.now();return per==='all'||(per==='day'?dayKey(t)===dayKey(now):monKey(t)===monKey(now))}
-function bars(rows){const max=Math.max(...rows.map(r=>r.v),0)||1;
-  return rows.length?rows.map(r=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span style="flex:none">${esc(r.k)}${r.n!=null?' <span class="t">('+r.n+' كوب)</span>':''}</span><b style="flex:none">${m(r.v)}</b></div><div class="bar"><span style="width:${r.v/max*100}%"></span></div></div>`).join(''):'<div class="empty">ما في بيانات</div>'}
+function bars(rows,unit){const max=Math.max(...rows.map(r=>r.v),0)||1;
+  return rows.length?rows.map(r=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span style="flex:none">${esc(r.k)}${r.n!=null?' <span class="t">('+r.n+(unit||'')+')</span>':''}</span><b style="flex:none">${m(r.v)}</b></div><div class="bar"><span style="width:${r.v/max*100}%"></span></div></div>`).join(''):'<div class="empty">ما في بيانات</div>'}
 function rRep(){
-  const sales=S.sales.filter(s=>inPer(s.t)),exps=S.expenses.filter(e=>inPer(e.t));
-  const inc=sales.reduce((a,s)=>a+s.price*s.qty,0),out=exps.reduce((a,e)=>a+e.amount,0),cups=sales.reduce((a,s)=>a+s.qty,0);
-  const net=inc-out;
-  const allBal=S.opening+S.sales.reduce((a,s)=>a+s.price*s.qty,0)-S.expenses.reduce((a,e)=>a+e.amount,0);
-  $('kpi').innerHTML=[
-    ['المبيعات',m(inc),''],['المصاريف',m(out),''],
-    ['صافي الربح',m(net),net>=0?'pos':'neg'],['عدد الأكواب',cups,''],
-    ['رصيد الصندوق الكلي',m(allBal),allBal>=0?'pos':'neg'],['متوسط الكوب',cups?m(inc/cups):'0.000','']
-  ].map(([k,v,c])=>`<div><small>${k}</small><b class="${c}">${v}</b></div>`).join('');
-  $('byCof').innerHTML=bars(S.products.map(p=>{const r=sales.filter(s=>s.pid===p.id);return{k:p.name,v:r.reduce((a,s)=>a+s.price*s.qty,0),n:r.reduce((a,s)=>a+s.qty,0)}}));
-  $('byPay').innerHTML=bars(Object.entries(PAY).map(([k,l])=>({k:l,v:sales.filter(s=>s.pay===k).reduce((a,s)=>a+s.price*s.qty,0)})));
+  const inv=S.invoices.filter(v=>inPer(v.t)),exps=S.expenses.filter(e=>inPer(e.t));
+  const inc=inv.reduce((a,v)=>a+invTotal(v),0),out=exps.reduce((a,e)=>a+e.amount,0);
+  const kilos=inv.reduce((a,v)=>a+v.lines.reduce((b,l)=>b+l.qty,0),0),net=inc-out;
+  const bal=S.opening+S.invoices.reduce((a,v)=>a+invTotal(v),0)-S.expenses.reduce((a,e)=>a+e.amount,0);
+  $('kpi').innerHTML=[['المبيعات',m(inc),''],['المصاريف',m(out),''],['صافي الربح',m(net),net>=0?'pos':'neg'],
+    ['عدد الفواتير',inv.length,''],['الكيلوات المباعة',kg(kilos),''],['رصيد الصندوق الكلي',m(bal),bal>=0?'pos':'neg']]
+    .map(([k,v,c])=>`<div><small>${k}</small><b class="${c}">${v}</b></div>`).join('');
+  $('byType').innerHTML=bars(S.types.map(t=>{let v=0,n=0;inv.forEach(x=>x.lines.forEach(l=>{if(l.tid===t.id){v+=l.qty*l.price;n+=l.qty}}));return{k:t.name,v,n:kg(n)}}),' كغ');
+  const cu={};inv.forEach(v=>cu[v.cust]=(cu[v.cust]||0)+invTotal(v));
+  $('byCust').innerHTML=bars(Object.entries(cu).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v).slice(0,8));
   const cats={};exps.forEach(e=>cats[e.cat]=(cats[e.cat]||0)+e.amount);
   $('byExp').innerHTML=bars(Object.entries(cats).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v));
 }
 function rSet(){
-  $('opening').value=S.opening||'';
-  $('cofSet').innerHTML=S.products.map((p,i)=>`<div class="card" style="background:var(--bg)">
-    <div class="row"><div><label for="pn${i}">اسم النوع ${i+1}</label><input id="pn${i}" value="${esc(p.name)}"></div>
-    <div><label for="pp${i}">السعر (د.ب)</label><input id="pp${i}" type="number" step="0.001" min="0" inputmode="decimal" value="${p.price||''}"></div></div>
-    <label>الكوب الواحد ياخذ من المخزون:</label>
-    <div class="row">${S.stock.map(s=>`<div><label for="pr${i}_${esc(s.id)}" style="margin-top:0">${esc(s.name)} (${esc(s.unit)})</label><input id="pr${i}_${esc(s.id)}" type="number" step="any" min="0" inputmode="decimal" value="${p.recipe?.[s.id]||''}"></div>`).join('')}</div></div>`).join('');
-  $('stkSet').innerHTML=S.stock.map((s,i)=>`<div class="row" style="align-items:end">
-    <div><label for="sn${i}">الصنف</label><input id="sn${i}" value="${esc(s.name)}"></div>
-    <div><label for="su${i}">الوحدة</label><input id="su${i}" value="${esc(s.unit)}"></div>
-    <div><label for="sm${i}">نبهني إذا نزل عن</label><input id="sm${i}" type="number" step="any" min="0" inputmode="decimal" value="${s.min||''}"></div></div>`).join('');
+  const s=S.shop;$('shName').value=s.name;$('shPhone').value=s.phone;$('shCR').value=s.cr;$('shAddr').value=s.addr;$('shIg').value=s.ig;$('shFoot').value=s.foot;
+  $('logoPrev').src=s.logo||'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+  $('opening').value=S.opening||'';$('nextNo').value=S.nextNo;
+  $('typeSet').innerHTML=S.types.map((t,i)=>`<div class="row" style="align-items:end">
+    <div><label for="tn${i}">النوع</label><input id="tn${i}" value="${esc(t.name)}"></div>
+    <div><label for="tp${i}">سعر الكيلو (د.ب)</label><input id="tp${i}" type="number" step="0.001" min="0" inputmode="decimal" value="${t.price||''}"></div>
+    <div><label for="tm${i}">نبهني إذا نزل عن (كيلو)</label><input id="tm${i}" type="number" step="any" min="0" inputmode="decimal" value="${t.min||''}"></div></div>`).join('');
 }
-function all(){header();rSell();rExp();rStock();rRep()}
+function all(){header();stkCards();rList();rExp();rRep()}
+
+/* ---------- invoice paper + pdf ---------- */
+function paper(v){
+  const s=S.shop,d=new Date(v.t);
+  return `<div class="paper" id="paper">
+  <div class="ph"><div style="display:flex;gap:12px;align-items:center">${s.logo?`<img src="${esc(s.logo)}" alt="">`:''}<div><h4>${esc(s.name||'محل القهوة')}</h4>
+  <p>${[s.phone&&('هاتف: '+s.phone),s.ig,s.cr&&('س.ت: '+s.cr)].filter(Boolean).map(esc).join(' · ')}</p>${s.addr?`<p>${esc(s.addr)}</p>`:''}</div></div>
+  <div class="tag"><span>فاتورة بيع</span><b>#${v.no}</b></div></div>
+  <div class="meta"><div><span>الزبون</span><b>${esc(v.cust)}</b>${v.phone?`<span style="direction:ltr;display:inline-block">${esc(v.phone)}</span>`:''}</div>
+  <div style="text-align:left"><span>التاريخ</span><b>${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}</b><span>${hm(v.t)}</span></div></div>
+  <table><thead><tr><th>الصنف</th><th class="n">الكمية كغ</th><th class="n">سعر الكيلو</th><th class="n">المبلغ</th></tr></thead><tbody>
+  ${v.lines.map(l=>`<tr><td>حبوب قهوة ${esc(l.name||typeById(l.tid)?.name||'')}</td><td class="n">${kg(l.qty)}</td><td class="n">${m(l.price)}</td><td class="n">${m(l.qty*l.price)}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="sum"><span>الإجمالي</span><b>${m(invTotal(v))} BHD</b></div>
+  <div class="paid"><span>طريقة الدفع: ${esc(PAY[v.pay]||'')}</span><span class="stamp">مدفوع</span></div>
+  ${v.note?`<div class="ft" style="text-align:right">ملاحظة: ${esc(v.note)}</div>`:''}
+  <div class="ft">${esc(s.foot||'')}</div></div>`;
+}
+function openInv(v){curInv=v;$('paperWrap').innerHTML=paper(v);fit();$('inv').classList.add('on');$('inv').scrollTop=0}
+function fit(){const w=$('paperWrap'),p=$('paper');if(!p)return;const k=Math.min(1,w.clientWidth/560);
+  p.style.transform=k<1?`scale(${k})`:'';p.style.transformOrigin='top right';w.style.height=k<1?p.offsetHeight*k+'px':''}
+addEventListener('resize',fit);
+async function pdf(v){
+  if(!window.html2canvas||!window.jspdf){toast('أداة PDF ما تحملت، تأكد من الإنترنت');return}
+  toast('قاعد أجهز الـ PDF…');
+  const host=document.createElement('div');host.style.cssText='position:absolute;left:0;top:0;width:560px;z-index:-1;pointer-events:none;direction:rtl';host.innerHTML=paper(v);document.body.appendChild(host);
+  try{
+    if(document.fonts)await document.fonts.ready;
+    const c=await html2canvas(host.firstElementChild,{scale:2.5,backgroundColor:'#ffffff',useCORS:true,scrollX:0,scrollY:0});
+    const {jsPDF}=window.jspdf;const W=148,H=c.height*W/c.width;
+    const doc=new jsPDF({unit:'mm',orientation:W>H?'landscape':'portrait',format:[W,H]});
+    doc.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,W,H);
+    const name='فاتورة-'+v.no+'-'+v.cust.replace(/[\\/:*?"<>|\s]+/g,'-')+'.pdf';
+    const blob=doc.output('blob'),file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:name});toast('تم');return}catch(e){if(e.name==='AbortError')return}
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('نزل ملف الـ PDF');
+  }catch(e){toast('صار خطأ في الـ PDF')}finally{host.remove()}
+}
 
 /* ---------- events ---------- */
-$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));
-  if(b.dataset.s==='set')rSet();scrollTo(0,0)};
-$('paySeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;pay=b.dataset.p;
-  document.querySelectorAll('#paySeg button').forEach(x=>x.classList.toggle('on',x===b))};
+function go(s){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.s===s));
+  document.querySelectorAll('main section').forEach(x=>x.classList.toggle('on',x.id==='s-'+s));
+  if(s==='set')rSet();scrollTo(0,0)}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.s)};
+$('gear').onclick=()=>go('set');
 $('perSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;per=b.dataset.r;
   document.querySelectorAll('#perSeg button').forEach(x=>x.classList.toggle('on',x===b));rRep()};
 $('tUndo').onclick=()=>{if(undoFn){undoFn();undoFn=null}$('toast').style.display='none'};
 
-$('cofGrid').onclick=e=>{const b=e.target.closest('.cof');if(!b)return;
-  const p=S.products.find(x=>x.id===b.dataset.id);
-  if(!p.price){toast('حط سعر "'+p.name+'" من الإعدادات أول');return}
-  const s={id:uid(),t:Date.now(),pid:p.id,name:p.name,price:p.price,qty:1,pay};
-  S.sales.push(s);applyRecipe(p,1,1);save();all();
-  if(navigator.vibrate)try{navigator.vibrate(20)}catch(_){}
-  toast('تم: '+p.name+' · '+m(p.price)+' د.ب',()=>delSale(s.id,true));
+$('addLine').onclick=()=>lineRow();
+$('lines').addEventListener('input',calc);
+$('lines').addEventListener('change',e=>{if(e.target.classList.contains('lt')){const t=typeById(e.target.value);
+  e.target.closest('.line').querySelector('.lp').value=t.price||'';calc()}});
+$('lines').addEventListener('click',e=>{if(e.target.classList.contains('x')){
+  if($('lines').children.length>1){e.target.closest('.line').remove();calc()}}});
+$('invForm').onsubmit=async e=>{e.preventDefault();
+  const lines=readLines().filter(l=>l.qty>0);
+  if(!lines.length){toast('اكتب الكمية');return}
+  if(lines.some(l=>!l.price)){toast('في صنف بدون سعر');return}
+  const need={};lines.forEach(l=>need[l.tid]=(need[l.tid]||0)+l.qty);
+  const short=Object.entries(need).filter(([id,q])=>typeById(id).qty<q).map(([id])=>typeById(id).name);
+  if(short.length&&!await ask('المخزون ما يكفي من: '+short.join('، ')+'. تكمل الفاتورة؟'))return;
+  const v={id:uid(),no:S.nextNo++,t:Date.now(),cust:$('cName').value.trim(),phone:$('cPhone').value.trim(),
+    pay:$('iPay').value,note:$('iNote').value.trim(),lines:lines.map(l=>({...l,name:typeById(l.tid).name}))};
+  S.invoices.push(v);
+  v.lines.forEach(l=>{const t=typeById(l.tid);t.qty=+(t.qty-l.qty).toFixed(3);move(l.tid,-l.qty,'فاتورة #'+v.no)});
+  save();all();resetForm();openInv(v);
 };
-function delSale(id,quiet){const i=S.sales.findIndex(s=>s.id===id);if(i<0)return;const s=S.sales[i];
-  const p=S.products.find(x=>x.id===s.pid);if(p)applyRecipe(p,s.qty,-1);
-  S.sales.splice(i,1);save();all();if(!quiet)toast('انحذف البيع',()=>{S.sales.splice(i,0,s);if(p)applyRecipe(p,s.qty,1);save();all()})}
-$('salesList').onclick=e=>{const b=e.target.closest('[data-del-sale]');if(b)delSale(b.dataset.delSale)};
+$('invList').onclick=async e=>{
+  const d=e.target.closest('[data-del]');
+  if(d){e.stopPropagation();const v=S.invoices.find(x=>x.id===d.dataset.del);
+    if(!await ask('تحذف فاتورة #'+v.no+'؟ الكمية بترجع للمخزون.'))return;
+    S.invoices=S.invoices.filter(x=>x!==v);
+    v.lines.forEach(l=>{const t=typeById(l.tid);if(t){t.qty=+(t.qty+l.qty).toFixed(3);move(l.tid,l.qty,'حذف فاتورة #'+v.no)}});
+    save();all();toast('انحذفت الفاتورة');return}
+  const o=e.target.closest('[data-open]');if(o)openInv(S.invoices.find(x=>x.id===o.dataset.open));
+};
+$('search').oninput=rList;
+$('pdfBtn').onclick=()=>curInv&&pdf(curInv);
+$('invClose').onclick=()=>$('inv').classList.remove('on');
+
+$('buyForm').onsubmit=e=>{e.preventDefault();const t=typeById($('bItem').value),q=num($('bQty').value),c=num($('bCost').value);
+  if(!t||q<=0)return;t.qty=+(t.qty+q).toFixed(3);move(t.id,q,'استلام');
+  if(c>0)S.expenses.push({id:uid(),t:Date.now(),amount:c,cat:'شراء بضاعة',note:t.name+' '+kg(q)+' كيلو'});
+  save();all();e.target.reset();toast('زاد مخزون '+t.name)};
+$('adjForm').onsubmit=e=>{e.preventDefault();const t=typeById($('aItem').value);if(!t)return;
+  const q=num($('aQty').value),diff=+(q-t.qty).toFixed(3);t.qty=q;if(diff)move(t.id,diff,'جرد');
+  save();all();e.target.reset();toast('تحدّث '+t.name)};
 
 $('expForm').onsubmit=e=>{e.preventDefault();const a=num($('eAmt').value);if(a<=0)return;
   S.expenses.push({id:uid(),t:Date.now(),amount:a,cat:$('eCat').value,note:$('eNote').value.trim()});
@@ -317,41 +457,36 @@ $('expList').onclick=async e=>{const b=e.target.closest('[data-del-exp]');if(!b)
   const i=S.expenses.findIndex(x=>x.id===b.dataset.delExp);const x=S.expenses.splice(i,1)[0];save();all();
   toast('انحذف المصروف',()=>{S.expenses.splice(i,0,x);save();all()})};
 
-$('buyForm').onsubmit=e=>{e.preventDefault();const s=stockById($('bItem').value),q=num($('bQty').value),c=num($('bCost').value);
-  if(!s||q<=0)return;s.qty=+(s.qty+q).toFixed(3);
-  if(c>0)S.expenses.push({id:uid(),t:Date.now(),amount:c,cat:'مشتريات مخزون',note:s.name+' '+q+' '+s.unit});
-  save();all();e.target.reset();toast('زاد المخزون: '+s.name)};
-$('adjForm').onsubmit=e=>{e.preventDefault();const s=stockById($('aItem').value);if(!s)return;
-  s.qty=num($('aQty').value);save();all();e.target.reset();toast('تحدّث '+s.name)};
-
-$('addStk').onclick=()=>{collectSet();S.stock.push({id:uid(),name:'صنف جديد',unit:'حبة',qty:0,min:0});rSet()};
-function collectSet(){
-  S.opening=num($('opening').value);
-  S.stock.forEach((s,i)=>{s.name=$('sn'+i).value.trim()||s.name;s.unit=$('su'+i).value.trim()||s.unit;s.min=num($('sm'+i).value)});
-  S.products.forEach((p,i)=>{p.name=$('pn'+i).value.trim()||p.name;p.price=num($('pp'+i).value);
-    p.recipe={};S.stock.forEach(s=>{const el=$('pr'+i+'_'+s.id);if(el)p.recipe[s.id]=num(el.value)})});
-}
-$('setForm').onsubmit=e=>{e.preventDefault();collectSet();save();all();rSet();toast('انحفظت الإعدادات')};
+$('logoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();
+  img.onload=()=>{const k=Math.min(1,256/Math.max(img.width,img.height)),c=document.createElement('canvas');
+    c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    S.shop.logo=c.toDataURL('image/png');$('logoPrev').src=S.shop.logo;URL.revokeObjectURL(img.src)};
+  img.src=URL.createObjectURL(f)};
+$('setForm').onsubmit=e=>{e.preventDefault();
+  Object.assign(S.shop,{name:$('shName').value.trim(),phone:$('shPhone').value.trim(),cr:$('shCR').value.trim(),addr:$('shAddr').value.trim(),ig:$('shIg').value.trim(),foot:$('shFoot').value.trim()});
+  S.types.forEach((t,i)=>{t.name=$('tn'+i).value.trim()||t.name;t.price=num($('tp'+i).value);t.min=num($('tm'+i).value)});
+  S.opening=num($('opening').value);S.nextNo=Math.max(1,parseInt(num($('nextNo').value))||1);
+  save();all();resetForm();toast('انحفظت الإعدادات')};
 
 function download(name,text,type){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 $('csvBtn').onclick=()=>{
   const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
-  const rows=[['النوع','التاريخ','الوقت','البند','الدفع','الكمية','المبلغ']];
-  S.sales.forEach(s=>rows.push(['بيع',dayKey(s.t),hm(s.t),s.name,PAY[s.pay]||'',s.qty,m(s.price*s.qty)]));
-  S.expenses.forEach(e=>rows.push(['مصروف',dayKey(e.t),hm(e.t),e.cat+(e.note?' - '+e.note:''),'',1,'-'+m(e.amount)]));
+  const rows=[['النوع','رقم','التاريخ','الزبون/البند','الصنف','الكمية (كغ)','سعر الكيلو','المبلغ','الدفع']];
+  S.invoices.forEach(v=>v.lines.forEach(l=>rows.push(['فاتورة',v.no,dayKey(v.t),v.cust,l.name||'',kg(l.qty),m(l.price),m(l.qty*l.price),PAY[v.pay]||''])));
+  S.expenses.forEach(e=>rows.push(['مصروف','',dayKey(e.t),e.cat+(e.note?' - '+e.note:''),'','','','-'+m(e.amount),'']));
   download('حسابات-القهوة-'+dayKey(Date.now())+'.csv','﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8')};
 $('bkBtn').onclick=()=>download('نسخة-القهوة-'+dayKey(Date.now())+'.json',JSON.stringify(S),'application/json');
 $('rsBtn').onclick=()=>$('rsFile').click();
 $('rsFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.sales)||!Array.isArray(d.products))throw 0;
+  try{const d=JSON.parse(await f.text());if(!Array.isArray(d.invoices)||!Array.isArray(d.types))throw 0;
     if(!await ask('الاسترجاع بيستبدل البيانات الحالية. أكمل؟'))return;
-    S=d;save();all();rSet();toast('رجعت النسخة')}catch(_){toast('الملف مو صحيح')}e.target.value=''};
+    S=d;save();all();rSet();resetForm();toast('رجعت النسخة')}catch(_){toast('الملف مو صحيح')}e.target.value=''};
 $('wipeBtn').onclick=async()=>{if(!await ask('متأكد؟ بينمسح كل شي. نزّل نسخة قبل.'))return;
-  if(!await ask('آخر تأكيد: مسح كل البيانات؟'))return;S=fresh();save();all();rSet();toast('انمسح كل شي')};
+  if(!await ask('آخر تأكيد: مسح كل البيانات؟'))return;S=fresh();save();all();rSet();resetForm();toast('انمسح كل شي')};
 
-all();
+all();resetForm();
 }
 </script>
 </body>
