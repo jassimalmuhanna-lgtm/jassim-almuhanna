@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زباين JLab</title>
+<meta name="claude:search" content="صفحة بسيطة بكروت لمتابعة الزباين والمراسلة. كل زبون كرت فيه زر نسخ الرسالة الجاهزة وزر فتح الحساب وزر راسلته، وتذكير بالمتابعة بعد ثلاث أيام. ألوان كحلي وبرتقالي، مثل قائمة مهام أو CRM مبسط.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap">
+<style>
+/* VOICE: سريع وحماسي وبسيط، كلام قليل وأزرار كبيرة.
+   IDEA: كومة كروت زباين مثل كروت شغل على لوح الاستوديو.
+   PICTURE: الكروت نفسها، والعداد البرتقالي فوق يقول كم رسالة باقية اليوم.
+   COLOUR and TYPE: كحلي JLab #0A1633 مع برتقالي #FF7A1A، خط Baloo Bhaijaan 2.
+   LAYOUT: عمود واحد للآيفون، فوق العداد والتبويبات، تحت الكروت، وآخر شي إضافة زبون. */
+:root{color-scheme:light dark;--navy:#0A1633;--or:#FF7A1A;--bg:light-dark(#F4F6FB,#070F24);--card:light-dark(#fff,#111E3F);--ink:light-dark(#0A1633,#EEF1F8);--mute:light-dark(#5B6580,#A4AEC8);--line:light-dark(#DDE2EE,#25335A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:22px max(4vw,16px) 18px}
+.wrap{max-width:640px;margin:0 auto}
+h1{margin:0;font-size:30px;line-height:1.05;font-weight:800}
+h1 b{color:var(--or)}
+.count{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.count div{flex:1 1 90px;background:#13224A;border-radius:14px;padding:10px 12px}
+.count strong{display:block;font-size:30px;line-height:1;color:var(--or)}
+.count span{font-size:14px;color:#C9D2EA}
+nav{display:flex;gap:8px;padding:14px max(4vw,16px) 4px;overflow-x:auto;max-width:672px;margin:0 auto}
+nav button{flex:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:16px;min-height:44px;cursor:pointer}
+nav button.on{background:var(--or);border-color:var(--or);color:#fff;font-weight:700}
+main{padding:8px max(4vw,16px) 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:12px 0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.name{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+.tag{font-size:14px;color:var(--mute)}
+.st{flex:none;font-size:14px;border-radius:999px;padding:2px 10px;background:var(--line)}
+.st.sent{background:#DCE8FF;color:#0A1633}.st.reply{background:#FFE9B8;color:#5A3A00}.st.won{background:#CDEFD8;color:#0B4A22}.st.no{background:#F7D3D3;color:#6A1111}
+.due{margin-top:8px;background:#FFF0E3;color:#8A3B00;border-radius:10px;padding:6px 10px;font-size:15px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns button,.btns a{flex:1 1 30%;min-height:44px;border-radius:12px;border:0;font:inherit;font-size:16px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;padding:6px 8px}
+.b1{background:var(--or);color:#fff}.b2{background:var(--navy);color:#fff}.b3{background:var(--line);color:var(--ink)}
+:root[data-theme=dark] .b2{background:#26386B}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .b2{background:#26386B}}
+.more{display:flex;gap:6px;margin-top:8px}
+.more button{flex:1;min-height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font:inherit;font-size:14px;cursor:pointer}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+form{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px;margin-top:20px}
+form h2{margin:0 0 10px;font-size:20px}
+label{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+input,select{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+form button{width:100%;margin-top:12px;min-height:48px;border:0;border-radius:12px;background:var(--or);color:#fff;font:inherit;font-size:18px;font-weight:800;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;font-size:16px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.note{font-size:13px;color:var(--mute);text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>روضات <b>JLab</b></h1>
+  <div class="count">
+    <div><strong id="cNew">0</strong><span>باقي اليوم من ٣٠</span></div>
+    <div><strong id="cDue">0</strong><span>متابعة اليوم</span></div>
+    <div><strong id="cWon">0</strong><span>طلبوا</span></div>
+  </div>
+</div></header>
+<nav id="tabs">
+  <button data-t="today" class="on">شغل اليوم</button>
+  <button data-t="new">ما راسلناهم</button>
+  <button data-t="sent">راسلناهم</button>
+  <button data-t="reply">ردوا</button>
+  <button data-t="won">طلبوا</button>
+  <button data-t="all">الكل</button>
+</nav>
+<main><div class="wrap">
+  <div id="list"><p class="empty">جاري التحميل…</p></div>
+  <form id="add">
+    <h2>+ زبون جديد</h2>
+    <label for="fName">اسم الحساب أو الاسم</label>
+    <input id="fName" required placeholder="مثلاً: @sweets.bh">
+    <label for="fCat">الفئة</label>
+    <select id="fCat"></select>
+    <label for="fCh">القناة</label>
+    <select id="fCh"><option value="ig">انستا</option><option value="wa">واتساب</option></select>
+    <label for="fLink">اليوزر أو رقم الواتساب</label>
+    <input id="fLink" inputmode="text" placeholder="sweets.bh أو 3xxxxxxx">
+    <button type="submit">أضف</button>
+  </form>
+  <p class="note">الرسايل فيها الأسعار المعتمدة بس. الإرسال منك أنت.</p>
+</div></main>
+<div class="toast" id="toast"></div>
+<script>
+{
+const CATS={home:"مشروع منزلي",shop:"محل صغير / جديد",kg:"روضة / حضانة",school:"معلمة / ولي أمر",acad:"أكاديمية / فريق تطوعي"};
+const MSG={
+home:"هلا والله 🤍 شفنا حسابكم وعجبنا شغلكم ما شاء الله.\nمعكم فريق JLab، نسوي إعلانات وتصاميم من صوركم نفسها، بشكل راقي وسعر بسيط:\n• تصميم بوست أو ستوري: ٣ د.ب\n• فيديو ٣٠ ثانية: ٥ د.ب\n• تعديل صور المنتجات: ٣٠ صورة بـ١٠ د.ب\nإذا حابين نرسل لكم نماذج من شغلنا 🙏",
+shop:"مبروك الافتتاح 🎉 الله يوفقكم.\nمعكم فريق JLab، نسوي إعلان افتتاح يبين محلكم مشرّف، من صوركم وفيديوهاتكم:\n• فيديو ٣٠ ثانية: ٥ د.ب\n• فيديو دقيقة: ٧ د.ب\n• لوقو: ٦ د.ب\nتحبون نرسل لكم نماذج؟",
+kg:"السلام عليكم ورحمة الله 🌷\nمعكم فريق JLab.\nنرتقي بحساب روضتكم في السوشال ميديا: نحوّل صوركم وفيديوهاتكم لتصاميم وإعلانات راقية تبيّن الروضة بأجمل حلّة قدام أولياء الأمور.\nونقدر نكون معكم طول السنة بهوية موحدة تميّز حسابكم.\nيسعدنا نرسل لكم نماذج من شغلنا 🤍",
+
+
+school:"هلا 🤍 معكم فريق JLab.\nنسوي لوحات المشاريع المدرسية، بوسترات، وفيديو يعرض المشروع بشكل حلو:\n• لوحة أو تصميم: ٣ د.ب\n• بطاقة دعوة أو تهنئة: ٢ د.ب\n• فيديو ٣٠ ثانية: ٥ د.ب\nأرسلوا لنا الفكرة ونبدأ 🙏",
+acad:"هلا والله 🤍 معكم فريق JLab.\nنسوي إعلانات التسجيل، ريلز من لقطات التمرين أو الحملة، وفيديو نهاية الموسم:\n• تصميم بوست أو ستوري: ٣ د.ب\n• فيديو ٣٠ ثانية: ٥ د.ب\n• فيديو دقيقة: ٧ د.ب\nإذا حابين نرسل لكم نماذج 🙏",
+follow:"هلا مرة ثانية 🤍 بس حبينا نتأكد وصلتكم رسالتنا.\nإذا حابين نماذج أو عندكم سؤال، إحنا موجودين. يومكم سعيد 🌷"};
+const ST={new:["ما راسلناه",""],sent:["راسلناه","sent"],reply:["رد","reply"],won:["طلب","won"],no:["ما يبي","no"]};
+const DAY=86400000;
+let rows=[],tab="today",db=null,col=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("fCat").innerHTML=Object.entries({kg:CATS.kg}).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),1800)};
+const isDue=r=>r.status==="sent"&&!r.followed&&r.sentAt&&Date.now()-r.sentAt>=3*DAY;
+const href=r=>{const l=String(r.link||"").trim().replace(/^@/,"");if(!l)return"";
+  if(r.ch==="wa"){const d=l.replace(/\D/g,"");return d?"https://wa.me/"+(d.length===8?"973"+d:d):""}
+  return /^[\w.]+$/.test(l)?"https://www.instagram.com/"+l:""};
+const PRI={kg:0,acad:1,school:2,home:3,shop:4};
+const today0=()=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()};
+function todayNew(){
+  const t0=today0(),sent=rows.filter(r=>r.sentAt>=t0);
+  const left=Math.max(0,30-sent.length);
+  const pool=rows.filter(r=>r.status==="new").sort((a,b)=>(PRI[a.cat]??9)-(PRI[b.cat]??9)||(b.createdAt||0)-(a.createdAt||0));
+  const lw=Math.max(0,15-sent.filter(r=>r.ch==="wa").length),li=Math.max(0,15-sent.filter(r=>r.ch!=="wa").length);
+  let pick=[...pool.filter(r=>r.ch==="wa").slice(0,lw),...pool.filter(r=>r.ch!=="wa").slice(0,li)];
+  if(pick.length<left)pick=pick.concat(pool.filter(r=>!pick.includes(r)).slice(0,left-pick.length));
+  return {left,pick:pick.slice(0,left).sort((a,b)=>(PRI[a.cat]??9)-(PRI[b.cat]??9))};
+}
+function show(){
+  const due=rows.filter(isDue),tn=todayNew();
+  $("cNew").textContent=tn.left;
+  $("cDue").textContent=due.length;
+  $("cWon").textContent=rows.filter(r=>r.status==="won").length;
+  let list=tab==="all"?rows:tab==="today"?[...due,...tn.pick]:rows.filter(r=>r.status===tab);
+  if(tab==="today"&&!list.length){$("list").innerHTML=`<p class="empty">${rows.length?"خلصت شغل اليوم 💪 نكمل باجر":"ما في زباين للحين."}</p>`;return}
+  if(!list.length){$("list").innerHTML=`<p class="empty">${rows.length?"ما في شي هني الحين 👌":"ما في زباين للحين. أضف أول زبون تحت، أو خل Claude يضيفهم لك."}</p>`;return}
+  $("list").innerHTML=list.map(r=>{
+    const due=isDue(r),h=href(r),s=ST[r.status]||ST.new;
+    const main=due?`<button class="b1" data-a="copyF" data-id="${esc(r.id)}">انسخ رسالة المتابعة</button>`
+      :`<button class="b1" data-a="copy" data-id="${esc(r.id)}">انسخ الرسالة</button>`;
+    const wa=r.ch==="wa",txt=due?MSG.follow:(MSG[r.cat]||MSG.home),hh=wa&&h?h+"?text="+encodeURIComponent(txt):h;
+    const open=hh?`<a class="b2" href="${esc(hh)}" target="_blank" rel="noopener">${wa?"أرسل بالواتساب ✉️":"افتح الانستا"}</a>`:"";
+    const done=due?`<button class="b3" data-a="followed" data-id="${esc(r.id)}">تابعته ✓</button>`
+      :r.status==="new"?`<button class="b3" data-a="sent" data-id="${esc(r.id)}">راسلته ✓</button>`:"";
+    return `<article class="card"><div class="top"><div><div class="name">${esc(r.name)}</div><div class="tag">${esc(CATS[r.cat]||"")} · ${r.ch==="wa"?"واتساب":"انستا"}</div></div><span class="st ${s[1]}">${s[0]}</span></div>
+    ${due?`<div class="due">صار له ٣ أيام وما رد، أرسل له متابعة وحدة بس</div>`:""}
+    <div class="btns">${main}${open}${done}</div>
+    ${r.status!=="new"?`<div class="more"><button data-a="reply" data-id="${esc(r.id)}">رد</button><button data-a="won" data-id="${esc(r.id)}">طلب 🎉</button><button data-a="no" data-id="${esc(r.id)}">ما يبي</button></div>`:""}
+    </article>`}).join("");
+}
+async function save(r){if(!col){toast("الحفظ مو شغال الحين");return}try{const {id,...d}=r;await col.doc(id).set(d)}catch(e){toast("ما انحفظ، جرب مرة ثانية")}}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast("انسخت ✓ الصقها في الرسالة")}catch(e){toast("ما قدرت أنسخ، اضغط مطول وانسخ")}}
+$("list").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const r=rows.find(x=>x.id===b.dataset.id);if(!r)return;
+  const a=b.dataset.a,n={...r};
+  if(a==="copy")return copy(MSG[r.cat]||MSG.home);
+  if(a==="copyF")return copy(MSG.follow);
+  if(a==="sent"){n.status="sent";n.sentAt=Date.now()}
+  else if(a==="followed")n.followed=true;
+  else n.status=a;
+  Object.assign(r,n);show();save(n);
+});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.t;
+  for(const x of $("tabs").children)x.classList.toggle("on",x===b);show()});
+$("add").addEventListener("submit",e=>{e.preventDefault();
+  const name=$("fName").value.trim();if(!name)return;
+  const r={id:"l"+Date.now().toString(36),name,cat:$("fCat").value,ch:$("fCh").value,link:$("fLink").value.trim()||name.replace(/^@/,""),status:"new",createdAt:Date.now()};
+  rows.unshift(r);$("fName").value="";$("fLink").value="";show();save(r);toast("انضاف ✓")});
+(async()=>{
+  const timer=setTimeout(()=>{if(!rows.length)$("list").innerHTML='<p class="empty">التحميل طول… سكر الصفحة وافتحها مرة ثانية.</p>'},10000);
+  try{db=await window.claude?.use?.("db")}catch(e){db=null}
+  if(!db){clearTimeout(timer);$("list").innerHTML='<p class="empty">لازم تسجل دخول في Claude عشان تنحفظ الزباين.</p>';return}
+  col=db.collection("leads");
+  col.onSnapshot(snap=>{clearTimeout(timer);
+    rows=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.cat==="kg").sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));show()},
+    ()=>{clearTimeout(timer);$("list").innerHTML='<p class="empty">صار خطأ في التحميل.</p>'});
+})();
+}
+</script>
+</body>
+</html>
