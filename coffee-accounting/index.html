@@ -62,6 +62,7 @@ input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid va
 .ol.on .n b{color:var(--brown)}.ol.on{background:linear-gradient(90deg,transparent,rgba(236,211,184,.35))}
 .ol .step{gap:6px}.ol .step button{width:42px;height:42px;font-size:20px}.ol .step input{width:52px;min-height:42px;padding:6px;font-size:18px}
 .chk{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-weight:600;cursor:pointer}.chk input{width:24px;height:24px;margin:0;accent-color:var(--brown);flex:none}
+.unp{display:inline-block;border:0;background:#f6dcd3;color:#8a3b2a;font:inherit;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;margin:2px 0;cursor:pointer}
 .tot{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px;padding:12px 14px;background:var(--bg);border-radius:12px}
 .tot b{font-family:"Cormorant Garamond",serif;font-size:26px;direction:ltr}
 .two{display:flex;gap:10px;margin-top:16px}.two .btn{flex:1}
@@ -269,7 +270,7 @@ function render(){
       ${low?'<span class="warn">'+(t.bags?'قارب يخلص':'خلص')+'</span>':''}
       <div class="act"><button class="btn" data-order="${esc(t.id)}">طلب</button><button class="btn plus" data-add="${esc(t.id)}" aria-label="إضافة أكياس">+</button></div>
     </div>`}).join('');
-  const sales=S.orders.reduce((a,o)=>a+oTotal(o),0),buys=S.buys.reduce((a,b)=>a+b.cost,0),net=sales-buys;
+  const sales=S.orders.reduce((a,o)=>a+(o.paid===false?0:oTotal(o)),0),buys=S.buys.reduce((a,b)=>a+b.cost,0),net=sales-buys;
   $('mSales').textContent=m(sales);$('mBuys').textContent=m(buys);$('mNet').textContent=m(net);$('mNet').className=net<0?'neg':'';
 }
 
@@ -322,12 +323,16 @@ function rSet(){$('sIg').value=S.shop.ig||'';$('sFoot').value=S.shop.foot||'';rI
   $('buyList').innerHTML=b.length?b.map(x=>`<li><div>${esc(x.name)}${x.bags?' · '+bagTxt(x.bags):''}<div class="t">${dKey(x.t)}</div></div><div style="display:flex;align-items:center"><b>${m(x.cost)}</b><button class="x" data-delbuy="${esc(x.id)}" aria-label="حذف">×</button></div></li>`).join(''):'<li class="note">ما في مشتريات</li>'}
 function rInv(){const q=$('search').value.trim();
   const l=S.orders.filter(o=>!q||o.cust.includes(q)||String(o.no)===q).slice().reverse().slice(0,50);
-  $('invList').innerHTML=l.length?l.map(o=>`<li class="tap" data-open="${esc(o.id)}"><div><b>#${o.no}</b> · ${esc(o.cust)}<div class="t">${dKey(o.t)} · ${o.lines.map(x=>esc(x.name)+' '+bagTxt(x.qty)).join('، ')}</div></div><div style="display:flex;align-items:center"><b>${m(oTotal(o))}</b><button class="x" data-del="${esc(o.id)}" aria-label="حذف">×</button></div></li>`).join(''):'<li class="note">ما في فواتير</li>'}
+  $('invList').innerHTML=l.length?l.map(o=>`<li class="tap" data-open="${esc(o.id)}"><div><b>#${o.no}</b> · ${esc(o.cust)}<div class="t">${o.paid===false?'<button type="button" class="unp" data-pay="'+esc(o.id)+'">غير مدفوع · اضغط إذا انقبض</button> ':''}${dKey(o.t)} · ${o.lines.map(x=>esc(x.name)+' '+bagTxt(x.qty)).join('، ')}</div></div><div style="display:flex;align-items:center"><b>${m(oTotal(o))}</b><button class="x" data-del="${esc(o.id)}" aria-label="حذف">×</button></div></li>`).join(''):'<li class="note">ما في فواتير</li>'}
 $('gear').onclick=()=>{rSet();$('dSet').showModal()};
 $('search').oninput=rInv;
 $('addItem').onclick=()=>{$('dSet').close();openEdit(null)};
 $('saveShop').onclick=()=>{S.shop.ig=$('sIg').value.trim();S.shop.foot=$('sFoot').value.trim();save();toast('انحفظ')};
-$('invList').onclick=async e=>{const d=e.target.closest('[data-del]');
+$('invList').onclick=async e=>{const pb=e.target.closest('[data-pay]');
+  if(pb){e.stopPropagation();const o=S.orders.find(x=>x.id===pb.dataset.pay);
+    if(!await ask('فاتورة #'+o.no+' انقبضت؟ المبلغ بينضاف للمبيعات.'))return;
+    o.paid=true;save();render();rSet();toast('انضافت للمبيعات');return}
+  const d=e.target.closest('[data-del]');
   if(d){e.stopPropagation();const o=S.orders.find(x=>x.id===d.dataset.del);
     if(!await ask('تحذف فاتورة #'+o.no+'؟ الأكياس بترجع للمخزون.'))return;
     S.orders=S.orders.filter(x=>x!==o);o.lines.forEach(l=>{const t=item(l.id);if(t)t.bags+=l.qty});save();render();rSet();toast('انحذفت الفاتورة');return}
