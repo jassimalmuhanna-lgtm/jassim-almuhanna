@@ -1,0 +1,54 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(../assets/BalooBhaijaan2.ttf)}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;font-family:B;position:relative}
+.v{display:none;position:absolute;inset:0}
+body.A #A,body.B #B,body.C #C{display:block}
+/* A: arena split */
+#A{background:#0A1633}
+#A .l,#A .r{position:absolute;top:0;bottom:0;width:50%}
+#A .r{right:0;background:linear-gradient(160deg,#16244a,#0A1633)}
+#A .l{left:0;background:linear-gradient(200deg,#1a2a1f,#0A1633)}
+#A .glow{position:absolute;left:50%;top:58%;width:1100px;height:1100px;transform:translate(-50%,-50%);background:radial-gradient(circle,#FF7A1A88,transparent 60%)}
+#A .vs{position:absolute;left:50%;top:330px;transform:translateX(-50%);font-size:150px;color:#FF7A1A;text-shadow:0 0 40px #FF7A1A}
+#A .team{position:absolute;top:150px;font-size:88px;color:#fff;width:50%;text-align:center}
+#A .ctx{position:absolute;top:560px;width:100%;text-align:center;color:#fff;font-size:64px;opacity:.85}
+#A .hero{position:absolute;top:640px;width:100%;text-align:center;color:#fff;font-size:230px;line-height:1.1}
+#A .hero span{color:#FF7A1A}
+#A img{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);height:980px}
+/* B: light minimal */
+#B{background:#F4F1EA}
+#B .ctx{position:absolute;top:520px;width:100%;text-align:center;color:#0A1633;font-size:70px}
+#B .ctx i{font-style:normal;opacity:.3}
+#B .hero{position:absolute;top:620px;width:100%;text-align:center;color:#0A1633;font-size:260px}
+#B .tape{position:absolute;top:690px;left:50%;width:560px;height:200px;background:#FF7A1A;transform:translateX(-50%) rotate(-3deg);z-index:0}
+#B .hero{z-index:1}
+#B .line{position:absolute;top:1000px;left:240px;right:240px;height:6px;background:#0A1633}
+#B .line:before,#B .line:after{content:'';position:absolute;top:-9px;width:24px;height:24px;border-radius:50%;background:#0A1633}
+#B .line:before{left:-12px}#B .line:after{right:-12px}
+#B img{position:absolute;bottom:0;right:40px;height:700px}
+#B .tag{position:absolute;top:150px;width:100%;text-align:center;font-size:60px;color:#0A1633}
+#B .tag b{background:#0A1633;color:#fff;padding:6px 30px;border-radius:40px;font-weight:normal}
+/* C: scoreboard */
+#C{background:radial-gradient(circle at 50% 75%,#FF7A1A55,#0A1633 55%)}
+#C .board{position:absolute;top:120px;left:80px;right:80px;height:260px;border-radius:40px;background:#0f2048;border:4px solid #FF7A1A;display:flex;align-items:center;justify-content:space-around;color:#fff;font-size:72px}
+#C .board .s{font-size:130px;color:#FF7A1A}
+#C .bubble{position:absolute;top:520px;left:90px;right:90px;background:#fff;border-radius:50px;padding:50px 40px;text-align:center;color:#0A1633}
+#C .bubble .ctx{font-size:62px}
+#C .bubble .hero{font-size:190px;line-height:1.05;color:#FF7A1A}
+#C .bubble:after{content:'';position:absolute;bottom:-50px;left:50%;border:30px solid transparent;border-top:30px solid #fff;transform:translateX(-50%)}
+#C img{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);height:900px}
+.lbl{position:absolute;top:30px;left:30px;background:#FF7A1A;color:#fff;font-size:70px;width:110px;height:110px;border-radius:50%;text-align:center;line-height:120px;z-index:9}
+</style></head><body>
+<div class="v" id="A"><div class="r"></div><div class="l"></div><div class="glow"></div>
+<div class="team" style="right:0">آيفون</div><div class="team" style="left:0">أندرويد</div>
+<div class="vs">VS</div><div class="ctx">الآيفون كل شي فيه</div><div class="hero"><span>سلس</span></div>
+<img src="../assets/mrj-stand.png"><div class="lbl">A</div></div>
+<div class="v" id="B"><div class="tag"><b>آيفون ولا أندرويد؟</b></div>
+<div class="ctx">الآيفون كل شي فيه <i>يمشي...</i></div><div class="tape"></div><div class="hero">سلس</div><div class="line"></div>
+<img src="../assets/mrj-point.png"><div class="lbl">B</div></div>
+<div class="v" id="C"><div class="board"><div>آيفون</div><div class="s">1 : 0</div><div>أندرويد</div></div>
+<div class="bubble"><div class="ctx">الآيفون كل شي فيه</div><div class="hero">سلس</div></div>
+<img src="../assets/mrj-tablet.png"><div class="lbl">C</div></div>
+<script>document.body.className=location.hash.slice(1)</script>
+</body></html>
