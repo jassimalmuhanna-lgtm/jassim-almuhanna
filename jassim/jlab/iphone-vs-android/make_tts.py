@@ -1,15 +1,15 @@
 import json,base64,subprocess,sys,urllib.request,os,time
-L=["سؤال يولّع القروب... آيفون ولا أندرويد؟",
+L=["أراهنك... ما تقدر تدافع عن جوالك! آيفون ولا أندرويد؟",
 "الآيفون؟ كل شي فيه سلس.",
 "بس مقفل... على كيفهم.",
 "الأندرويد؟ حر! سوّ اللي تبي.",
 "بس يلخبط... إذا ما تعرف له.",
 "طيب... الذكاء في الجهاز؟ ولا فيك أنت؟",
-"أنت مع منو؟ صوّت!"]
+"صوّت الحين... واللي ما يصوّت؟ خايف!"]
 url="https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent"
 for i,t in enumerate(L):
   if len(sys.argv)>1 and str(i) not in sys.argv[1:]: continue
-  body={"contents":[{"parts":[{"text":"اقرأ بلهجة خليجية بحرينية، بصوت رجالي حماسي ومرح وسريع، مثل مقدم برنامج تحدي:\n"+t}]}],
+  body={"contents":[{"parts":[{"text":"اقرأ بلهجة خليجية بحرينية، بصوت رجالي حماسي ومستفز بمزح، يتحدى المشاهد، سريع، مثل مقدم برنامج تحدي:\n"+t}]}],
    "generationConfig":{"responseModalities":["AUDIO"],"speechConfig":{"voiceConfig":{"prebuiltVoiceConfig":{"voiceName":"Fenrir"}}}}}
   for a in range(3):
     try:

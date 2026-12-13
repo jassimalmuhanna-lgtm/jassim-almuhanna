@@ -25,7 +25,9 @@ d=0.8;tt=t(d);x=lp(rng.standard_normal(len(tt)),30)*3
 cr=(rng.random(len(tt))>0.9985)*rng.standard_normal(len(tt))*8
 x=(x+lp(cr,3))*np.minimum(tt/0.05,1)*np.exp(-tt*2.5);save('fire',x)
 # glitch (scramble)
-d=0.4;tt=t(d);sq=np.sign(np.sin(2*np.pi*(200+800*rng.random(len(tt))//1)*tt));g=sq*((tt*20).astype(int)%2)*np.exp(-tt*4);save('glitch',g+0.3*rng.standard_normal(len(tt))*np.exp(-tt*6))
+d=0.8;tt=t(d);sq=np.sign(np.sin(2*np.pi*(200+800*rng.random(len(tt))//1)*tt));g=sq*((tt*20).astype(int)%2)*np.exp(-tt*4);save('glitch',g+0.3*rng.standard_normal(len(tt))*np.exp(-tt*6))
+# tremble: wobbly low buzz
+d=0.9;tt=t(d);save('tremble',np.sin(2*np.pi*140*tt+3*np.sin(2*np.pi*14*tt))*np.sin(2*np.pi*14*tt)**2*np.exp(-tt*1.5)+0.4*np.sin(2*np.pi*95*tt)*np.exp(-tt*2))
 # rise (fly up)
 d=0.5;tt=t(d);save('rise',np.sin(2*np.pi*(300*tt+1400*tt**2))*np.sin(np.pi*tt/d)+0.3*lp(rng.standard_normal(len(tt)),4)*tt/d)
 # boom (zoom in)

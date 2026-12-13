@@ -7,26 +7,26 @@ body{width:1080px;height:1920px;overflow:hidden;font-family:B;position:relative;
 #board .s{font-size:120px;color:#FF7A1A;display:flex;gap:30px;direction:rtl}
 #board .s span{display:inline-block;min-width:70px;text-align:center}
 .team{transition:none}
-#bubble{position:absolute;top:560px;left:90px;right:90px;background:#fff;border-radius:50px;padding:46px 40px 50px;text-align:center;color:#0A1633;transform-origin:50% 100%}
+#bubble{overflow:visible;z-index:5;position:absolute;top:560px;left:90px;right:90px;background:#fff;border-radius:50px;padding:46px 40px 50px;text-align:center;color:#0A1633;transform-origin:50% 100%}
 #bubble:after{content:'';position:absolute;bottom:-56px;left:50%;border:30px solid transparent;border-top:30px solid #fff;transform:translateX(-50%)}
 #ctx{font-size:64px;line-height:1.2;min-height:77px}
 #heroWrap{position:relative;height:230px;display:flex;align-items:center;justify-content:center}
 #hero{font-size:200px;line-height:1;color:#FF7A1A;display:inline-block;position:relative;white-space:nowrap}
 #sub{font-size:56px;line-height:1.2;min-height:67px;color:#0A1633}
 #lock{position:absolute;left:50%;top:50%;width:150px;height:170px;margin:-60px 0 0 -75px;opacity:0}
-#mrj{position:absolute;left:50%;bottom:30px;transform-origin:50% 100%}
+#mrj{z-index:2;position:absolute;left:50%;bottom:30px;transform-origin:50% 100%}
 #mrj img{height:880px;display:block}
 #arrow{position:absolute;left:50%;top:1010px;width:0;height:0;opacity:0;border:50px solid transparent;border-top:70px solid #FF7A1A;margin-left:-50px}
 #handle{position:absolute;bottom:60px;left:0;right:0;text-align:center;color:#ffffffaa;font-size:46px;direction:ltr;opacity:0}
 .gl{position:absolute;inset:0;color:#0A1633;mix-blend-mode:normal}
 </style></head><body>
-<div id="bg"></div>
+<div id="stage" style="position:absolute;inset:-40px;padding:40px"><div id="bg"></div><div id="dim" style="position:absolute;inset:0;background:#000;opacity:0;z-index:3"></div>
 <div id="board"><div class="team" id="tI">آيفون</div><div class="s"><span id="sI">0</span><span>:</span><span id="sA">0</span></div><div class="team" id="tA">أندرويد</div></div>
 <div id="mrj"><img id="mimg" src="assets/mrj-point.png"></div>
 <div id="bubble"><div id="ctx"></div><div id="heroWrap"><span id="hero"></span>
 <svg id="lock" viewBox="0 0 150 170"><path d="M35 75V50a40 40 0 0 1 80 0v25" fill="none" stroke="#0A1633" stroke-width="18" stroke-linecap="round"/><rect x="10" y="72" width="130" height="95" rx="20" fill="#0A1633"/><circle cx="75" cy="112" r="14" fill="#FF7A1A"/><rect x="69" y="115" width="12" height="30" rx="5" fill="#FF7A1A"/></svg>
 </div><div id="sub"></div></div>
-<div id="arrow"></div><div id="handle">@jlab.bh</div>
+<div id="arrow"></div><div id="handle">@jlab.bh</div></div><div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none"></div>
 <script>
 const $=id=>document.getElementById(id);
 let TL=null;
@@ -35,13 +35,13 @@ const easeOutBack=x=>{const c1=1.9,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.p
 const easeOut=x=>1-Math.pow(1-x,3), easeSine=x=>-(Math.cos(Math.PI*x)-1)/2;
 // scenes: ctx, hero, sub, fx, score after [I,A], pose, heroFrac (where hero word is said in line)
 const S=[
- {ctx:'سؤال',hero:'يولّع',sub:'القروب… آيفون ولا أندرويد؟',fx:'fire',sc:[0,0],pose:'point',hf:0.15},
+ {ctx:'تحدي:',hero:'أراهنك',sub:'ما تقدر تدافع عن جوالك!',fx:'slam',sc:[0,0],pose:'point',hf:0.02},
  {ctx:'الآيفون؟ كل شي فيه',hero:'سلس',sub:'',fx:'glide',sc:[1,0],pose:'tablet',hf:0.6},
  {ctx:'بس',hero:'مقفل',sub:'على كيفهم',fx:'lock',sc:[1,1],pose:'stand',hf:0.1},
  {ctx:'الأندرويد؟',hero:'حر!',sub:'سوّ اللي تبي',fx:'fly',sc:[1,2],pose:'tablet',hf:0.4},
  {ctx:'بس',hero:'يلخبط',sub:'إذا ما تعرف له',fx:'glitch',sc:[2,2],pose:'stand',hf:0.1},
  {ctx:'الذكاء في الجهاز؟ ولا',hero:'فيك أنت؟',sub:'',fx:'zoom',sc:[2,2],pose:'point',hf:0.62},
- {ctx:'أنت مع منو؟',hero:'صوّت',sub:'',fx:'vote',sc:[2,2],pose:'wave',hf:0.45},
+ {ctx:'صوّت الحين… واللي ما يصوّت؟',hero:'خايف!',sub:'',fx:'tremble',sc:[2,2],pose:'wave',hf:0.8},
 ];
 function setup(tl){TL=tl;S.forEach((s,i)=>{s.t0=tl.starts[i];s.d=tl.durs[i];s.th=s.t0+s.d*s.hf})}
 let lastPose='';
@@ -67,21 +67,29 @@ function render(t){
   let tr='',op=ht<0?0:1,col='#FF7A1A',fl='none',ts='none';
   $('lock').style.opacity=0;hero.style.clipPath='none';
   const p=clamp(ht/0.5);
+  let shake=0,flash=0,dim=0,jump=0;
+  const imp=(x,k)=>x>0?Math.exp(-x*k):0;
   if(ht>=0){
-   if(s.fx=='fire'){const a=clamp(ht/0.6);tr=`scale(${0.7+0.3*easeOutBack(clamp(ht/0.35))}) translateY(${Math.sin(ht*40)*6*(1-a)}px)`;
-     const g=20+30*Math.abs(Math.sin(ht*25))*(ht<0.6?1:0.3);ts=`0 0 ${g}px #FF7A1A, 0 -10px ${g*1.5}px #FFB000`;col=ht<0.6?(Math.floor(ht*20)%2?'#FFB000':'#FF5A00'):'#FF7A1A'}
-   if(s.fx=='glide'){const a=easeSine(clamp(ht/0.55));tr=`translateX(${(1-a)*600}px) skewX(${(1-a)*-20}deg)`;fl=`blur(${(1-a)*8}px)`;op=clamp(ht/0.2)}
-   if(s.fx=='lock'){const a=clamp(ht/0.3);col=ht>0.25?'#8892a6':'#FF7A1A';const L=$('lock');L.style.opacity=clamp(ht/0.1);
-     const ly=(1-easeOutBack(a))*-300;const sh=(ht>0.3&&ht<0.5)?Math.sin(ht*90)*10:0;L.style.transform=`translateY(${ly}px)`;tr=`translateX(${sh}px)`}
-   if(s.fx=='fly'){const a=clamp(ht/0.6);const up=Math.sin(Math.PI*a)*-55+ (ht<0.6?0:Math.sin((ht-0.6)*4)*-10);tr=`translateY(${up}px) rotate(${Math.sin(Math.PI*a)*-8}deg) scale(${1+0.15*Math.sin(Math.PI*a)})`}
-   if(s.fx=='glitch'){if(ht<0.55){const k=Math.floor(ht*30);const r=Math.sin(k*12.9898)*43758.5453%1;tr=`translateX(${(r-0.5)*60}px) skewX(${(r-0.5)*30}deg)`;ts=`${(r*16-8)}px 0 #00E5FF, ${(8-r*16)}px 0 #FF2E63`;
-       const y1=Math.abs(r)*100;hero.style.clipPath=`inset(${y1%60}% 0 ${(100-y1)%40}% 0)`; if(k%3==0)hero.style.clipPath='none'}}
-   if(s.fx=='zoom'){const a=easeOut(clamp(ht/0.5));tr=`scale(${0.72+0.28*a})`;ts=`0 0 ${30*a}px #FF7A1A88`}
-   if(s.fx=='vote'){const a=easeOutBack(clamp(ht/0.4));tr=`scale(${a})`}
+   if(s.fx=='slam'){const a=clamp(ht/0.28);tr=`scale(${3.2-2.2*easeOut(a)}) rotate(${(1-a)*-12}deg)`;op=clamp(ht/0.08);
+     if(ht>0.28){shake=40*imp(ht-0.28,7);flash=0.7*imp(ht-0.28,12);jump=imp(ht-0.28,5)}}
+   if(s.fx=='glide'){const a=clamp(ht/0.45);const e=easeOutBack(a);tr=`translateX(${(1-e)*1300}px) skewX(${(1-a)*-35}deg)`;fl=`blur(${(1-a)*14}px)`;op=1;
+     ts=a<1?`${60*(1-a)}px 0 6px #FF7A1A88, ${130*(1-a)}px 0 10px #FF7A1A44, ${200*(1-a)}px 0 14px #FF7A1A22`:'none';jump=a>0.9?imp(ht-0.45,6)*0.6:0}
+   if(s.fx=='lock'){const a=clamp(ht/0.3);col=ht>0.3?'#8892a6':'#FF7A1A';const L=$('lock');L.style.opacity=1;
+     L.style.transform=`translateY(${(1-easeOutBack(a))*-1100}px) scale(${1.4-0.4*a}) rotate(${(1-a)*25}deg)`;
+     if(ht>0.3){shake=45*imp(ht-0.3,7);flash=0.5*imp(ht-0.3,14);tr=`scale(${0.92+0.08*(1-imp(ht-0.3,8))})`;jump=imp(ht-0.3,5)}}
+   if(s.fx=='fly'){const a=clamp(ht/0.75);const up=-560*Math.sin(Math.PI*a);tr=`translateY(${up}px) rotate(${-25*Math.sin(Math.PI*a)}deg) scale(${1+0.6*Math.sin(Math.PI*a)})`;
+     if(ht>0.75){const b=ht-0.75;tr=`translateY(${-40*imp(b,6)*Math.abs(Math.cos(b*18))}px)`;shake=15*imp(b,9)}jump=Math.sin(Math.PI*clamp(ht/0.75))*0.8}
+   if(s.fx=='glitch'){if(ht<0.8){const k=Math.floor(ht*24);const r=Math.abs(Math.sin(k*12.9898)*43758.5453%1);tr=`translateX(${(r-0.5)*160}px) skewX(${(r-0.5)*50}deg) scaleY(${0.8+r*0.5})`;ts=`${(r*30-15)}px 0 #00E5FF, ${(15-r*30)}px 0 #FF2E63`;
+       hero.style.clipPath=k%3?`inset(${(r*60)|0}% 0 ${((1-r)*30)|0}% 0)`:'none';shake=25*(k%2?1:-1)*r;flash=(k%5==0)?0.25:0}}
+   if(s.fx=='zoom'){const a=easeOutBack(clamp(ht/0.4));tr=`scale(${0.6+0.7*a})`;ts=`0 0 ${40*a}px #FF7A1Aaa`;dim=0.45*clamp(ht/0.3);if(ht>0.35){shake=30*imp(ht-0.35,7)}
+     if(ht>0.5)tr=`scale(${1.3+0.05*Math.sin((ht-0.5)*10)})`}
+   if(s.fx=='tremble'){const a=easeOutBack(clamp(ht/0.3));const j=(ht*60|0);tr=`scale(${a*(1+0.04*Math.sin(ht*50))}) translate(${Math.sin(j*1.7)*14}px,${Math.cos(j*2.3)*10}px) rotate(${Math.sin(j*3.1)*4}deg)`;col=Math.floor(ht*8)%2?'#FF7A1A':'#FF9A4A'}
   }
+  $('stage').style.transform=`translate(${shake*Math.sin(t*93)}px,${shake*Math.cos(t*71)}px)`;
+  $('flash').style.opacity=flash;$('dim').style.opacity=dim;
   hero.style.transform=tr;hero.style.opacity=op;hero.style.color=col;hero.style.filter=fl;hero.style.textShadow=ts;
   // zoom scene: whole bubble grows
-  if(s.fx=='zoom'&&ht>0){const a=easeOut(clamp(ht/0.5));$('bubble').style.transform=`scale(${1+0.06*a})`}
+  if(['slam','lock','zoom'].includes(s.fx)&&ht>0){$('bubble').style.transform=`scale(${1+0.06*Math.sin(Math.min(ht,0.5)*Math.PI*2)*imp(ht,4)})`}
   // Mr J
   if(s.pose!=lastPose){$('mimg').src='assets/mrj-'+s.pose+'.png';lastPose=s.pose}
   const pp=easeOutBack(clamp(lt/0.3));const bob=Math.sin(t*4)*8;
@@ -89,7 +97,7 @@ function render(t){
   if(s.pose=='point'&&i==5)ms=1.08;
   if(i==6){ms=0.62;mx=300}
   const mi=easeOutBack(clamp((t-0.2)/0.5));
-  $('mrj').style.transform=`translateX(calc(-50% + ${mx}px)) translateY(${(1-mi)*900+bob}px) scale(${ms*(0.92+0.08*pp)})`;
+  const sq=1+0.12*jump;$('mrj').style.transform=`translateX(calc(-50% + ${mx}px)) translateY(${(1-mi)*900+bob-90*jump}px) scale(${ms*(0.92+0.08*pp)*(2-sq)},${ms*(0.92+0.08*pp)*sq})`;$('mrj').style.filter=(s.fx=='glitch'&&ht>0&&ht<0.8&&((ht*24|0)%2))?'drop-shadow(12px 0 0 #00E5FF) drop-shadow(-12px 0 0 #FF2E63)':'none';
   // end arrow + handle
   const et=t-S[6].th;$('arrow').style.opacity=et>0.3?1:0;$('arrow').style.transform=`translateY(${Math.abs(Math.sin(t*6))*30}px)`;
   $('handle').style.opacity=clamp((t-S[6].t0)/0.4);
