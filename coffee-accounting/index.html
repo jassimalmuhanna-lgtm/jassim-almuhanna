@@ -157,8 +157,6 @@ input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid va
   <label for="oCust">اسم الزبون</label><input id="oCust" required autocomplete="off" list="custList"><datalist id="custList"></datalist>
   <label>الأكياس (250g) · تقدر تختار أكثر من نوع</label>
   <div id="oLines"></div>
-  <label for="oPay">طريقة الدفع</label>
-  <select id="oPay"><option value="cash">نقدي</option><option value="benefit">بنفت</option><option value="card">بطاقة</option><option value="transfer">تحويل بنكي</option></select>
   <div class="tot"><span>المجموع</span><b id="oTot">0.000</b></div>
   <div class="two"><button type="button" class="btn alt" data-close>إلغاء</button><button class="btn" value="ok">تأكيد وإصدار الرصيد</button></div>
 </form></dialog>
@@ -294,7 +292,7 @@ $('fOrder').onsubmit=async e=>{e.preventDefault();const cust=$('oCust').value.tr
   if(!sel.length){toast('اختر نوع واحد على الأقل');return}
   const short=sel.filter(t=>oq[t.id]>t.bags);
   if(short.length&&!await ask('المخزون ما يكفي من: '+short.map(t=>t.name+' (الموجود '+t.bags+')').join('، ')+'. تكمل الطلب؟'))return;
-  const o={id:uid(),no:S.nextNo++,t:Date.now(),cust,pay:$('oPay').value,lines:sel.map(t=>({id:t.id,name:t.name,qty:oq[t.id],price:t.price}))};
+  const o={id:uid(),no:S.nextNo++,t:Date.now(),cust,lines:sel.map(t=>({id:t.id,name:t.name,qty:oq[t.id],price:t.price}))};
   S.orders.push(o);sel.forEach(t=>t.bags=Math.max(0,t.bags-oq[t.id]));save();render();$('dOrder').close();openInv(o)};
 
 /* ---------- add stock ---------- */
@@ -361,7 +359,7 @@ function paper(o){const s=S.shop,d=new Date(o.t);
     <div class="orn"><i></i>${BEAN}<i></i></div>
     <p class="lbl">مشترياتك</p>
     ${o.lines.map(l=>`<div class="it"><span>${esc(l.name)} <span class="q">· ${bagTxt(l.qty)} 250g</span></span><span class="d"></span><span class="v">${m(l.qty*l.price)}</span></div>`).join('')}
-    <div class="paid"><div class="tx"><p class="lbl" style="color:#6e5e52">المبلغ المدفوع</p><div class="amt">${m(oTotal(o))}<span>BHD</span></div><div class="pm">${esc(PAY[o.pay]||'')} · مدفوع بالكامل</div></div>${SEAL}</div>
+    <div class="paid"><div class="tx"><p class="lbl" style="color:#6e5e52">المجموع</p><div class="amt">${m(oTotal(o))}<span>BHD</span></div></div>${SEAL}</div>
   </div>
   <div class="ty"><div class="orn" style="margin:0 0 16px"><i></i>${BEAN}<i></i></div><p>${esc(s.foot||'')}</p>${ig}<div class="sig">— ROAM —</div></div>
   </div></div></div>`}
