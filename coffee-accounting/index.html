@@ -57,6 +57,10 @@ input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid va
 .step{display:flex;align-items:center;gap:10px}
 .step button{width:52px;height:52px;border-radius:14px;border:1px solid var(--line);background:#fff;font-size:24px;cursor:pointer}
 .step input{text-align:center;font-size:22px;font-weight:700}
+.ol{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ol .n{flex:1;min-width:0}.ol .n b{display:block;font-size:16px}.ol .n small{color:var(--mute);font-size:12px}
+.ol.on .n b{color:var(--brown)}.ol.on{background:linear-gradient(90deg,transparent,rgba(236,211,184,.35))}
+.ol .step{gap:6px}.ol .step button{width:42px;height:42px;font-size:20px}.ol .step input{width:52px;min-height:42px;padding:6px;font-size:18px}
 .tot{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px;padding:12px 14px;background:var(--bg);border-radius:12px}
 .tot b{font-family:"Cormorant Garamond",serif;font-size:26px;direction:ltr}
 .two{display:flex;gap:10px;margin-top:16px}.two .btn{flex:1}
@@ -151,8 +155,8 @@ input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid va
 <dialog id="dOrder"><form id="fOrder" method="dialog">
   <h3 id="oTitle"></h3><p class="sub" id="oSub"></p>
   <label for="oCust">اسم الزبون</label><input id="oCust" required autocomplete="off" list="custList"><datalist id="custList"></datalist>
-  <label>عدد الأكياس (250g)</label>
-  <div class="step"><button type="button" id="oMinus">−</button><input id="oQty" type="number" inputmode="numeric" min="1" step="1" value="1"><button type="button" id="oPlus">+</button></div>
+  <label>الأكياس (250g) · تقدر تختار أكثر من نوع</label>
+  <div id="oLines"></div>
   <label for="oPay">طريقة الدفع</label>
   <select id="oPay"><option value="cash">نقدي</option><option value="benefit">بنفت</option><option value="card">بطاقة</option><option value="transfer">تحويل بنكي</option></select>
   <div class="tot"><span>المجموع</span><b id="oTot">0.000</b></div>
@@ -271,21 +275,27 @@ function render(){
 
 /* ---------- order ---------- */
 let cur=null;
-function oCalc(){const t=item(cur);$('oTot').textContent=m(int($('oQty').value)*(t?.price||0))}
+let oq={};
+function oCalc(){$('oTot').textContent=m(S.items.reduce((a,t)=>a+(oq[t.id]||0)*t.price,0))}
+function oLines(){$('oLines').innerHTML=S.items.filter(t=>t.price>0).map(t=>{const q=oq[t.id]||0;
+  return `<div class="ol${q?' on':''}" data-id="${esc(t.id)}"><div class="n"><b>${esc(t.name)}</b><small>${m(t.price)} د.ب · الموجود ${t.bags}</small></div>
+  <div class="step"><button type="button" data-d="-1" aria-label="ناقص">−</button><input type="number" inputmode="numeric" min="0" step="1" value="${q}"><button type="button" data-d="1" aria-label="زايد">+</button></div></div>`}).join('');oCalc()}
+$('oLines').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const r=b.closest('.ol'),id=r.dataset.id;
+  oq[id]=Math.max(0,(oq[id]||0)+ +b.dataset.d);r.querySelector('input').value=oq[id];r.classList.toggle('on',oq[id]>0);oCalc()};
+$('oLines').oninput=e=>{const r=e.target.closest('.ol');if(!r)return;oq[r.dataset.id]=int(e.target.value);r.classList.toggle('on',oq[r.dataset.id]>0);oCalc()};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.order){const t=item(b.dataset.order);if(!t.price){toast('حط سعر '+t.name+' أول (اضغط ✎)');return}
-    cur=t.id;$('fOrder').reset();$('oQty').value=1;$('oTitle').textContent='طلب '+t.name;$('oSub').textContent=m(t.price)+' د.ب للكيس · الموجود '+bagTxt(t.bags);
+    $('fOrder').reset();oq={[t.id]:1};$('oTitle').textContent='طلب جديد';$('oSub').textContent='اضغط + جنب أي نوع تبي تضيفه';oLines();
     $('custList').innerHTML=[...new Set(S.orders.map(o=>o.cust))].map(c=>`<option value="${esc(c)}">`).join('');oCalc();$('dOrder').showModal()}
   if(b.dataset.add){const t=item(b.dataset.add);cur=t.id;$('fAdd').reset();$('aQty').value=20;$('aTitle').textContent='إضافة أكياس · '+t.name;$('dAdd').showModal()}
   if(b.dataset.edit){openEdit(item(b.dataset.edit))}};
-$('oMinus').onclick=()=>{$('oQty').value=Math.max(1,int($('oQty').value)-1);oCalc()};
-$('oPlus').onclick=()=>{$('oQty').value=int($('oQty').value)+1;oCalc()};
-$('oQty').oninput=oCalc;
-$('fOrder').onsubmit=async e=>{e.preventDefault();const t=item(cur),q=int($('oQty').value),cust=$('oCust').value.trim();
-  if(!cust||q<1)return;
-  if(q>t.bags&&!await ask('الموجود '+bagTxt(t.bags)+' بس. تكمل الطلب؟'))return;
-  const o={id:uid(),no:S.nextNo++,t:Date.now(),cust,pay:$('oPay').value,lines:[{id:t.id,name:t.name,qty:q,price:t.price}]};
-  S.orders.push(o);t.bags=Math.max(0,t.bags-q);save();render();$('dOrder').close();openInv(o)};
+$('fOrder').onsubmit=async e=>{e.preventDefault();const cust=$('oCust').value.trim();if(!cust)return;
+  const sel=S.items.filter(t=>t.price>0&&(oq[t.id]||0)>0);
+  if(!sel.length){toast('اختر نوع واحد على الأقل');return}
+  const short=sel.filter(t=>oq[t.id]>t.bags);
+  if(short.length&&!await ask('المخزون ما يكفي من: '+short.map(t=>t.name+' (الموجود '+t.bags+')').join('، ')+'. تكمل الطلب؟'))return;
+  const o={id:uid(),no:S.nextNo++,t:Date.now(),cust,pay:$('oPay').value,lines:sel.map(t=>({id:t.id,name:t.name,qty:oq[t.id],price:t.price}))};
+  S.orders.push(o);sel.forEach(t=>t.bags=Math.max(0,t.bags-oq[t.id]));save();render();$('dOrder').close();openInv(o)};
 
 /* ---------- add stock ---------- */
 $('aMinus').onclick=()=>{$('aQty').value=Math.max(1,int($('aQty').value)-1)};
