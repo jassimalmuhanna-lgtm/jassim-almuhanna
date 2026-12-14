@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(baloo800.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden;background:#0a142b}
+body{font-family:B,'Noto Color Emoji';color:#FFF3E0}
+.pg{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 22% 72%,#3a2414 0%,#141a30 42%,#0a142b 100%)}
+.char{position:absolute;left:-40px;bottom:120px;width:520px;-webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 64%,transparent 100%)}
+.logo{position:absolute;top:44px;left:50px;width:120px;height:120px;border-radius:50%;box-shadow:0 0 40px rgba(255,122,26,.5)}
+.tag{position:absolute;top:70px;right:50px;font-size:34px;padding:10px 30px;border-radius:40px;border:3px solid #FF7A1A;color:#FFD9BA}
+.h{position:absolute;top:190px;left:50px;right:50px;text-align:right;font-size:76px;line-height:1.2}
+.o{color:#FF7A1A;text-shadow:0 0 36px rgba(255,122,26,.55)}
+.sub{font-size:38px;opacity:.8;margin-top:8px}
+.list{position:absolute;top:470px;right:50px;width:560px}
+.row{display:flex;align-items:center;gap:16px;margin:14px 0;padding:14px 22px;border-radius:26px;background:rgba(255,122,26,.08);border:2px solid rgba(255,122,26,.45)}
+.ic{font-size:44px;width:56px;text-align:center;flex:none}
+.nm{flex:1;font-size:38px;line-height:1.05}
+.nm small{display:block;font-size:24px;opacity:.7;margin-top:4px}
+.pr{flex:none;padding:6px 20px;border-radius:20px;background:#FF7A1A;color:#06070a;font-size:42px;white-space:nowrap}
+.pr span{font-size:24px}
+.free{margin-top:18px;font-size:30px;text-align:center;color:#FFD9BA}
+.foot{position:absolute;bottom:40px;left:50px;right:50px;display:flex;justify-content:center;gap:24px;direction:ltr;font-size:40px}
+.foot div{padding:12px 34px;border-radius:50px;border:3px solid #FF7A1A;box-shadow:0 0 24px rgba(255,122,26,.35);background:rgba(10,20,43,.7)}
+</style></head><body>
+<div class="pg" id="pg"></div>
+<script>
+const P={
+ home:{pose:'pose2',tag:'للمشاريع المنزلية 🏡',h:'مشروعك يستاهل<br><span class="o">يبين أحلى</span> ✨',sub:'صور وتصاميم تخلي الزبون يطلب من أول نظرة',
+  rows:[['📸','٣٠ صورة منتجات','تعديل وتحسين','١٠'],['🖼️','بوست أو ستوري','','٣'],['✨','لوقو','هوية لمشروعك','٦'],['🎬','فيديو ٣٠ ثانية','ريلز لمنتجاتك','٥']],free:true},
+ shop:{pose:'pose1',tag:'للمحلات الجديدة 🏪',h:'افتتاحك يبي له<br><span class="o">ضجة</span> 🎉',sub:'خل الناس تعرف إنك فتحت، بشكل يليق فيك',
+  rows:[['🎬','فيديو ٣٠ ثانية','إعلان افتتاح','٥'],['🎞️','فيديو دقيقة','قصة المحل كاملة','٧'],['✨','لوقو','','٦'],['🖼️','بوست أو ستوري','','٣'],['📸','٣٠ صورة منتجات','تعديل وتحسين','١٠']],free:true},
+ kg:{pose:'pose3',tag:'للروضات والأكاديميات 🎈',h:'فعالياتكم تستاهل<br>تصاميم <span class="o">تفرّح</span> 🎨',sub:'دعوات وإعلانات وفيديوهات للأهالي',
+  rows:[['💌','بطاقة دعوة أو تهنئة','','٢'],['🖼️','بوست أو ستوري','إعلان فعالية','٣'],['🎬','فيديو ٣٠ ثانية','لقطات الفعالية','٥'],['🎞️','فيديو دقيقة','','٧'],['✨','لوقو','','٦']],free:false},
+ edu:{pose:'pose4',tag:'للطلاب والمعلمات 🎓',h:'مشروعك المدرسي<br><span class="o">يبهر</span> الكل 🏆',sub:'لوحات وتصاميم جاهزة للطباعة والعرض',
+  rows:[['🎓','لوحة مشروع','جاهزة للطباعة','٣'],['💌','بطاقة تهنئة','تخرج أو تكريم','٢'],['🖼️','بوست أو ستوري','','٣'],['🎬','فيديو ٣٠ ثانية','عرض المشروع','٥']],free:false}
+};
+const d=P[new URLSearchParams(location.search).get('c')||'home'];
+document.getElementById('pg').innerHTML=`
+ <img class="char" src="${d.pose}.jpg">
+ <img class="logo" src="logo.png">
+ <div class="tag">${d.tag}</div>
+ <div class="h">${d.h}<div class="sub">${d.sub}</div></div>
+ <div class="list">${d.rows.map(r=>`<div class="row"><div class="ic">${r[0]}</div><div class="nm">${r[1]}${r[2]?`<small>${r[2]}</small>`:''}</div><div class="pr">${r[3]} <span>د.ب</span></div></div>`).join('')}
+ ${d.free?'<div class="free">🎁 تعديل واحد مجاني على شغل الصور</div>':''}</div>
+ <div class="foot"><div>@jlab.bh</div><div>📩 33422488</div></div>`;
+</script></body></html>
