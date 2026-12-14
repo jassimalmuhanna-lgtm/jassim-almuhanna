@@ -1,0 +1,132 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(baloo800.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0c152c}
+body{font-family:B,'Noto Color Emoji';color:#FFF3E0}
+#bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 65%,#3a2414 0%,#141a30 45%,#0a142b 100%)}
+.char{position:absolute;opacity:0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%),linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-composite:source-in}
+.big{left:0;bottom:0;width:1080px}
+.o{color:#FF7A1A;text-shadow:0 0 40px rgba(255,122,26,.6)}
+.top{position:absolute;left:40px;right:40px;text-align:center;opacity:0}
+.badge{position:absolute;top:60px;left:60px;direction:ltr;font-size:40px;padding:10px 30px;border-radius:40px;border:3px solid #FF7A1A;z-index:9}
+.red{display:inline-block;background:#d7263d;color:#fff;padding:14px 46px;border-radius:24px;font-size:88px;line-height:1.2;box-shadow:0 14px 40px rgba(215,38,61,.45)}
+.ico{width:190px;height:190px;border-radius:50%;background:#FF7A1A;display:flex;align-items:center;justify-content:center;font-size:110px;margin:0 auto 30px;box-shadow:0 0 60px rgba(255,122,26,.6)}
+#phone{position:absolute;left:400px;z-index:6;top:380px;width:620px;height:1260px;border-radius:84px;background:#fff;border:16px solid #10131c;opacity:0;overflow:hidden;
+ box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 70px rgba(255,122,26,.25);color:#111;font-family:B,'Noto Color Emoji'}
+.scr{position:absolute;inset:0;padding:70px 0 0;opacity:0;background:#fff}
+.sb{position:absolute;top:18px;left:40px;right:40px;display:flex;justify-content:space-between;font-size:24px;color:#111;direction:ltr;z-index:20}
+.nav{display:flex;justify-content:space-between;align-items:center;padding:6px 30px 18px;font-size:32px;color:#0a84ff;direction:ltr}
+.photo{position:absolute;left:0;right:0;top:150px;height:820px;overflow:hidden;
+ background:linear-gradient(180deg,#bfe4ff 0%,#e9f6ff 45%,#d8b48a 45%,#c08a5a 100%)}
+.photo .win{position:absolute;top:40px;left:60px;width:200px;height:240px;border:10px solid #fff;border-radius:8px;background:linear-gradient(#9fd3ff,#d9f0ff)}
+.photo .pl{position:absolute;top:150px;right:40px;font-size:150px}
+.photo .plate{position:absolute;left:110px;top:540px;width:400px;height:90px;border-radius:50%;background:#fff;box-shadow:0 10px 20px rgba(0,0,0,.25)}
+.dim{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0}
+.obj{position:absolute;left:160px;top:270px;font-size:300px;line-height:1;z-index:3}
+.toolbar{position:absolute;left:0;right:0;bottom:0;height:150px;background:#f6f6f6;display:flex;justify-content:space-around;align-items:center;font-size:50px;color:#0a84ff}
+.finger{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.55);border:5px solid #fff;opacity:0;z-index:8;box-shadow:0 0 30px rgba(0,0,0,.3)}
+.ring{position:absolute;inset:-18px;border-radius:50%;border:8px solid #FF7A1A}
+.menu{position:absolute;left:110px;right:110px;top:700px;background:rgba(245,245,245,.97);border-radius:28px;overflow:hidden;opacity:0;z-index:9;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.mi{display:flex;justify-content:space-between;align-items:center;padding:22px 30px;font-size:40px;border-bottom:2px solid #ddd}
+.mi.on{background:#ffe2c9}
+.circle{position:absolute;inset:-8px;border:6px solid #d7263d;border-radius:20px;opacity:0}
+.chat{background:#efe7de}
+.chd{background:#f7f7f7;padding:6px 30px 22px;font-size:38px;text-align:center;border-bottom:2px solid #ddd}
+.bubl{background:#fff;border-radius:24px;padding:16px 24px;margin:24px 120px 0 30px;font-size:34px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.inp{position:absolute;left:20px;right:20px;bottom:40px;height:96px;border-radius:50px;background:#fff;border:3px solid #ddd;font-size:34px;color:#999;padding:24px 36px}
+.paste{position:absolute;right:60px;bottom:160px;background:#222;color:#fff;font-size:38px;padding:18px 40px;border-radius:20px;opacity:0}
+.paste:after{content:'';position:absolute;bottom:-16px;right:60px;border:16px solid transparent;border-bottom:0;border-top-color:#222}
+.stk{position:absolute;right:40px;top:520px;font-size:230px;opacity:0;filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 10px #fff) drop-shadow(0 6px 12px rgba(0,0,0,.25))}
+.step{display:inline-block;background:#FF7A1A;color:#06070a;border-radius:50%;width:96px;height:96px;line-height:96px;font-size:60px;margin-left:16px;vertical-align:middle}
+.cap{font-size:76px;line-height:1.25}
+.handle{display:inline-block;direction:ltr;margin-top:24px;padding:18px 60px;border-radius:70px;background:#FF7A1A;color:#06070a;font-size:96px;box-shadow:0 0 50px rgba(255,122,26,.7)}
+.ios{display:inline-block;direction:ltr;font-size:170px;line-height:1;padding:30px 70px;border-radius:50px;border:8px solid #FF7A1A;background:rgba(255,122,26,.12)}
+</style></head><body>
+<div id="bg"></div>
+<div class="badge">JLab 💡 #3</div>
+<img class="char big" id="p1" src="pose1.jpg">
+<img class="char big" id="p4" src="pose4.jpg">
+<img class="char big" id="p3" src="pose3.jpg">
+<img class="char" id="p2" src="pose2.jpg" style="width:560px;left:-70px;bottom:40px;z-index:5;-webkit-mask-image:radial-gradient(ellipse 48% 50% at 50% 52%,#000 62%,transparent 100%)">
+
+<div class="top" id="t1" style="top:170px"><div class="o" style="font-size:128px">بثانية وحدة ⚡</div></div>
+<div class="top" id="t2" style="top:150px"><div class="ico">✂️</div><div class="red">شيل خلفية<br>أي صورة!</div><div style="font-size:70px;margin-top:26px">بدون أي <span class="o">برنامج</span> 🙌</div></div>
+
+<div class="top" id="c1" style="top:170px"><div class="cap"><span class="step">١</span>افتح الصورة في <span class="o">الصور</span></div></div>
+<div class="top" id="c2" style="top:170px"><div class="cap"><span class="step">٢</span><span class="o">ضغطة طويلة</span> على الشي</div></div>
+<div class="top" id="c3" style="top:170px"><div class="cap"><span class="step">٣</span><span class="o">نسخ</span> أو <span class="o">أضف ملصق</span></div></div>
+<div class="top" id="c4" style="top:170px"><div class="cap"><span class="step">٤</span><span class="o">الصقه</span> وين ما تبي</div></div>
+
+<div id="phone">
+ <div class="sb"><span>9:41</span><span>📶 🔋</span></div>
+ <div class="scr" id="s1">
+  <div class="nav"><span>‹ الصور</span><span style="color:#111">اليوم</span><span>تعديل</span></div>
+  <div class="photo"><div class="win"></div><div class="pl">🪴</div><div class="plate"></div><div class="dim" id="dim"></div></div>
+  <div class="obj" id="obj" style="top:420px">🧁</div>
+  <div class="finger" id="fg" style="left:250px;top:580px"><div class="ring" id="ring"></div></div>
+  <div class="menu" id="menu">
+   <div class="mi" id="m1"><span>نسخ</span><span>📋</span><div class="circle" id="ci1"></div></div>
+   <div class="mi" id="m2"><span>أضف ملصق</span><span>🙂</span></div>
+   <div class="mi" style="border:0"><span>مشاركة…</span><span>📤</span></div>
+  </div>
+  <div class="toolbar"><span>⬆️</span><span>♡</span><span>ⓘ</span><span>🗑️</span></div>
+ </div>
+ <div class="scr chat" id="s2">
+  <div class="chd">أحمد</div>
+  <div class="bubl">شوف الصورة 👀</div>
+  <div class="stk" id="stk">🧁</div>
+  <div class="paste" id="paste">لصق</div>
+  <div class="inp">رسالة</div>
+ </div>
+</div>
+
+<div class="top" id="t8" style="top:200px"><div style="font-size:80px;margin-bottom:40px">تشتغل في <span class="o">الآيفون</span> 📱</div><div class="ios">iOS 16+</div></div>
+<div class="top" id="t9" style="top:110px"><div class="cap">تابعوا</div><div class="handle">@jlab.bh</div><div style="font-size:64px;margin-top:26px">كل يوم <span class="o">معلومة</span> 💡</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+function vis(id,t,a,b,f=.25){const o=(t>=a&&t<=b)?Math.min(cl((t-a)/f),cl((b-t)/f)):0;$(id).style.opacity=o;return o}
+function pop(id,t,t0,d=.4){$(id).style.transform=`scale(${.5+.5*back((t-t0)/d)})`}
+function slide(id,t,a,b){vis(id,t,a,b,.2);$(id).style.transform=`translateX(${(1-eo((t-a)/.3))*-120}px)`}
+window.setTime=function(t){
+ // intro 0 - 3.6
+ vis('p1',t,-1,3.6,.3); $('p1').style.transform=`translateY(${Math.sin(t*2)*6}px)`;
+ vis('t1',t,-1,1.1,.12); pop('t1',t,0.0,.4);
+ vis('t2',t,1.1,3.6,.2); pop('t2',t,1.15,.45);
+ // phone 3.6 - 14.4
+ vis('phone',t,3.6,14.4,.3); $('phone').style.transform=`translateY(${(1-eo((t-3.6)/.5))*200}px)`;
+ vis('p2',t,3.75,14.4,.35); $('p2').style.transform=`translateY(${(1-eo((t-3.75)/.6))*300+Math.sin(t*2.2)*5}px)`;
+ vis('c1',t,3.65,5.0); pop('c1',t,3.7);
+ vis('c2',t,5.0,9.0); pop('c2',t,5.05);
+ vis('c3',t,9.0,10.9); pop('c3',t,9.05);
+ vis('c4',t,10.9,14.4); pop('c4',t,10.95);
+ slide('s1',t,3.6,10.95);
+ // finger press + hold ring
+ const f=vis('fg',t,5.2,7.4,.12); $('fg').style.transform=`scale(${t>5.35?.85:1})`;
+ const r=cl((t-5.4)/1.4); $('ring').style.webkitMaskImage=`conic-gradient(#000 ${r*360}deg, transparent 0)`;
+ // lift + glow 6.9 - 10.9
+ const lift=eo((t-6.9)/.5);
+ $('dim').style.opacity=.55*lift*(t<10.95?1:0);
+ const sweep=(t>6.9&&t<9.2)?(0.5+0.5*Math.sin((t-6.9)*9)):0;
+ $('obj').style.transform=`translateY(${-60*lift}px) scale(${1+.12*lift})`;
+ $('obj').style.filter=lift>0?`drop-shadow(0 0 ${4+10*sweep}px #fff) drop-shadow(0 0 ${6+26*sweep}px rgba(255,255,255,${.6+.4*sweep})) drop-shadow(0 20px 20px rgba(0,0,0,${.4*lift}))`:'none';
+ // menu 9.0 - 10.95
+ const m=vis('menu',t,9.0,10.95,.15); $('menu').style.transform=`scale(${.7+.3*back((t-9.0)/.35)})`;
+ $('m1').classList.toggle('on',t>9.45&&t<9.95); $('ci1').style.opacity=(t>9.45&&t<9.95)?1:0;
+ $('m2').classList.toggle('on',t>9.95);
+ // chat 10.95 - 14.4
+ slide('s2',t,10.95,14.4);
+ vis('paste',t,11.4,12.25,.12);
+ const sp=cl((t-12.25)/.4); $('stk').style.opacity=sp; $('stk').style.transform=`scale(${.4+.6*back((t-12.25)/.45)}) rotate(${(1-sp)*-20}deg)`;
+ // iOS 14.4 - 16.9
+ vis('p4',t,14.35,16.95,.3);
+ vis('t8',t,14.45,16.9,.2); pop('t8',t,14.5,.45);
+ // outro
+ vis('p3',t,16.9,40,.35); $('p3').style.transform=`translateY(${(1-eo((t-16.9)/.6))*80+Math.sin(t*2)*6}px)`;
+ vis('t9',t,17.0,40,.25); pop('t9',t,17.05,.45);
+};
+setTime(0);
+</script></body></html>

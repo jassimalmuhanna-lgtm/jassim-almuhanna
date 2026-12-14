@@ -1,0 +1,67 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(baloo800.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden;background:#0c152c}
+body{font-family:B,'Noto Color Emoji';color:#FFF3E0}
+.pg{position:absolute;inset:0;display:none;overflow:hidden;background:radial-gradient(circle at 50% 75%,#3a2414 0%,#141a30 45%,#0a142b 100%)}
+.char{position:absolute;bottom:0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%),linear-gradient(to right,transparent 0,#000 10%,#000 90%,transparent 100%);-webkit-mask-composite:source-in}
+.o{color:#FF7A1A;text-shadow:0 0 40px rgba(255,122,26,.55)}
+.badge{position:absolute;top:50px;left:50px;direction:ltr;font-size:36px;padding:8px 28px;border-radius:40px;border:3px solid #FF7A1A}
+.num{position:absolute;bottom:40px;left:50px;direction:ltr;font-size:34px;opacity:.6}
+.t{position:absolute;left:50px;right:50px;text-align:center}
+.card{position:absolute;width:440px;height:550px;border-radius:30px;overflow:hidden;border:6px solid #FFF3E0;background:radial-gradient(circle at 45% 55%,#3a2414 0%,#141a30 55%,#0a142b 100%)}
+.card img{position:absolute;top:-40px;height:640px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%)}
+.gv,.gh{position:absolute;background:rgba(255,255,255,.9);box-shadow:0 0 10px rgba(255,122,26,.9)}
+.gv{top:0;width:4px;height:100%}.gh{left:0;height:4px;width:100%}
+.mk{position:absolute;font-size:110px;bottom:20px;right:20px}
+.cap{position:absolute;width:440px;text-align:center;font-size:52px}
+.step{display:flex;align-items:center;gap:24px;margin:18px 0;padding:22px 34px;border-radius:30px;background:rgba(255,122,26,.09);border:3px solid rgba(255,122,26,.5);font-size:50px}
+.step b{flex:none;width:70px;height:70px;border-radius:50%;background:#FF7A1A;color:#06070a;display:flex;align-items:center;justify-content:center;font-size:44px}
+.handle{display:inline-block;direction:ltr;padding:14px 50px;border-radius:60px;background:#FF7A1A;color:#06070a;font-size:72px;box-shadow:0 0 40px rgba(255,122,26,.6)}
+.ph{position:absolute;width:440px;height:560px;border-radius:30px;overflow:hidden;border:6px solid #FFF3E0}
+.scene{background:linear-gradient(180deg,#bfe4ff 0%,#e9f6ff 45%,#d8b48a 45%,#c08a5a 100%)}
+.scene .win{position:absolute;top:30px;left:40px;width:130px;height:160px;border:8px solid #fff;border-radius:6px;background:linear-gradient(#9fd3ff,#d9f0ff)}
+.scene .pl{position:absolute;top:110px;right:20px;font-size:100px}
+.scene .plate{position:absolute;left:70px;top:390px;width:300px;height:70px;border-radius:50%;background:#fff}
+.chk{background-color:#fff;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%),linear-gradient(45deg,#ddd 25%,transparent 25%,transparent 75%,#ddd 75%);background-size:50px 50px;background-position:0 0,25px 25px}
+.cup{position:absolute;left:90px;top:170px;font-size:240px;line-height:1}
+.glow{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 22px #fff) drop-shadow(0 16px 18px rgba(0,0,0,.35))}
+.arr{position:absolute;left:470px;top:700px;font-size:110px;color:#FF7A1A}
+#pg3 .step{font-size:42px;padding:16px 24px;margin:14px 0;white-space:nowrap}#pg3 .handle{font-size:62px}</style></head><body>
+
+<div class="pg" id="pg1">
+ <img class="char" src="pose1.jpg" style="left:160px;width:760px">
+ <div class="badge">JLab 💡 #3</div>
+ <div class="t" style="top:150px"><div class="o" style="font-size:120px;line-height:1.1">بثانية وحدة ⚡</div>
+ <div style="font-size:66px;margin-top:14px">شيل <span class="o">خلفية</span> أي صورة ✂️</div>
+ <div style="font-size:48px;margin-top:6px">بدون أي برنامج!</div></div>
+ <div class="num">1/3 ←</div>
+</div>
+
+<div class="pg" id="pg2">
+ <div class="badge">JLab 💡 #3</div>
+ <div class="t" style="top:140px;font-size:70px;line-height:1.3"><span class="o">ضغطة طويلة</span> على الشي<br>والخلفية تطير 🪄</div>
+ <div class="ph scene" style="right:60px;top:470px"><div class="win"></div><div class="pl">🪴</div><div class="plate"></div><div class="cup">🧁</div></div>
+ <div class="ph chk" style="left:60px;top:470px"><div class="cup glow">🧁</div></div>
+ <div class="arr">←</div>
+ <div class="cap" style="right:60px;top:1050px">قبل</div>
+ <div class="cap o" style="left:60px;top:1050px">بعد ✨</div>
+ <div class="num">2/3 ←</div>
+</div>
+
+<div class="pg" id="pg3">
+ <img class="char" src="pose3.jpg" style="left:-140px;width:640px">
+ <div class="badge">JLab 💡 #3</div>
+ <div class="t" style="top:130px;font-size:72px">الطريقة بـ<span class="o">٤ خطوات</span> 📱</div>
+ <div style="position:absolute;top:260px;left:390px;width:640px">
+  <div class="step"><b>١</b>افتح الصورة في «الصور»</div>
+  <div class="step"><b>٢</b>ضغطة طويلة على الشي</div>
+  <div class="step"><b>٣</b>نسخ أو أضف ملصق</div>
+  <div class="step"><b>٤</b>الصقه وين ما تبي</div>
+  <div style="font-size:36px;opacity:.75;margin:6px 10px">آيفون بنظام iOS 16 وفوق</div>
+  <div style="text-align:center;margin-top:40px;font-size:54px">تابعوا لمعلومة كل يوم<div class="handle" style="margin-top:20px">@jlab.bh</div></div>
+ </div>
+ <div class="num">3/3</div>
+</div>
+<script>const n=new URLSearchParams(location.search).get('n')||'1';document.getElementById('pg'+n).style.display='block';</script>
+</body></html>
