@@ -264,7 +264,7 @@ def main():
     ap.add_argument("--context", default=""); ap.add_argument("--out", default="")
     a = ap.parse_args()
     video = os.path.abspath(a.video)
-    out = a.out or os.path.join(os.path.dirname(video), "audit_" + os.path.splitext(os.path.basename(video))[0])
+    out = os.path.abspath(a.out) if a.out else os.path.join(os.path.dirname(video), "audit_" + os.path.splitext(os.path.basename(video))[0])
     os.makedirs(out, exist_ok=True)
     print("١/٣ فحص تقني…", file=sys.stderr)
     tech = tech_checks(video)
