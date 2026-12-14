@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(baloo800.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0c152c}
+body{font-family:B,'Noto Color Emoji';color:#FFF3E0}
+#bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 65%,#3a2414 0%,#141a30 45%,#0a142b 100%)}
+.char{position:absolute;opacity:0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%),linear-gradient(to right,transparent 0,#000 9%,#000 91%,transparent 100%);-webkit-mask-composite:source-in}
+.big{left:0;bottom:0;width:1080px}
+.o{color:#FF7A1A;text-shadow:0 0 40px rgba(255,122,26,.6)}
+.top{position:absolute;left:40px;right:40px;text-align:center;opacity:0}
+.badge{position:absolute;top:60px;left:60px;direction:ltr;font-size:40px;padding:10px 30px;border-radius:40px;border:3px solid #FF7A1A;z-index:9}
+.red{display:inline-block;background:#d7263d;color:#fff;padding:14px 46px;border-radius:24px;font-size:92px;line-height:1.2;box-shadow:0 14px 40px rgba(215,38,61,.45)}
+.wa{width:190px;height:190px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;font-size:110px;margin:0 auto 30px;box-shadow:0 0 60px rgba(37,211,102,.6)}
+/* phone */
+#phone{position:absolute;left:400px;z-index:6;top:380px;width:620px;height:1260px;border-radius:84px;background:#fff;border:16px solid #10131c;opacity:0;overflow:hidden;
+ box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 70px rgba(255,122,26,.25);color:#111;font-family:B,'Noto Color Emoji'}
+.scr{position:absolute;inset:0;padding:70px 30px 30px;opacity:0;background:#fff}
+.sb{position:absolute;top:18px;left:40px;right:40px;display:flex;justify-content:space-between;font-size:24px;color:#111;direction:ltr}
+.hd{font-size:40px;text-align:center;margin:10px 0 24px}
+.li{display:flex;align-items:center;gap:20px;padding:22px 16px;border-bottom:2px solid #eee;font-size:36px;position:relative}
+.li .ic{width:58px;height:58px;border-radius:16px;background:#e9f9ef;display:flex;align-items:center;justify-content:center;font-size:34px}
+.hl{background:#fff3e6;border-radius:18px}
+.arrow{position:absolute;font-size:80px;opacity:0;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+.plus{position:absolute;top:70px;left:30px;width:80px;height:80px;border-radius:50%;background:#25D366;color:#fff;font-size:64px;display:flex;align-items:center;justify-content:center}
+.art{height:300px;border-radius:24px;background:linear-gradient(135deg,#d9fbe6,#fff1c9);display:flex;align-items:center;justify-content:center;font-size:150px;margin-bottom:24px}
+.fld{border:3px solid #e5e5e5;border-radius:18px;padding:18px 22px;font-size:34px;margin:14px 0;color:#888;position:relative}
+.fld.v{color:#111;border-color:#25D366}
+.circle{position:absolute;inset:-14px;border:6px solid #d7263d;border-radius:30px;opacity:0}
+.ct{display:flex;align-items:center;gap:20px;padding:16px 10px;font-size:36px;border-bottom:2px solid #f1f1f1}
+.av{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:38px;color:#fff}
+.ck{margin-right:auto;width:52px;height:52px;border-radius:50%;border:4px solid #ccc;display:flex;align-items:center;justify-content:center;color:#fff;font-size:32px}
+.btn{position:absolute;left:30px;right:30px;bottom:40px;background:#25D366;color:#fff;text-align:center;border-radius:50px;padding:24px;font-size:40px}
+.chat{background:#efe7de}
+.bub{background:#d9fdd3;border-radius:24px;padding:16px;margin:20px 0 0 90px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.bub .art{height:220px;font-size:110px;margin-bottom:12px}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:40px 40px 0 0;padding:40px 36px 60px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.opt{display:flex;align-items:center;gap:20px;font-size:40px;padding:18px 0}
+.rd{width:54px;height:54px;border-radius:50%;border:4px solid #bbb;display:flex;align-items:center;justify-content:center}
+.rd i{width:30px;height:30px;border-radius:50%;background:#25D366;opacity:0}
+.done{position:absolute;inset:0;background:rgba(255,255,255,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:52px;opacity:0}
+.done b{width:150px;height:150px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:90px;margin-bottom:24px}
+.grp{font-size:34px;color:#555;margin:22px 0 6px;display:flex;justify-content:space-between}
+.step{display:inline-block;background:#FF7A1A;color:#06070a;border-radius:50%;width:96px;height:96px;line-height:96px;font-size:60px;margin-left:16px;vertical-align:middle}
+.cap{font-size:76px;line-height:1.25}
+.handle{display:inline-block;direction:ltr;margin-top:24px;padding:18px 60px;border-radius:70px;background:#FF7A1A;color:#06070a;font-size:96px;box-shadow:0 0 50px rgba(255,122,26,.7)}
+</style></head><body>
+<div id="bg"></div>
+<div class="badge">JLab 💡 #2</div>
+<img class="char big" id="p1" src="pose1.jpg">
+<img class="char big" id="p4" src="pose4.jpg">
+<img class="char big" id="p3" src="pose3.jpg">
+<img class="char" id="p2" src="pose2.jpg" style="width:560px;left:-70px;bottom:40px;z-index:5;-webkit-mask-image:radial-gradient(ellipse 48% 50% at 50% 52%,#000 62%,transparent 100%)">
+
+<div class="top" id="t1" style="top:170px"><div class="o" style="font-size:128px">بثانية وحدة ⚡</div></div>
+<div class="top" id="t2" style="top:150px"><div class="wa">💬</div><div class="red">ميزة جبارة<br>في الواتساب!</div></div>
+<div class="top" id="t3" style="top:150px"><div class="cap">عندك <span class="o">عزيمة</span> 🍽️<br>أو حجز <span class="o">ملعب</span> ⚽</div><div style="font-size:64px;margin-top:20px">وتبي تعرف منو بيحضر؟ 🤔</div></div>
+
+<div class="top" id="c1" style="top:170px"><div class="cap"><span class="step">١</span>الإعدادات ← <span class="o">المناسبات</span></div></div>
+<div class="top" id="c2" style="top:170px"><div class="cap"><span class="step">٢</span>اضغط <span class="o">➕</span> واكتب التفاصيل</div></div>
+<div class="top" id="c3" style="top:170px"><div class="cap"><span class="step">٣</span><span class="o">ارسلها</span> للناس</div></div>
+<div class="top" id="c4" style="top:170px"><div class="cap"><span class="step">٤</span>يأكدون <span class="o">الحضور</span> ✅</div></div>
+<div class="top" id="c5" style="top:170px"><div class="cap"><span class="step">٥</span>شوف <span class="o">منو جاي</span> 👀</div></div>
+
+<div id="phone">
+ <div class="sb"><span>9:41</span><span>📶 🔋</span></div>
+ <!-- settings -->
+ <div class="scr" id="s1">
+  <div class="hd">الإعدادات</div>
+  <div style="text-align:center;margin-bottom:20px"><div class="av" style="width:120px;height:120px;margin:0 auto;background:#FF7A1A;font-size:60px">J</div><div style="font-size:34px;margin-top:10px">JLab</div></div>
+  <div class="li"><span class="ic">🔑</span>الحساب</div>
+  <div class="li"><span class="ic">🔒</span>الخصوصية</div>
+  <div class="li"><span class="ic">💬</span>الدردشات</div>
+  <div class="li" id="evrow"><span class="ic">📅</span>المناسبات</div>
+  <div class="li"><span class="ic">⭐</span>الرسائل المميزة</div>
+  <div class="li"><span class="ic">🔔</span>الإشعارات</div>
+  <div class="arrow" id="a1" style="top:688px;left:120px;transform:scaleX(-1)"><svg width="110" height="70" viewBox="0 0 110 70"><path d="M0 35 L40 0 L40 22 L110 22 L110 48 L40 48 L40 70 Z" fill="#d7263d" stroke="#fff" stroke-width="5"/></svg></div>
+ </div>
+ <!-- events -->
+ <div class="scr" id="s2">
+  <div class="hd">المناسبات</div><div class="plus" id="plus">+</div>
+  <div class="art">✉️</div>
+  <div style="text-align:center;font-size:36px;color:#555">ما عندك مناسبات قادمة</div>
+  <div class="arrow" id="a2" style="top:170px;left:120px"><svg width="110" height="70" viewBox="0 0 110 70"><path d="M0 35 L40 0 L40 22 L110 22 L110 48 L40 48 L40 70 Z" fill="#d7263d" stroke="#fff" stroke-width="5"/></svg></div>
+ </div>
+ <!-- create -->
+ <div class="scr" id="s3">
+  <div class="hd">إنشاء مناسبة</div>
+  <div class="art" style="height:240px">🍽️</div>
+  <div class="fld v" id="f1"><span id="nm"></span><span id="cur">|</span><div class="circle" id="cir"></div></div>
+  <div class="fld" id="f2">📅 التاريخ والوقت</div>
+  <div class="fld">📍 الموقع (اختياري)</div>
+  <div class="btn">التالي</div>
+ </div>
+ <!-- contacts -->
+ <div class="scr" id="s4">
+  <div class="hd">ارسال إلى</div>
+  <div class="ct"><div class="av" style="background:#4f7cff">أ</div>أحمد<div class="ck" id="k1"></div></div>
+  <div class="ct"><div class="av" style="background:#e06c2f">م</div>محمد<div class="ck" id="k2"></div></div>
+  <div class="ct"><div class="av" style="background:#2bb673">ع</div>علي<div class="ck" id="k3"></div></div>
+  <div class="ct"><div class="av" style="background:#9b59b6">ح</div>حسين<div class="ck" id="k4"></div></div>
+  <div class="ct"><div class="av" style="background:#e74c3c">ي</div>يوسف<div class="ck" id="k5"></div></div>
+  <div class="btn" id="sendb">ارسال ➤</div>
+ </div>
+ <!-- chat + rsvp -->
+ <div class="scr chat" id="s5">
+  <div class="hd" style="background:#fff;margin:-70px -30px 20px;padding:80px 0 24px">أحمد</div>
+  <div class="bub"><div class="art">🍽️</div><div style="font-size:36px">عشاء الربع</div><div style="font-size:28px;color:#555">الخميس ٨:٠٠ م</div></div>
+  <div class="sheet" id="sheet">
+   <div style="font-size:42px;margin-bottom:16px">بتحضر؟</div>
+   <div class="opt"><div class="rd"><i id="r1"></i></div>بحضر</div>
+   <div class="opt"><div class="rd"><i></i></div>يمكن</div>
+   <div class="opt"><div class="rd"><i></i></div>ما بحضر</div>
+  </div>
+  <div class="done" id="done"><b>✓</b>بتحضر!<div style="font-size:32px;color:#777;margin-top:10px">انضاف لتقويمك</div></div>
+ </div>
+ <!-- details -->
+ <div class="scr" id="s6">
+  <div class="hd">تفاصيل المناسبة</div>
+  <div class="art" style="height:200px;font-size:110px">🍽️</div>
+  <div style="font-size:40px">عشاء الربع</div><div style="font-size:30px;color:#777">الخميس ٨:٠٠ م</div>
+  <div class="grp"><span>✅ جايين</span><span id="g1n">٣</span></div>
+  <div class="ct" id="d1"><div class="av" style="background:#4f7cff">أ</div>أحمد</div>
+  <div class="ct" id="d2"><div class="av" style="background:#2bb673">ع</div>علي</div>
+  <div class="ct" id="d3"><div class="av" style="background:#9b59b6">ح</div>حسين</div>
+  <div class="grp"><span>❌ معتذرين</span><span>١</span></div>
+  <div class="ct" id="d4"><div class="av" style="background:#e06c2f">م</div>محمد</div>
+ </div>
+</div>
+
+<div class="top" id="t9" style="top:110px"><div class="cap">تابعوا</div><div class="handle">@jlab.bh</div><div style="font-size:64px;margin-top:26px">كل يوم <span class="o">معلومة</span> 💡</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+function vis(id,t,a,b,f=.25){const o=(t>=a&&t<=b)?Math.min(cl((t-a)/f),cl((b-t)/f)):0;$(id).style.opacity=o;return o}
+function pop(id,t,t0,d=.4){$(id).style.transform=`scale(${.5+.5*back((t-t0)/d)})`}
+function slide(id,t,a,b){const o=vis(id,t,a,b,.2);$(id).style.transform=`translateX(${(1-eo((t-a)/.3))*-120}px)`}
+function arrow(id,t,a,b,base=''){const o=(t>=a&&t<=b)?cl((t-a)/.15):0;$(id).style.opacity=o;$(id).style.transform=base+` translateX(${Math.sin(t*12)*12}px)`}
+const NAME='عشاء الربع';
+window.setTime=function(t){
+ // intro
+ vis('p1',t,-1,5.25,.3); $('p1').style.transform=`translateY(${Math.sin(t*2)*6}px)`;
+ vis('t1',t,-1,1.85,.15); pop('t1',t,0.05,.45);
+ vis('t2',t,1.85,5.25,.2); pop('t2',t,1.9,.45);
+ vis('p4',t,5.2,7.95,.3); vis('t3',t,5.3,7.95,.2); pop('t3',t,5.35);
+ // phone section 7.95 - 21.95
+ const ph=vis('phone',t,7.95,22.0,.3); $('phone').style.transform=`translateY(${(1-eo((t-7.95)/.5))*200}px)`;
+ vis('p2',t,8.1,22.0,.35); $('p2').style.transform=`translateY(${(1-eo((t-8.1)/.6))*300+Math.sin(t*2.2)*5}px)`;
+ vis('c1',t,8.0,11.5); pop('c1',t,8.05);
+ vis('c2',t,11.5,15.3); pop('c2',t,11.55);
+ vis('c3',t,15.3,16.6); pop('c3',t,15.35);
+ vis('c4',t,16.6,19.3); pop('c4',t,16.65);
+ vis('c5',t,19.3,22.0); pop('c5',t,19.35);
+ slide('s1',t,7.95,11.4); arrow('a1',t,10.3,11.4,'scaleX(-1)'); $('evrow').classList.toggle('hl',t>10.9);
+ slide('s2',t,11.4,13.4); arrow('a2',t,11.7,13.3,'rotate(35deg)'); $('plus').style.transform=`scale(${t>12.9&&t<13.3?.85:1})`;
+ slide('s3',t,13.4,15.35);
+ const n=Math.floor(cl((t-13.6)/1.0)*NAME.length); $('nm').textContent=[...NAME].slice(0,n).join(''); $('cur').style.opacity=(Math.floor(t*4)%2)?1:0;
+ $('cir').style.opacity=cl((t-14.7)/.15);
+ slide('s4',t,15.35,16.65);
+ ['k1','k3','k4'].forEach((k,i)=>{const on=t>15.6+i*.25;$(k).style.background=on?'#25D366':'';$(k).style.borderColor=on?'#25D366':'#ccc';$(k).textContent=on?'✓':''});
+ slide('s5',t,16.65,19.35); $('sheet').style.transform=`translateY(${(1-eo((t-17.2)/.4))*500}px)`;
+ $('r1').style.opacity=t>18.0?1:0; $('done').style.opacity=cl((t-18.4)/.2);
+ slide('s6',t,19.35,22.0);
+ ['d1','d2','d3','d4'].forEach((d,i)=>{const p=cl((t-19.6-i*.2)/.25);$(d).style.opacity=p;$(d).style.transform=`translateX(${(1-p)*-60}px)`});
+ // outro
+ vis('p3',t,22.0,40,.35); $('p3').style.transform=`translateY(${(1-eo((t-22)/.6))*80+Math.sin(t*2)*6}px)`;
+ vis('t9',t,22.1,40,.25); pop('t9',t,22.15,.45);
+};
+setTime(0);
+</script></body></html>
