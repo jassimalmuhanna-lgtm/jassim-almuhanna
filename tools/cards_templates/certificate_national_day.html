@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- شهادة تكريم A4 بالعرض (العيد الوطني). الأعمدة: name, class, school, date -->
+<meta name="card-size" content="1123x794">
+<style>
+  @font-face { font-family: Reem; src: url("../../jassim/jlab/fonts/reemkufi/ReemKufi[wght].ttf"); }
+  @font-face { font-family: Ruqaa; src: url("../../jassim/jlab/fonts/arefruqaa/ArefRuqaa-Bold.ttf"); }
+  @font-face { font-family: Tajawal; src: url("../../jassim/jlab/fonts/tajawal/Tajawal-Regular.ttf"); }
+  @font-face { font-family: Tajawal; font-weight: 700; src: url("../../jassim/jlab/fonts/tajawal/Tajawal-Bold.ttf"); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1123px; height: 794px; overflow: hidden; }
+  body { background: #fffdf9; font-family: Tajawal, sans-serif; color: #3a2a2a; position: relative; }
+  /* شريط العلم: أبيض بخمس سنون وأحمر */
+  .flag { position: absolute; top: 0; bottom: 0; left: 0; width: 150px; }
+  .frame { position: absolute; top: 34px; bottom: 34px; left: 184px; right: 34px;
+           border: 3px solid #CE1126; border-radius: 18px; }
+  .frame::after { content: ""; position: absolute; inset: 8px; border: 1px solid #CE112655; border-radius: 12px; }
+  .content { position: absolute; top: 70px; bottom: 70px; left: 220px; right: 70px;
+             display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .school { font: 700 24px Tajawal; color: #7a5a5a; }
+  h1 { font: 700 78px Reem; color: #CE1126; margin-top: 18px; line-height: 1.1; }
+  .lead { font-size: 26px; margin-top: 18px; }
+  .name { font: 700 92px Ruqaa; color: #1f1a1a; margin-top: 8px; width: 100%; height: 130px; line-height: 130px; overflow: hidden; }
+  .line { width: 360px; height: 3px; background: linear-gradient(90deg, transparent, #CE1126, transparent); }
+  .class { font: 700 26px Tajawal; color: #CE1126; margin-top: 14px; }
+  .why { font-size: 25px; line-height: 1.7; margin-top: 16px; max-width: 800px; }
+  .foot { margin-top: auto; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; font-size: 20px; color: #7a5a5a; }
+  .sign { border-top: 1.5px solid #7a5a5a; padding-top: 6px; width: 220px; }
+  .stars { position: absolute; right: 60px; top: 56px; color: #CE1126; font-size: 22px; letter-spacing: 6px; opacity: .55; }
+</style>
+</head>
+<body>
+  <svg class="flag" viewBox="0 0 150 794" preserveAspectRatio="none">
+    <rect width="150" height="794" fill="#CE1126"/>
+    <!-- الجزء الأبيض على اليسار (جهة السارية مثل العلم الصح)، والسنون الخمس تدخل في الأحمر -->
+    <polygon fill="#ffffff" points="0,0 80,0 130,79.4 80,158.8 130,238.2 80,317.6 130,397 80,476.4 130,555.8 80,635.2 130,714.6 80,794 0,794"/>
+  </svg>
+  <div class="frame"></div>
+  <div class="stars">✦ ✦ ✦</div>
+  <div class="content">
+    <div class="school">{{school}}</div>
+    <h1>شهادة تكريم</h1>
+    <div class="lead">بكل فخر واعتزاز، تُمنح هذه الشهادة إلى</div>
+    <div class="name fit">{{name}}</div>
+    <div class="line"></div>
+    <div class="class">{{class}}</div>
+    <div class="why">تقديراً للمشاركة المميزة في احتفالات مملكة البحرين بالعيد الوطني المجيد،<br>دامت البحرين عزيزة وأهلها بخير.</div>
+    <div class="foot">
+      <div>التاريخ: {{date}}</div>
+      <div class="sign">الإدارة</div>
+    </div>
+  </div>
+</body>
+</html>
