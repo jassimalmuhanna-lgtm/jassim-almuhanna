@@ -1,0 +1,61 @@
+<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(BalooBhaijaan2.ttf)}
+*{margin:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;font-family:B;background:#0A1633;color:#fff;position:relative}
+.l{position:absolute;overflow:hidden}
+.im{position:absolute;inset:0;background-size:cover;background-position:center;will-change:transform}
+.tag{position:absolute;white-space:nowrap;font-weight:800;border-radius:28px;padding:4px 40px 16px;font-size:80px;box-shadow:0 10px 30px #0008}
+.cap{position:absolute;left:50px;right:50px;text-align:center;font-weight:800;font-size:68px;line-height:1.3;text-shadow:0 4px 18px #000,0 0 6px #000}
+.chip{position:absolute;white-space:nowrap;top:60px;left:50%;background:#0A1633e6;border:5px solid #FF7A1A;border-radius:60px;padding:0 44px 10px;font-size:60px;font-weight:800}
+.pill{background:#0A1633d9;border-radius:26px;padding:0 30px 12px;box-decoration-break:clone;-webkit-box-decoration-break:clone;text-shadow:none}</style></head><body><div id=root></div>
+<script>
+const T={hook:[0,3.53],s1:[3.73,6.29,2.82],s2:[10.22,7.89,5.19],s3:[18.31,5.97,3.82],end:[24.48,7.52]};
+const S={s1:['١','أول بوست','بينتشر وألف لايك 🚀','٣ لايكات… وحدة منهم خالتي 😂'],
+s2:['٢','تصوير المنتج','صورة فخمة مثل الإعلانات ✨','ظل يدي… والكنبة… والقطو! 🐈'],
+s3:['٣','أول طلب','الطلبات بتنهال 📦','أمي أول زبونة… وتبي خصم 😂']};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>1-Math.pow(1-cl(x),3);
+const back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const root=document.getElementById('root');
+function render(t){let h='';
+ // hook
+ if(t<T.s1[0]){const u=t;const z=1.08-0.06*u/3.5;
+  h+=`<div class=l style="inset:0"><div class=im style="background-image:url(img/0-hook.jpg);transform:scale(${z})"></div></div>
+  <div class=l style="inset:0;background:linear-gradient(#0A1633f0,#0A163300 38%,#0A163300 70%,#0A1633ee)"></div>`;
+  const a=back(u/0.5),b=back((u-0.45)/0.5),c=eo((u-1.3)/0.5);
+  h+=`<div class=cap style="top:120px;font-size:120px;transform:scale(${a});opacity:${cl(u/0.2)}">توقعاتي</div>
+  <div class=cap style="top:270px;font-size:100px;color:#FF7A1A;transform:scale(${b});opacity:${cl((u-0.45)/0.2)}">🆚 الواقع</div>
+  <div class=cap style="bottom:${160+40*(1-c)}px;font-size:74px;opacity:${c}">أول ما تبدأ مشروعك 😂</div>`;}
+ // segments
+ for(const k of ['s1','s2','s3']){const [st,du,rv]=T[k];if(t<st-0.001||t>=st+du+0.2)continue;
+  const u=t-st,[n,ttl,ce,cr]=S[k],r=u-rv;
+  const ein=eo(u/0.4),rin=eo(r/0.35);
+  const sh=(r>0&&r<0.4)?Math.sin(r*70)*14*(1-r/0.4):0;
+  h+=`<div class=l style="top:0;left:0;width:1080px;height:960px;transform:translateY(${-960*(1-ein)}px)"><div class=im style="background-image:url(img/${k[1]}-expect.jpg);transform:scale(${1.12-0.08*u/du})"></div></div>`;
+  h+=`<div class=l style="top:960px;left:0;width:1080px;height:960px;background:#0A1633"></div>`;
+  if(r>0)h+=`<div class=l style="top:960px;left:0;width:1080px;height:960px;transform:translate(${sh}px,${960*(1-rin)}px)"><div class=im style="background-image:url(img/${k[1]}-real.jpg);filter:saturate(.7);transform:scale(${1.05+0.06*r/du})"></div></div>`;
+  else h+=`<div class=cap style="top:1350px;font-size:110px;opacity:${0.35+0.25*Math.sin(u*6)}">🤔 …</div>`;
+  h+=`<div class=l style="top:944px;left:0;width:${1080*eo(u/0.5)}px;height:32px;background:#FF7A1A"></div>`;
+  const ta=back((u-0.25)/0.4);
+  h+=`<div class=tag style="top:810px;right:50px;background:#FF7A1A;transform:scale(${ta});transform-origin:right bottom">التوقع ✨</div>`;
+  h+=`<div class=cap style="top:${660+30*(1-eo((u-0.5)/0.4))}px;opacity:${eo((u-0.5)/0.4)}"><span class=pill>${ce}</span></div>`;
+  if(r>0){const tb=back((r-0.1)/0.4),cc=eo((r-0.35)/0.4);
+   h+=`<div class=tag style="top:1000px;right:50px;background:#fff;color:#0A1633;transform:scale(${tb}) rotate(${-3*tb}deg);transform-origin:right top">الواقع 😐</div>`;
+   h+=`<div class=cap style="bottom:${100+30*(1-cc)}px;opacity:${cc}"><span class=pill>${cr}</span></div>`;}
+  const ca=back(u/0.4);
+  h+=`<div class=chip style="transform:translateX(-50%) scale(${ca})"><span style="color:#FF7A1A">${n}</span>&nbsp; ${ttl}</div>`;
+ }
+ // end
+ if(t>=T.end[0]){const u=t-T.end[0];
+  h+=`<div class=l style="inset:0;transform:scale(${eo(u/0.4)*0.0+1})"><div class=im style="background-image:url(img/4-end.jpg);transform:scale(${1.12-0.08*u/7.5})"></div></div>
+  <div class=l style="inset:0;background:linear-gradient(#0A1633f2,#0A163300 40%,#0A163300 62%,#0A1633f2)"></div>`;
+  const a=back(u/0.45);
+  h+=`<div class=cap style="top:110px;font-size:96px;transform:scale(${a})">أي واحد صار فيك؟</div>`;
+  [1.0,1.45,1.9].forEach((d,i)=>{const s=back((u-d)/0.35);const x=[700,540,380][i];
+   h+=`<div style="position:absolute;top:290px;left:${x-75}px;width:150px;height:150px;border-radius:50%;background:${i==1?'#fff':'#FF7A1A'};color:${i==1?'#0A1633':'#fff'};font-size:100px;font-weight:800;text-align:center;line-height:150px;transform:scale(${s});box-shadow:0 10px 30px #0009">${['١','٢','٣'][i]}</div>`;});
+  const c=eo((u-3.0)/0.4),bob=Math.sin(u*6)*12*cl(u-3.3);
+  h+=`<div class=cap style="bottom:${230+30*(1-c)}px;font-size:78px;opacity:${c}">اكتب الرقم بالتعليقات <span style="display:inline-block;transform:translateY(${bob}px)">👇</span></div>`;
+  h+=`<div class=cap style="bottom:110px;font-size:54px;color:#FF7A1A;opacity:${eo((u-3.4)/0.4)}"><span dir=ltr>@jlab.bh</span></div>`;}
+ root.innerHTML=h;}
+window.render=render;
+</script></body></html>
