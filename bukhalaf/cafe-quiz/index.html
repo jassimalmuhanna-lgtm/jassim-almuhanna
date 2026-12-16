@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وش قهوتك؟</title>
+<meta name="claude:search" content="اختبار شخصية لكافيه: خمس أسئلة خفيفة باللهجة الخليجية، وفي الآخر تطلع لك القهوة اللي تشبهك من المنيو مع بطاقة ستوري تحفظها وتنشرها. خلفية فيديو لاتيه وألوان قهوة دافية. يشبه اختبارات الشخصية في السوشيال ميديا.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1e120c;--ink:#fbf1e4;--soft:#d9c2a7;--acc:#e0913f;--card:#2e1d14}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Readex Pro",Tajawal,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.scr{min-height:100svh;display:none;flex-direction:column;padding:24px 18px 28px;max-width:520px;margin:0 auto;position:relative}
+.scr.on{display:flex}
+#hero{max-width:none;padding:0;justify-content:flex-end}
+#hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#hero .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(30,18,12,.97) 18%,rgba(30,18,12,.35) 55%,rgba(30,18,12,.1))}
+#hero .in{position:relative;padding:0 22px 36px;max-width:520px;margin:0 auto;width:100%}
+h1{font:700 clamp(46px,14vw,68px)/1.02 "Readex Pro",sans-serif;margin:0 0 10px}
+h2{font:700 clamp(26px,7vw,34px)/1.15 "Readex Pro",sans-serif;margin:8px 0 18px}
+p{margin:0 0 18px;color:var(--soft)}
+.tag{display:inline-block;font-size:13px;color:var(--soft);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;margin-bottom:14px}
+button{font:600 18px "Readex Pro",sans-serif;cursor:pointer;border:0;border-radius:16px;min-height:52px;width:100%}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.go{background:var(--acc);color:#1e120c}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid rgba(255,255,255,.3);margin-top:10px}
+.bar{height:6px;background:#3a271c;border-radius:9px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .35s}
+.step{font-size:14px;color:var(--soft)}
+.opts{display:grid;gap:12px;margin-top:auto;margin-bottom:auto}
+.opt{background:var(--card);color:var(--ink);text-align:start;padding:16px 18px;display:flex;gap:14px;align-items:center;font-weight:400;border:1.5px solid transparent;transition:transform .12s,border-color .12s}
+.opt b{font-size:28px;line-height:1}
+.opt:active{transform:scale(.97);border-color:var(--acc)}
+#res{justify-content:flex-start}
+.pic{border-radius:22px;overflow:hidden;position:relative;aspect-ratio:4/5;background:#000}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic .lab{position:absolute;inset:auto 0 0 0;padding:60px 18px 18px;background:linear-gradient(to top,rgba(20,12,8,.92),transparent)}
+.pic .lab small{color:var(--soft);font-size:15px}
+.pic .lab div{font:700 40px/1.05 "Readex Pro",sans-serif}
+.why{margin:16px 0 18px;color:var(--ink)}
+.note{font-size:13px;color:var(--soft);text-align:center;margin:14px 0 0}
+#saved{display:none;margin-top:14px;text-align:center}
+#saved img{width:62%;border-radius:14px;box-shadow:0 10px 40px #0008}
+#saved p{font-size:15px;margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){.bar i,.opt{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="scr on" id="hero">
+  <video src="latte.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+  <div class="shade"></div>
+  <div class="in">
+    <span class="tag">نموذج تجريبي · اسم الكافيه هني</span>
+    <h1>وش قهوتك؟</h1>
+    <p>٥ أسئلة خفيفة، وتعرف أي قهوة من عندنا تشبه شخصيتك.</p>
+    <button class="go" id="start">يلا نبدأ ☕</button>
+  </div>
+</section>
+
+<section class="scr" id="quiz">
+  <div class="bar"><i id="prog"></i></div>
+  <div class="step" id="step"></div>
+  <h2 id="q"></h2>
+  <div class="opts" id="opts"></div>
+</section>
+
+<section class="scr" id="res">
+  <div class="pic"><img src="cortado.jpg" alt="كوب قهوة"><div class="lab"><small>قهوتك هي</small><div id="drink"></div></div></div>
+  <p class="why" id="why"></p>
+  <button class="go" id="save">احفظ بطاقتك للستوري</button>
+  <div id="saved"><img id="card" alt="بطاقة الستوري"><p>اضغط مطوّل على الصورة واحفظها، وانشرها ستوري 📲</p></div>
+  <button class="ghost" id="again">أعيد الاختبار</button>
+  <p class="note">تعال جرّبها عندنا، وورّ الكاشير بطاقتك.</p>
+</section>
+
+<script>
+{
+const D = {
+  cortado:{n:'كورتادو',w:'دقيق ومرتب وتعرف وش تبي. قليل الكلام بس كلامك يوزن ذهب.'},
+  spanish:{n:'سبانش لاتيه',w:'قلبك أبيض وتحب الأشياء الحلوة. وجودك يحلّي أي قعدة.'},
+  v60:{n:'V60',w:'صبور ورايق، وتحب تكتشف التفاصيل اللي غيرك ما ينتبه لها.'},
+  flat:{n:'فلات وايت',w:'متوازن وواقعي. الكل يرتاح لك وياخذ رايك.'},
+  iced:{n:'آيس لاتيه',w:'طاقة ونشاط ودايماً على الطاير. ما تهدى إلا إذا خلصت شغلك.'},
+  karak:{n:'كرك',w:'سوالف وضحك وقعدات ربع. أنت روح الجمعة.'}
+};
+const Q = [
+  {q:'أول شي تسويه الصبح؟',o:[['📱','أشيك الجوال',{iced:2,flat:1}],['🫖','أقعد مع أهلي وأسولف',{karak:2,spanish:1}],['🚗','أطلع على طول للدوام',{cortado:2,iced:1}],['😴','أنام ٥ دقايق زيادة',{spanish:2,v60:1}]]},
+  {q:'ويكندك المثالي؟',o:[['🏕️','بر وشبّة',{karak:2,v60:1}],['🛍️','مول وربع',{iced:2,spanish:1}],['🎬','بيت وفلم',{flat:2,spanish:1}],['✈️','سفرة',{v60:2,cortado:1}]]},
+  {q:'تحب طعم الأشياء…؟',o:[['🍯','حلوة',{spanish:3}],['🖤','مرّة وقوية',{cortado:2,v60:1}],['⚖️','متوازنة',{flat:3}],['🧊','باردة ومنعشة',{iced:3}]]},
+  {q:'ربعك يوصفونك…؟',o:[['😌','هادي',{v60:2,flat:1}],['😂','سوالف',{karak:3}],['📐','مرتب ودقيق',{cortado:3}],['⚡','ما يهدى',{iced:2,cortado:1}]]},
+  {q:'وقت القهوة عندك؟',o:[['🌅','الصبح بدري',{cortado:2,flat:1}],['☀️','العصر',{iced:2,spanish:1}],['🌙','بالليل',{karak:2,v60:1}],['🔁','كل وقت',{flat:2,iced:1}]]}
+];
+const ar = n => n.toLocaleString('ar-EG');
+const $ = id => document.getElementById(id);
+let i = 0, score = {}, pick = null;
+
+function show(id){ document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0,0); }
+function ask(){
+  const it = Q[i];
+  $('prog').style.width = (i / Q.length * 100) + '%';
+  $('step').textContent = `سؤال ${ar(i+1)} من ${ar(Q.length)}`;
+  $('q').textContent = it.q;
+  $('opts').innerHTML = it.o.map((o, k) => `<button class="opt" data-k="${k}"><b>${o[0]}</b>${o[1]}</button>`).join('');
+}
+$('opts').addEventListener('click', e => {
+  const b = e.target.closest('.opt'); if (!b) return;
+  const pts = Q[i].o[+b.dataset.k][2];
+  for (const k in pts) score[k] = (score[k] || 0) + pts[k];
+  i++;
+  if (i < Q.length) setTimeout(ask, 140); else setTimeout(result, 160);
+});
+function result(){
+  $('prog').style.width = '100%';
+  pick = Object.keys(D).sort((a, b) => (score[b] || 0) - (score[a] || 0))[0];
+  $('drink').textContent = D[pick].n;
+  $('why').textContent = D[pick].w;
+  $('saved').style.display = 'none';
+  show('res');
+}
+$('start').addEventListener('click', () => { i = 0; score = {}; ask(); show('quiz'); });
+$('again').addEventListener('click', () => { i = 0; score = {}; ask(); show('quiz'); });
+
+// story card 1080x1920
+const photo = new Image(); photo.src = 'cortado.jpg';
+function wrap(cx, text, x, y, max, lh){
+  const words = text.split(' '); let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (cx.measureText(t).width > max && line) { cx.fillText(line, x, y); y += lh; line = w; } else line = t; }
+  cx.fillText(line, x, y); return y;
+}
+async function card(){
+  try { await Promise.all([document.fonts.load('700 120px "Readex Pro"'), document.fonts.load('400 48px "Readex Pro"')]); } catch (e) {}
+  if (!photo.complete) await new Promise(r => { photo.onload = photo.onerror = r; });
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+  const x = c.getContext('2d');
+  x.fillStyle = '#1e120c'; x.fillRect(0, 0, 1080, 1920);
+  if (photo.naturalWidth) { const s = Math.max(1080 / photo.naturalWidth, 1920 / photo.naturalHeight); const w = photo.naturalWidth * s, h = photo.naturalHeight * s; x.drawImage(photo, (1080 - w) / 2, (1920 - h) / 2, w, h); }
+  const g = x.createLinearGradient(0, 700, 0, 1920); g.addColorStop(0, 'rgba(30,18,12,0)'); g.addColorStop(.45, 'rgba(30,18,12,.9)'); g.addColorStop(1, 'rgba(30,18,12,1)');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  x.direction = 'rtl'; x.textAlign = 'right';
+  x.fillStyle = '#e0913f'; x.font = '600 52px "Readex Pro"'; x.fillText('قهوتي اليوم ☕', 990, 1250);
+  x.fillStyle = '#fbf1e4'; x.font = '700 150px "Readex Pro"'; x.fillText(D[pick].n, 990, 1420);
+  x.fillStyle = '#ead7bf'; x.font = '400 46px "Readex Pro"'; wrap(x, D[pick].w, 990, 1530, 900, 66);
+  x.fillStyle = '#e0913f'; x.beginPath(); x.roundRect(90, 1730, 900, 110, 55); x.fill();
+  x.fillStyle = '#1e120c'; x.font = '700 46px "Readex Pro"'; x.textAlign = 'center'; x.fillText('وش قهوتك أنت؟ جرّب الاختبار', 540, 1800);
+  return c;
+}
+$('save').addEventListener('click', async () => {
+  const btn = $('save'); btn.disabled = true; btn.textContent = 'لحظة…';
+  const c = await card();
+  const url = c.toDataURL('image/png');
+  $('card').src = url; $('saved').style.display = 'block';
+  btn.disabled = false; btn.textContent = 'احفظ بطاقتك للستوري';
+  try {
+    const dl = window.claude && await window.claude.use('downloads');
+    if (dl) { const blob = await new Promise(r => c.toBlob(r, 'image/png')); await dl.save({filename: 'qahwati.png', data: blob}); }
+  } catch (e) {}
+});
+}
+</script>
+</body>
+</html>
