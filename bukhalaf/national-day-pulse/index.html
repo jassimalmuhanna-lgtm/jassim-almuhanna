@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>نبض البحرين</title>
+<meta name="claude:search" content="تجربة تفاعلية للعيد الوطني البحريني: تضغط على قلب مع كل نبضة من نبضات قلبك، وكل نبضة تنور نقاط في علم البحرين المرسوم من آلاف النقاط. خلفية داكنة وعلم أحمر وأبيض يتوهج، وعداد يحسب نبضك بالدقيقة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14040a;--ink:#fff4f2;--red:#e0182d;--dim:#ffb3ba}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 30%,#3a0812 0%,var(--bg) 60%);color:var(--ink);font:17px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;min-height:100svh;padding:20px 16px 28px;-webkit-tap-highlight-color:transparent}
+h1{font:700 clamp(34px,9vw,52px)/1.05 "Reem Kufi",Tajawal,sans-serif;margin:6px 0 4px;text-align:center}
+.sub{margin:0 0 14px;text-align:center;color:var(--dim);max-width:30em}
+.flagwrap{width:min(100%,560px);position:relative}
+canvas{width:100%;display:block;border-radius:6px}
+.count{display:flex;justify-content:space-between;gap:12px;margin:10px 2px 0;font-size:15px;color:var(--dim)}
+.count b{color:var(--ink);font-size:20px}
+.stage{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#heart{width:132px;height:132px;border:0;border-radius:50%;background:var(--red);color:#fff;cursor:pointer;box-shadow:0 0 0 0 rgba(224,24,45,.6),0 10px 40px rgba(224,24,45,.45);display:grid;place-items:center;transition:transform .09s}
+#heart svg{width:64px;height:64px}
+#heart:focus-visible{outline:3px solid #fff;outline-offset:4px}
+#heart.beat{transform:scale(1.13)}
+#heart.ring{animation:ring .7s ease-out}
+@keyframes ring{to{box-shadow:0 0 0 40px rgba(224,24,45,0),0 10px 40px rgba(224,24,45,.45)}}
+.msg{font:700 22px/1.3 "Reem Kufi",Tajawal,sans-serif;text-align:center;min-height:1.3em}
+.hint{font-size:15px;color:var(--dim);text-align:center;max-width:26em;margin:0}
+.dots{display:flex;gap:6px}
+.dots i{width:10px;height:10px;border-radius:50%;background:#4a1520}
+.dots i.on{background:#fff}
+#again{display:none;margin-top:4px;font:700 16px Tajawal,sans-serif;background:#fff;color:var(--bg);border:0;border-radius:999px;padding:12px 26px;min-height:44px;cursor:pointer}
+#again:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){#heart{transition:none}#heart.ring{animation:none}}
+</style>
+</head>
+<body>
+<h1>نبض البحرين</h1>
+<p class="sub">علمنا مرسوم من نبضات قلوبنا. حط إصبعك على نبضك وخل قلبك ينوّر العلم.</p>
+
+<div class="flagwrap">
+  <canvas id="flag" aria-label="علم البحرين من نقاط تنور مع النبضات"></canvas>
+  <div class="count"><span>نبضات نوّرت العلم: <b id="total">٠</b></span><span><b id="pct">٠٪</b> من العلم</span></div>
+</div>
+
+<div class="stage">
+  <div class="msg" id="msg">اضغط القلب مع كل نبضة</div>
+  <button id="heart" aria-label="اضغط مع كل نبضة من قلبك">
+    <svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.6 5c2 0 3.4 1.1 4.2 2.4h2.4C14 6.1 15.4 5 17.4 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg>
+  </button>
+  <div class="dots" id="dots"></div>
+  <p class="hint" id="hint">حط إصبعين على رقبتك أو معصمك، واضغط القلب ١٠ مرات مع نبضك.</p>
+  <button id="again">نبضة ثانية للبحرين</button>
+</div>
+
+<script>
+{
+const N = 10;                      // taps per person
+const COLS = 60, ROWS = 36;        // flag 5:3
+const CELLS = COLS * ROWS;
+const PER_BEAT = 12;               // cells lit per beat
+const KEY = 'nabd-bh-total';
+const ar = n => n.toLocaleString('ar-EG');
+
+const cv = document.getElementById('flag'), cx = cv.getContext('2d');
+const heart = document.getElementById('heart'), msg = document.getElementById('msg');
+const hint = document.getElementById('hint'), again = document.getElementById('again');
+const dotsEl = document.getElementById('dots');
+dotsEl.innerHTML = Array.from({length:N},()=>'<i></i>').join('');
+const dots = [...dotsEl.children];
+
+// Bahrain flag: white hoist (left) with 5 triangles pointing into red
+function isWhite(c, r){
+  const x = (c + .5) / COLS, y = (r + .5) / ROWS;
+  const base = 0.25, tip = 0.40;           // serration from 25% to 40% width
+  const t = (y * 5) % 1;                     // 5 teeth
+  const edge = base + (tip - base) * (1 - Math.abs(t - .5) * 2);
+  return x < edge;
+}
+
+// fixed shuffled order so everyone sees the same flag fill
+let seed = 1971;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const order = Array.from({length:CELLS}, (_, i) => i);
+for (let i = CELLS - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+
+let total = 0;
+try { total = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) {}
+const glow = new Float32Array(CELLS);   // flash on new cells
+let W = 0, H = 0, dpr = 1;
+
+function size(){
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = cv.clientWidth; H = W * ROWS / COLS;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + 'px';
+  draw();
+}
+const ro = new ResizeObserver(size); ro.observe(cv);
+
+const lit = new Uint8Array(CELLS);
+function syncLit(){ const k = Math.min(total * PER_BEAT, CELLS); for (let i = 0; i < k; i++) lit[order[i]] = 1; }
+syncLit();
+
+function draw(){
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.clearRect(0, 0, W, H);
+  const cw = W / COLS, ch = H / ROWS, rad = Math.min(cw, ch) * .36;
+  for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+    const i = r * COLS + c, w = isWhite(c, r), g = glow[i];
+    let col;
+    if (lit[i]) col = w ? '#ffffff' : '#e0182d';
+    else col = w ? 'rgba(255,255,255,.10)' : 'rgba(224,24,45,.16)';
+    cx.fillStyle = col;
+    const s = rad * (1 + g * .9);
+    if (g > 0) { cx.shadowColor = w ? '#fff' : '#ff4d5e'; cx.shadowBlur = 12 * g; } else cx.shadowBlur = 0;
+    cx.beginPath(); cx.arc(c * cw + cw / 2, r * ch + ch / 2, s, 0, 6.2832); cx.fill();
+  }
+  cx.shadowBlur = 0;
+}
+
+let anim = 0;
+function tick(){
+  let any = false;
+  for (let i = 0; i < CELLS; i++) if (glow[i] > 0) { glow[i] = Math.max(0, glow[i] - .035); any = true; }
+  draw();
+  anim = any ? requestAnimationFrame(tick) : 0;
+}
+
+function counters(){
+  document.getElementById('total').textContent = ar(total);
+  const p = Math.min(100, Math.round(total * PER_BEAT / CELLS * 100));
+  document.getElementById('pct').textContent = ar(p) + '٪';
+}
+counters();
+
+let ac;
+function thump(){
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+    o.type = 'sine'; o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(45, t + .18);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.8, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .25);
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .3);
+  } catch (e) {}
+}
+
+let taps = [];
+function beat(){
+  if (taps.length >= N) return;
+  taps.push(performance.now());
+  thump();
+  try { navigator.vibrate && navigator.vibrate(30); } catch (e) {}
+  heart.classList.add('beat'); setTimeout(() => heart.classList.remove('beat'), 110);
+  heart.classList.remove('ring'); void heart.offsetWidth; heart.classList.add('ring');
+  dots[taps.length - 1].classList.add('on');
+
+  const from = Math.min(total * PER_BEAT, CELLS);
+  total++;
+  const to = Math.min(total * PER_BEAT, CELLS);
+  for (let k = from; k < to; k++) { lit[order[k]] = 1; glow[order[k]] = 1; }
+  if (from >= CELLS) for (let k = 0; k < 40; k++) glow[Math.floor(Math.random() * CELLS)] = 1; // full flag: sparkle
+  try { localStorage.setItem(KEY, String(total)); } catch (e) {}
+  counters();
+  if (!anim) anim = requestAnimationFrame(tick);
+
+  const left = N - taps.length;
+  if (left > 0) msg.textContent = taps.length < 3 ? 'كمل مع نبضك…' : `باقي ${ar(left)}`;
+  else finish();
+}
+
+function finish(){
+  const gaps = taps.slice(1).map((t, i) => t - taps[i]).sort((a, b) => a - b);
+  const mid = gaps[Math.floor(gaps.length / 2)];
+  const bpm = Math.round(60000 / mid);
+  const ok = bpm >= 40 && bpm <= 180;
+  msg.textContent = ok ? `قلبك يدق ${ar(bpm)} نبضة بالدقيقة… للبحرين ❤️🤍` : 'نبضك صار جزء من العلم ❤️🤍';
+  hint.textContent = 'كل نبضة منك نوّرت نقاط بالعلم. ارسل الصفحة لأهلك وربعك عشان يكملون العلم وياك.';
+  heart.disabled = true; heart.style.opacity = .55;
+  again.style.display = 'inline-block';
+}
+
+again.addEventListener('click', () => {
+  taps = []; dots.forEach(d => d.classList.remove('on'));
+  heart.disabled = false; heart.style.opacity = 1; again.style.display = 'none';
+  msg.textContent = 'اضغط القلب مع كل نبضة';
+  hint.textContent = 'حط إصبعين على رقبتك أو معصمك، واضغط القلب ١٠ مرات مع نبضك.';
+});
+heart.addEventListener('pointerdown', e => { e.preventDefault(); beat(); });
+heart.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); beat(); } });
+}
+</script>
+</body>
+</html>
