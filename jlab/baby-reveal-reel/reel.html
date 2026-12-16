@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>JLab baby reveal reel</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#f7f4ee;--bg2:#ffffff;--ink:#0a1633;--soft:#7a8196;--acc:#ff7a1a;--line:#ff7a1a;--blue:#5b9ee6;--pink:#ee7fa6}
+body.b{--bg:#0a1633;--bg2:#13234a;--ink:#ffffff;--soft:#8fa0c6;--acc:#ff7a1a;--line:#ff7a1a}
+body.c{--bg:#e9f2fc;--bg2:#fdedf3;--ink:#0a1633;--soft:#8a8ea0;--acc:#ff7a1a;--line:#ff9a4d}
+*{box-sizing:border-box;margin:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font-family:"Baloo Bhaijaan 2",sans-serif;position:relative}
+.abs{position:absolute}
+#wipe{position:absolute;inset:0;background:var(--bg2)}
+#glow{position:absolute;inset:0;background:radial-gradient(60% 40% at 50% 45%,rgba(255,122,26,.18),transparent 70%);opacity:0}
+body.b #glow{opacity:1}
+svg#path{position:absolute;inset:0;width:1080px;height:1920px}
+#kick{top:150px;left:0;right:0;text-align:center;font-size:40px;font-weight:700;color:var(--soft)}
+#ctx{top:300px;left:80px;right:80px;text-align:center;font-size:62px;font-weight:700;line-height:1.3}
+#ctx span{opacity:.22;transition:none}
+#ctx span.on{opacity:1}
+#ctx span.hl{background:linear-gradient(transparent 55%,rgba(255,122,26,.45) 55%);padding:0 6px}
+.hero{left:0;right:0;text-align:center;font-weight:800;line-height:1;white-space:nowrap}
+.pill{padding:18px 54px;border-radius:999px;font-size:84px;font-weight:800;color:#fff}
+.dot{width:26px;height:26px;border-radius:50%}
+#phone{width:600px;height:1180px;left:240px;top:560px;border-radius:80px;background:#0b0f1c;padding:22px;box-shadow:0 40px 90px rgba(10,22,51,.35)}
+#scr{width:100%;height:100%;border-radius:60px;overflow:hidden;background:#f6f1e9;position:relative;font-family:"Baloo Bhaijaan 2"}
+#scr .img{position:absolute;left:28px;right:28px;top:90px;height:560px;border-radius:40px;background-size:cover;background-position:center}
+#scr .t1{position:absolute;top:690px;left:0;right:0;text-align:center;font-size:62px;font-weight:800;color:#4a4238}
+#scr .t2{position:absolute;top:780px;left:30px;right:30px;text-align:center;font-size:36px;font-weight:700;color:#8a7e70;min-height:50px}
+#scr .btn{position:absolute;left:60px;right:60px;top:900px;height:96px;border-radius:30px;background:#4a4238;color:#fff;display:grid;place-items:center;font-size:40px;font-weight:700}
+#scr .notch{position:absolute;top:22px;left:50%;width:170px;height:42px;margin-left:-85px;border-radius:30px;background:#0b0f1c}
+#caret{display:inline-block;width:4px;height:40px;background:#ff7a1a;vertical-align:middle;margin-inline-start:4px}
+#conf{position:absolute;inset:0}
+#logo{width:360px;height:360px;left:360px;top:620px}
+#cta{left:140px;right:140px;top:1500px;height:130px;border-radius:70px;background:var(--acc);color:#0a1633;display:grid;place-items:center;font-size:54px;font-weight:800}
+#handle{left:0;right:0;top:1660px;text-align:center;font-size:44px;font-weight:700;color:var(--soft)}
+#wifi{left:0;right:0;text-align:center}
+#safe{display:none}
+</style>
+</head>
+<body class="a">
+<div id="wipe"></div><div id="glow"></div>
+<svg id="path" viewBox="0 0 1080 1920"><path id="ln" fill="none" stroke="var(--line)" stroke-width="10" stroke-linecap="round"
+ d="M 1180 250 C 700 250 200 330 160 700 C 120 1050 900 900 930 1250 C 960 1600 300 1500 220 1780 C 170 1950 700 2000 1180 1800"/>
+<circle id="lnDot" r="18" fill="var(--line)"/></svg>
+<div class="abs" id="kick">حفلة الكشف عن جنس المولود 👶</div>
+<div class="abs" id="ctx"></div>
+<div class="abs hero" id="h1"></div>
+<div class="abs hero" id="h2"></div>
+<svg class="abs" id="plane" width="140" height="140" viewBox="0 0 24 24" style="left:0;top:0"><path fill="var(--acc)" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+<div class="abs pill" id="pB" style="background:var(--blue)">ولد</div>
+<div class="abs pill" id="pG" style="background:var(--pink)">بنت</div>
+<div id="dots"></div>
+<div class="abs" id="phone"><div id="scr"><div class="notch"></div><div class="img" id="sImg"></div><div class="t1" id="sT1">ولد ولا بنت؟</div><div class="t2" id="sT2"></div><div class="btn" id="sBtn">ادخل</div></div></div>
+<canvas id="conf" width="1080" height="1920"></canvas>
+<svg class="abs" id="logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#14233f"/><circle cx="50" cy="50" r="40" fill="none" stroke="#ff7a1a" stroke-width="3" stroke-dasharray="4 3.5"/><text x="44" y="60" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="26" fill="#fff">JLab</text><path d="M67 40 L82 50 L67 60 Z" fill="#ff7a1a"/></svg>
+<div class="abs" id="cta">اطلبيها من الرابط بالبايو</div>
+<div class="abs" id="handle" dir="ltr">@jlab.bh</div>
+
+<script>
+const qs = new URLSearchParams(location.search);
+document.body.className = qs.get('theme') || 'a';
+const $ = id => document.getElementById(id);
+const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const pr = (t, a, d) => cl((t - a) / d);                       // progress
+const eo = x => 1 - Math.pow(1 - x, 3);                         // easeOutCubic
+const ei = x => x * x * x;
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c = 1.9, d = c + 1; return 1 + d * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const elas = x => x === 0 || x === 1 ? x : Math.pow(2, -10 * x) * Math.sin((x * 10 - .75) * (2 * Math.PI / 3)) + 1;
+const lerp = (a, b, k) => a + (b - a) * k;
+
+// lines: start, end, text words, highlighted word index, word times (relative fractions)
+const L = [
+  {s:.30, e:3.36, w:['صديقاتج','بعيد…','وخواتج','مسافرين'], h:[1,3]},
+  {s:3.55, e:6.13, w:['بس','الكل','يبي','يعرف:','ولد','ولا','بنت؟'], h:[3]},
+  {s:6.30, e:9.13, w:['الحين','يتجمعون','وياج…','من','أي','مكان'], h:[1]},
+  {s:9.30, e:11.93, w:['جندر','ريفيل','أونلاين…','رابط','واحد','للكل'], h:[2,5]},
+  {s:12.10, e:13.06, w:['باسم','عائلتكم'], h:[1]},
+  {s:13.25, e:16.59, w:['ألوانكم،','صوركم…','كل','شي','على','كيفكم'], h:[5]},
+  {s:16.80, e:19.33, w:['ولحظة','الكشف…','تنفجر','فرحة!'], h:[2]},
+  {s:19.55, e:21.77, w:['من','JLab…','خلي','فرحتج','توصل'], h:[4]}
+];
+// word time: proportional to character offset (+ small lead for pauses)
+L.forEach(l => { const tot = l.w.join(' ').length; let c = 0; l.t = l.w.map(w => { const t = l.s + (c / tot) * (l.e - l.s) * .96; c += w.length + 1; return t; }); });
+const wt = (li, wi) => L[li].t[wi];
+
+// dots for gather-heart
+const N = 46, dots = [];
+for (let i = 0; i < N; i++) {
+  const a = i / N * Math.PI * 2, s = 15;
+  const hx = 16 * Math.pow(Math.sin(a), 3), hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
+  const r = (Math.sin(i * 12.9898) * 43758.5453) % 1, r2 = (Math.sin(i * 78.233) * 12345.678) % 1;
+  const ang = Math.abs(r) * Math.PI * 2;
+  dots.push({fx: 540 + Math.cos(ang) * 900, fy: 980 + Math.sin(ang) * 1100, tx: 540 + hx * s * 1.55, ty: 900 + hy * s * 1.55, c: i % 3 === 0 ? 'var(--blue)' : i % 3 === 1 ? 'var(--pink)' : 'var(--acc)', d: Math.abs(r2) * .45});
+  const el = document.createElement('div'); el.className = 'abs dot'; el.style.background = dots[i].c; $('dots').appendChild(el); dots[i].el = el;
+}
+
+// confetti (deterministic)
+const CF = []; for (let i = 0; i < 220; i++) { const r = k => Math.abs((Math.sin(i * k) * 43758.5453) % 1); CF.push({a: r(3.1) * Math.PI * 2, v: 900 + r(5.7) * 1500, s: 14 + r(7.3) * 18, rot: r(9.1) * 10, c: ['#5b9ee6','#ee7fa6','#ff7a1a','#ffffff','#9cc3ec','#f2b3c8'][i % 6]}); }
+
+let ctxLine = -1;
+function setCtx(li){
+  if (ctxLine === li) return; ctxLine = li;
+  $('ctx').innerHTML = li < 0 ? '' : L[li].w.map((w, i) => `<span data-i="${i}" class="${L[li].h.includes(i) ? 'hl' : ''}">${w}</span>`).join(' ');
+}
+
+const PH = $('phone'), SCR = $('scr'), SI = $('sImg');
+const pal = [['#f6f1e9','#4a4238','neutral.jpg'],['#e8f4ef','#2f5d4c','neutral.jpg'],['#efe9fb','#4b3d7a','girl.jpg'],['#fdf0e6','#7a4a2a','boy.jpg'],['#f6f1e9','#4a4238','neutral.jpg']];
+
+function hero(el, txt, size, y, color){ el.textContent = txt; el.style.fontSize = size + 'px'; el.style.top = y + 'px'; el.style.color = color || 'var(--ink)'; }
+function hide(...ids){ ids.forEach(i => $(i).style.opacity = 0); }
+
+function render(t){
+  // which line is active for context words
+  let li = -1; for (let i = 0; i < L.length; i++) if (t >= L[i].s - .25) li = i;
+  if (li === 7) li = -1;
+  setCtx(li);
+  if (li >= 0) document.querySelectorAll('#ctx span').forEach(s => s.classList.toggle('on', t >= L[li].t[+s.dataset.i] - .05));
+  $('ctx').style.opacity = li >= 0 ? 1 : 0;
+  $('ctx').style.top = (li >= 3 && li <= 6 ? 150 : 300) + 'px';
+  $('ctx').style.fontSize = (li >= 3 && li <= 6 ? 54 : 62) + 'px';
+  $('kick').style.opacity = t < 3.4 ? 1 - pr(t, 3.0, .4) : 0;
+
+  // continuous line drawing through the whole reel
+  const ln = $('ln'), len = ln.getTotalLength(), k = eio(pr(t, 0, 22.5));
+  ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len * (1 - k);
+  const pt = ln.getPointAtLength(len * k); $('lnDot').setAttribute('cx', pt.x); $('lnDot').setAttribute('cy', pt.y);
+  ln.style.opacity = t > 9.1 && t < 19.4 ? .25 : 1; $('lnDot').style.opacity = ln.style.opacity;
+
+  // scene wipes: circle opening behind each new scene
+  const cuts = [3.45, 6.2, 9.2, 16.7, 19.45]; let w = 0, wp = 1;
+  for (const c of cuts) if (t >= c) { w++; wp = eo(pr(t, c, .5)); }
+  const wipe = $('wipe'); wipe.style.clipPath = `circle(${wp * 140}% at 50% 50%)`; wipe.style.background = w % 2 ? 'var(--bg2)' : 'var(--bg)';
+  document.body.style.background = w % 2 ? 'var(--bg)' : 'var(--bg2)';
+  if (w === 0) document.body.style.background = 'var(--bg)', wipe.style.background = 'var(--bg)';
+
+  const H1 = $('h1'), H2 = $('h2'); H1.style.transform = H2.style.transform = ''; H1.style.filter = H2.style.filter = ''; H1.style.opacity = H2.style.opacity = 0;
+  hide('plane', 'pB', 'pG', 'phone', 'logo', 'cta', 'handle');
+  dots.forEach(d => d.el.style.opacity = 0);
+  const cx = $('conf').getContext('2d'); cx.clearRect(0, 0, 1080, 1920);
+
+  // S0 بعيد / مسافرين
+  if (t < 3.45) {
+    const tb = wt(0, 1), tm = wt(0, 3);
+    const kb = eo(pr(t, tb, .55));
+    hero(H1, 'بعيد', 230, 820); H1.style.opacity = lerp(1, .35, kb) * (t < 2.2 ? 1 : 1 - pr(t, 2.2, .3));
+    H1.style.transform = `translateX(${-kb * 330}px) scale(${lerp(1, .38, kb)})`; H1.style.filter = `blur(${kb * 3}px)`;
+    if (t > 2.0) {
+      const kin = back(pr(t, 2.0, .35)), kf = ei(pr(t, tm, .55));
+      hero(H2, 'مسافرين', 190, 1080); H2.style.opacity = cl(kin * 1.5) * (1 - pr(t, tm + .4, .2));
+      H2.style.transform = `translate(${-kf * 620}px, ${-kf * 900}px) rotate(${-kf * 18}deg) scale(${lerp(.6, 1, kin) * lerp(1, .6, kf)})`;
+      const pl = $('plane'); pl.style.opacity = t > tm - .05 && t < tm + .6 ? 1 : 0;
+      pl.style.transform = `translate(${160 - kf * 640}px, ${980 - kf * 900}px) rotate(-60deg)`;
+    }
+  }
+  // S1 يعرف -> ولد / بنت
+  else if (t < 6.2) {
+    const ty = wt(1, 3), kq = elas(pr(t, ty - .1, .6));
+    hero(H1, 'يعرف؟', 210, 780); H1.style.opacity = cl(pr(t, 3.5, .2)) * (1 - pr(t, 5.9, .3) * .7);
+    H1.style.transform = `scale(${lerp(.7, 1, kq)}) rotate(${Math.sin(pr(t, ty, .6) * Math.PI * 3) * 4 * (1 - pr(t, ty, .6))}deg)`;
+    const kB = back(pr(t, wt(1, 4) - .05, .45)), kG = back(pr(t, wt(1, 6) - .05, .45));
+    const pB = $('pB'), pG = $('pG');
+    pB.style.opacity = cl(kB * 2); pB.style.left = lerp(400, 620, kB) + 'px'; pB.style.top = '1180px'; pB.style.transform = `scale(${lerp(.4, 1, kB)}) rotate(${4 * kB}deg)`;
+    pG.style.opacity = cl(kG * 2); pG.style.left = lerp(400, 170, kG) + 'px'; pG.style.top = '1180px'; pG.style.transform = `scale(${lerp(.4, 1, kG)}) rotate(${-4 * kG}deg)`;
+  }
+  // S2 يتجمعون -> heart of dots
+  else if (t < 9.2) {
+    const tg = wt(2, 1);
+    dots.forEach(d => { const k = eio(pr(t, tg - .1 + d.d, .6)); d.el.style.opacity = 1; d.el.style.left = lerp(d.fx, d.tx, k) - 13 + 'px'; d.el.style.top = lerp(d.fy, d.ty, k) - 13 + 'px'; d.el.style.transform = `scale(${1 + Math.sin(pr(t, tg + 1.2, 2) * Math.PI * 4) * .15})`; });
+    const kh = back(pr(t, tg, .5));
+    hero(H1, 'يتجمعون', 170, 1300); H1.style.opacity = cl(kh * 2); H1.style.transform = `scale(${lerp(.6, 1, kh)})`;
+    hero(H2, 'من أي مكان 📍', 72, 1500, 'var(--soft)'); H2.style.opacity = cl(pr(t, wt(2, 3), .3));
+  }
+  // S3-S6 phone scenes
+  else if (t < 19.45) {
+    const P = $('phone'); P.style.opacity = 1;
+    const kin = back(pr(t, 9.2, .55)), kout = ei(pr(t, 19.0, .45));
+    P.style.transform = `translateY(${(1 - kin) * 1300 + kout * 1500}px) rotate(${(1 - kin) * 8}deg)`;
+    let bg = '#f6f1e9', ink = '#4a4238', img = 'neutral.jpg', t2 = '', btn = 'ادخل';
+    // S3 أونلاين: link + guests
+    if (t < 12.05) {
+      const ko = elas(pr(t, wt(3, 2) - .05, .6));
+      hero(H1, 'أونلاين 🔗', 120, 360, 'var(--acc)'); H1.style.opacity = cl(ko * 2); H1.style.transform = `scale(${lerp(.5, 1, ko)})`;
+      const kc = pr(t, wt(3, 5) - .1, .9);
+      hero(H2, '+' + Math.round(eo(kc) * 300) + ' ضيف', 96, 1770, 'var(--ink)'); H2.style.opacity = cl(kc * 4);
+      t2 = 'حياكم في حفلة الإفصاح';
+    }
+    // S4 باسم عائلتكم: typing
+    else if (t < 13.2) {
+      const full = 'عائلة محمد ونورة', n = Math.floor(cl(pr(t, 12.2, .75)) * full.length);
+      t2 = full.slice(0, n) + '|';
+      hero(H1, 'باسم عائلتكم', 120, 360); H1.style.opacity = cl(pr(t, 12.05, .2));
+      hero(H2, '(أسماء نموذج)', 44, 1790, 'var(--soft)'); H2.style.opacity = .9;
+    }
+    // S5 على كيفكم: palette cycles
+    else if (t < 16.7) {
+      const i = Math.min(4, Math.floor(pr(t, 13.4, 2.6) * 5)); [bg, ink, img] = pal[i];
+      t2 = 'عائلة محمد ونورة';
+      const kk = back(pr(t, wt(5, 5) - .1, .5));
+      hero(H1, 'على كيفكم ✨', 130, 360); H1.style.opacity = cl(pr(t, 13.3, .2));
+      H1.style.transform = `rotate(${Math.sin(pr(t, wt(5, 5), .8) * Math.PI * 4) * 5 * (1 - pr(t, wt(5, 5), .8))}deg) scale(${lerp(.85, 1, kk)})`;
+      P.style.transform += ` rotate(${Math.sin((t - 13.4) * 6) * 1.2}deg)`;
+    }
+    // S6 تنفجر: reveal + confetti
+    else {
+      const tx = wt(6, 2), kx = pr(t, tx, 1.4);
+      if (t >= tx) { bg = '#e6f0fb'; ink = '#21416b'; img = 'boy.jpg'; t2 = 'إنه ولد! 💙'; btn = 'شارك الفرحة'; }
+      else { t2 = 'نفتح الصندوق…'; btn = '٣ … ٢ … ١'; }
+      const kp = pr(t, tx - .05, .45), punch = t < tx ? 1 : 1 + Math.sin(kp * Math.PI) * .35;
+      hero(H1, 'تنفجر 💥', 150, 340, t >= tx ? 'var(--acc)' : 'var(--ink)'); H1.style.opacity = cl(pr(t, 16.8, .2));
+      H1.style.transform = `scale(${punch}) rotate(${t >= tx ? Math.sin(kp * 30) * 3 * (1 - kp) : 0}deg)`;
+      P.style.transform += ` scale(${t >= tx ? 1 + Math.sin(kp * Math.PI) * .04 : 1})`;
+      if (t >= tx) CF.forEach(c => { const tt = (t - tx); const x = 540 + Math.cos(c.a) * c.v * tt * .8, y = 900 + Math.sin(c.a) * c.v * tt * .8 + 1400 * tt * tt; if (y < 2000) { cx.save(); cx.translate(x, y); cx.rotate(c.rot + tt * 8); cx.fillStyle = c.c; cx.globalAlpha = 1 - cl(tt / 2.4); cx.fillRect(-c.s / 2, -c.s / 4, c.s, c.s / 2); cx.restore(); } });
+    }
+    SCR.style.background = bg; $('sT1').style.color = ink; $('sT2').style.color = ink; $('sBtn').style.background = ink; $('sBtn').textContent = btn;
+    SI.style.backgroundImage = `url(${img})`; $('sT2').textContent = t2;
+    $('sT1').textContent = t2.startsWith('إنه') ? '' : 'ولد ولا بنت؟';
+    if (t2.startsWith('إنه')) { $('sT2').style.fontSize = '64px'; $('sT2').style.top = '700px'; } else { $('sT2').style.fontSize = '36px'; $('sT2').style.top = '780px'; }
+  }
+  // S7 JLab + توصل
+  else {
+    const kl = back(pr(t, 19.5, .55));
+    const L0 = $('logo'); L0.style.opacity = cl(kl * 2); L0.style.transform = `scale(${lerp(.3, 1, kl)}) rotate(${(1 - kl) * -90}deg)`; L0.style.top = '420px';
+    hero(H1, 'خلي فرحتج', 120, 900); H1.style.opacity = cl(pr(t, wt(7, 2) - .1, .3));
+    const kt = eo(pr(t, wt(7, 4) - .15, .55));
+    hero(H2, 'توصل ←', 190, 1080, 'var(--acc)'); H2.style.opacity = cl(kt * 3);
+    H2.style.transform = `translateX(${(1 - kt) * 700}px)`;
+    const kc = back(pr(t, 21.6, .5)); $('cta').style.opacity = cl(kc * 2); $('cta').style.transform = `scale(${lerp(.6, 1, kc)})`;
+    $('handle').style.opacity = cl(pr(t, 21.9, .3));
+  }
+}
+window.render = render;
+window.ready = document.fonts.ready.then(() => Promise.all(['neutral.jpg','boy.jpg','girl.jpg'].map(s => new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = s; }))));
+render(+(qs.get('t') || 1.4));
+</script>
+</body>
+</html>
