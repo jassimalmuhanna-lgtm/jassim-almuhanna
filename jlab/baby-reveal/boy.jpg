@@ -1,0 +1,1 @@
+{"status":402,"success":false,"error":{"code":"FREE_LIMIT","message":"Free limit reached: 1 image every 45 seconds per network. Retry after 32s, or get unlimited images with a Pollinations API key at https://enter.pollinations.ai/?ref=image","timestamp":"2026-12-16T06:46:34.624Z","fixUrl":"https://enter.pollinations.ai/?ref=image"}}

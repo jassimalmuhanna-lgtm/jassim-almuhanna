@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ولد ولا بنت؟</title>
+<meta name="claude:search" content="صفحة حفلة كشف جنس المولود: تدخل بكلمة سر، تكتب اسمك، تتوقع ولد ولا بنت، وبعدها عد تنازلي ودائرة تحميل ثم الإفصاح، والصفحة كلها تنقلب أزرق أو وردي مع بالونات وكونفيتي. ألوان هادية كريمي ومريمية في البداية، وبطاقة مشاركة للواتساب والستوري.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=Readex+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f6f1e9;--ink:#4a4238;--soft:#8a7e70;--acc:#9aab92;--acc2:#e7ddcd;--card:#fffdf9;--glow:rgba(154,171,146,.35)}
+body.boy{--bg:#e6f0fb;--ink:#21416b;--soft:#5d7898;--acc:#4f8fd8;--acc2:#cfe2f7;--card:#f7fbff;--glow:rgba(79,143,216,.35)}
+body.girl{--bg:#fdecf1;--ink:#6b2443;--soft:#9b5f78;--acc:#e0729a;--acc2:#f8d4e0;--card:#fff8fa;--glow:rgba(224,114,154,.35)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Readex Pro",system-ui,sans-serif;overflow-x:clip;transition:background .9s,color .9s;-webkit-tap-highlight-color:transparent}
+.scr{min-height:100svh;display:none;flex-direction:column;justify-content:center;padding:28px 20px 90px;max-width:480px;margin:0 auto;position:relative;z-index:2}
+.scr.on{display:flex;animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.hero{border-radius:28px;overflow:hidden;aspect-ratio:4/5;max-height:48svh;margin-bottom:22px;box-shadow:0 20px 50px var(--glow);background:var(--acc2)}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+h1{font:700 clamp(40px,11vw,56px)/1.1 "El Messiri",serif;margin:0 0 6px;text-align:center}
+h2{font:700 clamp(28px,8vw,36px)/1.15 "El Messiri",serif;margin:0 0 8px;text-align:center}
+p{margin:0 0 20px;color:var(--soft);text-align:center}
+input{font:400 18px "Readex Pro",sans-serif;width:100%;min-height:56px;border-radius:16px;border:1.5px solid var(--acc2);background:var(--card);color:var(--ink);padding:0 18px;text-align:center;margin-bottom:12px}
+input:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 4px var(--glow)}
+button{font:600 18px "Readex Pro",sans-serif;cursor:pointer;border:0;border-radius:16px;min-height:56px;width:100%}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.go{background:var(--ink);color:var(--bg)}
+.err{color:#b4544f;font-size:15px;min-height:1.4em;text-align:center;margin:0 0 6px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.pick button{background:var(--card);color:var(--ink);border:2px solid var(--acc2);min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:22px;transition:transform .15s}
+.pick button span{width:54px;height:54px;border-radius:50%;display:block}
+.pick .b span{background:#9cc3ec}.pick .g span{background:#f2b3c8}
+.pick button.sel{transform:scale(1.04)}
+.pick .b.sel{border-color:#4f8fd8;box-shadow:0 10px 30px rgba(79,143,216,.3)}
+.pick .g.sel{border-color:#e0729a;box-shadow:0 10px 30px rgba(224,114,154,.3)}
+.stamp{font-size:14px;color:var(--soft);text-align:center;margin:0 0 14px}
+#count{font:700 min(48vw,220px)/1 "El Messiri",serif;text-align:center;color:var(--acc)}
+#count.pop{animation:pop .9s ease}
+@keyframes pop{0%{transform:scale(.4);opacity:0}30%{transform:scale(1.1);opacity:1}100%{transform:scale(1);opacity:.9}}
+.ring{width:200px;height:200px;margin:0 auto 18px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .bgc{stroke:var(--acc2)}.ring .fg{stroke:var(--acc);stroke-linecap:round;stroke-dasharray:565;stroke-dashoffset:565}
+.ring .pct{position:absolute;inset:0;display:grid;place-items:center;font:700 40px "El Messiri",serif}
+#big{font:700 clamp(52px,15vw,80px)/1.05 "El Messiri",serif;text-align:center;margin:4px 0 6px}
+.verdict{font-size:19px;text-align:center;color:var(--ink);margin:0 0 18px}
+#shareImg{display:none;width:58%;margin:0 auto 10px;border-radius:16px;box-shadow:0 14px 40px var(--glow)}
+.hint{font-size:14px;margin:0 0 12px}
+.share{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.share a,.share button{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;font:600 16px "Readex Pro",sans-serif;text-decoration:none;background:var(--card);color:var(--ink);border:1.5px solid var(--acc2)}
+.share .wa{background:#25d366;color:#fff;border:0}
+.share .full{grid-column:1/-1;background:var(--ink);color:var(--bg);border:0}
+.ghost{background:transparent;color:var(--soft);font-size:15px;min-height:44px}
+.brand{position:fixed;inset:auto 0 14px 0;display:flex;justify-content:center;align-items:center;gap:8px;font-size:13px;color:var(--soft);z-index:3;pointer-events:none}
+.brand svg{width:34px;height:34px}
+.demo{font-size:12px;color:var(--soft);text-align:center;margin-top:10px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:1}
+.bal{position:fixed;bottom:-140px;width:60px;height:76px;border-radius:50% 50% 48% 48%;z-index:1;pointer-events:none;animation:rise linear forwards}
+.bal::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:60px;background:rgba(0,0,0,.18)}
+@keyframes rise{to{transform:translate(var(--dx),-130vh) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.scr.on,#count.pop{animation:none}.bal{display:none}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+
+<section class="scr on" id="s-pass">
+  <div class="hero"><img src="neutral.jpg" alt="بالونات وجزمة بيبي بألوان هادية"></div>
+  <h1>ولد ولا بنت؟</h1>
+  <p>حياكم في حفلة الإفصاح. اكتب كلمة السر اللي وصلتك بالدعوة.</p>
+  <form id="f-pass"><input id="pass" type="password" inputmode="numeric" autocomplete="off" placeholder="كلمة السر" aria-label="كلمة السر"><div class="err" id="perr"></div><button class="go">ادخل</button></form>
+  <div class="demo">نموذج تجريبي · كلمة السر 2026</div>
+</section>
+
+<section class="scr" id="s-name">
+  <h2>نورتنا 🤍</h2>
+  <p>وش اسمك؟ عشان نحفظ توقعك باسمك.</p>
+  <form id="f-name"><input id="name" maxlength="24" autocomplete="name" placeholder="اسمك" aria-label="اسمك"><div class="err" id="nerr"></div><button class="go">التالي</button></form>
+</section>
+
+<section class="scr" id="s-guess">
+  <h2 id="hi"></h2>
+  <p>قلبك وش يقول؟</p>
+  <div class="pick"><button class="b" data-g="boy"><span></span>ولد</button><button class="g" data-g="girl"><span></span>بنت</button></div>
+  <div class="stamp" id="stamp"></div>
+  <div class="err" id="gerr"></div>
+  <button class="go" id="lock">ثبّت توقعي</button>
+</section>
+
+<section class="scr" id="s-count"><p>استعدوا…</p><div id="count">٥</div></section>
+
+<section class="scr" id="s-load">
+  <div class="ring"><svg viewBox="0 0 200 200"><circle class="bgc" cx="100" cy="100" r="90"/><circle class="fg" id="arc" cx="100" cy="100" r="90"/></svg><div class="pct" id="pct">٠٪</div></div>
+  <p>نفتح الصندوق…</p>
+</section>
+
+<section class="scr" id="s-reveal">
+  <div class="hero"><img id="rimg" alt=""></div>
+  <div id="big"></div>
+  <div class="verdict" id="verdict"></div>
+  <img id="shareImg" alt="بطاقة المشاركة">
+  <p class="hint" id="hint" style="display:none">اضغط مطوّل على البطاقة واحفظها، وانشرها بالستوري أو السناب 📲</p>
+  <div class="share">
+    <a class="wa" id="wa" target="_blank" rel="noopener">واتساب</a>
+    <button id="copy">نسخ الرابط</button>
+    <button class="full" id="card">بطاقة للستوري والسناب</button>
+  </div>
+  <button class="ghost" id="again">جرّب من جديد</button>
+</section>
+
+<div class="brand"><svg viewBox="0 0 100 100" aria-hidden="true" id="logo"><circle cx="50" cy="50" r="48" fill="#14233f"/><circle cx="50" cy="50" r="40" fill="none" stroke="#f28a1e" stroke-width="3" stroke-dasharray="4 3.5"/><text x="44" y="60" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="26" fill="#fff">JLab</text><path d="M67 40 L82 50 L67 60 Z" fill="#f28a1e"/></svg><span>صُنع بواسطة JLab</span></div>
+
+<script>
+{
+const PASS = '2026';
+const $ = id => document.getElementById(id);
+const ar = n => n.toLocaleString('ar-EG');
+let name = '', guess = '', when = '', result = '';
+const T = {boy:{w:'ولد',big:'إنه ولد! 💙'}, girl:{w:'بنت',big:'إنها بنت! 💗'}};
+
+function show(id){ document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); scrollTo(0,0); }
+
+$('f-pass').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('pass').value.trim() === PASS) { $('perr').textContent = ''; show('s-name'); setTimeout(() => $('name').focus(), 300); }
+  else { $('perr').textContent = 'كلمة السر غلط، تأكد من الدعوة'; }
+});
+$('f-name').addEventListener('submit', e => {
+  e.preventDefault();
+  name = $('name').value.trim();
+  if (!name) { $('nerr').textContent = 'اكتب اسمك أول'; return; }
+  $('nerr').textContent = '';
+  $('hi').textContent = `هلا ${name}`;
+  show('s-guess');
+});
+document.querySelector('.pick').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  guess = b.dataset.g;
+  document.querySelectorAll('.pick button').forEach(x => x.classList.toggle('sel', x === b));
+  when = new Date().toLocaleTimeString('ar', {hour:'numeric', minute:'2-digit'});
+  $('stamp').textContent = `توقعك: ${T[guess].w} · الساعة ${when}`;
+  $('gerr').textContent = '';
+});
+$('lock').addEventListener('click', () => {
+  if (!guess) { $('gerr').textContent = 'اختار ولد أو بنت'; return; }
+  countdown();
+});
+
+function countdown(){
+  show('s-count');
+  let n = 5; const el = $('count');
+  const step = () => {
+    el.textContent = ar(n); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    if (n-- > 1) setTimeout(step, 1000); else setTimeout(load, 1000);
+  };
+  step();
+}
+function load(){
+  show('s-load');
+  const arc = $('arc'), pct = $('pct'), t0 = performance.now(), D = 3000;
+  const f = now => {
+    const k = Math.min(1, (now - t0) / D);
+    arc.style.strokeDashoffset = 565 * (1 - k);
+    pct.textContent = ar(Math.round(k * 100)) + '٪';
+    if (k < 1) requestAnimationFrame(f); else setTimeout(reveal, 250);
+  };
+  requestAnimationFrame(f);
+}
+function reveal(){
+  result = Math.random() < .5 ? 'boy' : 'girl';
+  document.body.classList.remove('boy', 'girl'); document.body.classList.add(result);
+  $('rimg').src = result + '.jpg'; $('rimg').alt = result === 'boy' ? 'بالونات زرقا' : 'بالونات وردية';
+  $('big').textContent = T[result].big;
+  $('verdict').textContent = guess === result ? `مبروك ${name}! توقعك صح 🎉` : `${name}، توقعت ${T[guess].w}… المرة الجاية 😄`;
+  const msg = `${T[result].big}\nأنا ${name} توقعت ${T[guess].w} الساعة ${when}${guess === result ? ' وطلع توقعي صح 🎉' : ''}\nتوقع أنت 👇\n${location.href.split('#')[0]}`;
+  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  $('shareImg').style.display = 'none'; $('hint').style.display = 'none';
+  show('s-reveal');
+  party();
+}
+
+// confetti + balloons
+const fx = $('fx'), cx = fx.getContext('2d'); let parts = [], raf = 0;
+function party(){
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cols = result === 'boy' ? ['#4f8fd8','#9cc3ec','#ffffff','#cfe2f7','#2f6db5'] : ['#e0729a','#f2b3c8','#ffffff','#f8d4e0','#c24b78'];
+  fx.width = innerWidth; fx.height = innerHeight;
+  for (let i = 0; i < 160; i++) parts.push({x: Math.random() * fx.width, y: -20 - Math.random() * fx.height, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, s: 5 + Math.random() * 7, r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: cols[i % cols.length]});
+  if (!raf) raf = requestAnimationFrame(drawFx);
+  for (let i = 0; i < 14; i++) setTimeout(() => {
+    const b = document.createElement('div'); b.className = 'bal';
+    b.style.left = (Math.random() * 92) + 'vw'; b.style.background = cols[i % 2 ? 0 : 1];
+    b.style.setProperty('--dx', ((Math.random() - .5) * 120) + 'px'); b.style.setProperty('--r', ((Math.random() - .5) * 30) + 'deg');
+    b.style.animationDuration = (5 + Math.random() * 4) + 's';
+    document.body.appendChild(b); setTimeout(() => b.remove(), 10000);
+  }, i * 260);
+}
+function drawFx(){
+  cx.clearRect(0, 0, fx.width, fx.height);
+  parts = parts.filter(p => p.y < fx.height + 30);
+  for (const p of parts) { p.x += p.vx; p.y += p.vy; p.r += p.vr; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); }
+  raf = parts.length ? requestAnimationFrame(drawFx) : 0;
+}
+
+// share card 1080x1920
+const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+async function makeCard(){
+  try { await Promise.all([document.fonts.load('700 120px "El Messiri"'), document.fonts.load('400 50px "Readex Pro"')]); } catch (e) {}
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1920; const x = c.getContext('2d');
+  const boy = result === 'boy', main = boy ? '#21416b' : '#6b2443', bg = boy ? '#e6f0fb' : '#fdecf1', acc = boy ? '#4f8fd8' : '#e0729a';
+  x.fillStyle = bg; x.fillRect(0, 0, 1080, 1920);
+  const ph = await img(result + '.jpg');
+  if (ph) { x.save(); x.beginPath(); x.roundRect(70, 90, 940, 1120, 60); x.clip(); const s = Math.max(940 / ph.width, 1120 / ph.height); x.drawImage(ph, 70 + (940 - ph.width * s) / 2, 90 + (1120 - ph.height * s) / 2, ph.width * s, ph.height * s); x.restore(); }
+  x.direction = 'rtl'; x.textAlign = 'center';
+  x.fillStyle = main; x.font = '700 150px "El Messiri"'; x.fillText(T[result].big, 540, 1420);
+  x.font = '400 50px "Readex Pro"'; x.fillStyle = main;
+  x.fillText(`${name} توقع ${T[guess].w} · الساعة ${when}`, 540, 1530);
+  x.fillStyle = acc; x.font = '600 54px "Readex Pro"';
+  x.fillText(guess === result ? 'وطلع توقعه صح 🎉' : 'والمرة الجاية يصيب 😄', 540, 1615);
+  const svg = new XMLSerializer().serializeToString($('logo'));
+  const lg = await img('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg', '<svg width="200" height="200"')));
+  if (lg) x.drawImage(lg, 490, 1700, 100, 100);
+  x.fillStyle = main; x.globalAlpha = .7; x.font = '400 34px "Readex Pro"'; x.fillText('صُنع بواسطة JLab', 540, 1850); x.globalAlpha = 1;
+  return c;
+}
+$('card').addEventListener('click', async () => {
+  const b = $('card'); b.disabled = true; b.textContent = 'لحظة…';
+  const c = await makeCard();
+  $('shareImg').src = c.toDataURL('image/png'); $('shareImg').style.display = 'block'; $('hint').style.display = 'block';
+  b.disabled = false; b.textContent = 'بطاقة للستوري والسناب';
+  $('shareImg').scrollIntoView({behavior: 'smooth', block: 'center'});
+  try {
+    const dl = window.claude && await window.claude.use('downloads');
+    if (dl) { const blob = await new Promise(r => c.toBlob(r, 'image/png')); await dl.save({filename: 'baby-reveal.png', data: blob}); }
+  } catch (e) {}
+});
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(location.href.split('#')[0]); $('copy').textContent = 'انتسخ ✓'; }
+  catch (e) { $('copy').textContent = 'انسخه من فوق'; }
+  setTimeout(() => $('copy').textContent = 'نسخ الرابط', 2000);
+});
+$('again').addEventListener('click', () => {
+  document.body.classList.remove('boy', 'girl'); guess = ''; parts = [];
+  document.querySelectorAll('.pick button').forEach(x => x.classList.remove('sel')); $('stamp').textContent = '';
+  show('s-guess');
+});
+}
+</script>
+</body>
+</html>
