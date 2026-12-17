@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Lalezar;src:url(assets/lalezar-arabic-400-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:900;src:url(assets/cairo-arabic-900-normal.woff2);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Cairo;font-weight:900;src:url(assets/cairo-latin-900-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;font-family:Lalezar,Cairo;color:#fff;position:relative}
+.ch{position:absolute;bottom:0}
+.lbl{position:absolute;top:40px;left:40px;font:900 40px Cairo;background:#fff;color:#0A1633;padding:6px 26px;border-radius:40px;direction:ltr}
+/* A: studio */
+.A{background:radial-gradient(circle at 50% 62%,#FF7A1A 0,#7a3a14 22%,#0A1633 52%)}
+.A .bub{position:absolute;top:300px;right:90px;width:900px;background:#fff;color:#0A1633;border-radius:60px;padding:50px 60px;font-size:90px;line-height:1.25;text-align:center;box-shadow:0 20px 0 #FF7A1A}
+.A .bub b{color:#FF7A1A}
+.A .bub:after{content:'';position:absolute;bottom:-60px;right:220px;border:40px solid transparent;border-top:60px solid #fff}
+.A .floor{position:absolute;bottom:0;width:100%;height:260px;background:linear-gradient(transparent,#050b1d)}
+/* B: trending captions */
+.B{background:#0A1633}
+.B .card{position:absolute;top:110px;left:60px;right:60px;height:900px;border-radius:50px;background:linear-gradient(160deg,#16275a,#0A1633);border:6px solid #FF7A1A;overflow:hidden}
+.B .card .ph{position:absolute;inset:60px;border-radius:30px;background:repeating-linear-gradient(45deg,#1d3270 0 30px,#18295e 30px 60px);display:flex;align-items:center;justify-content:center;font-size:80px;color:#9fb0dd}
+.B .tag{position:absolute;top:90px;right:110px;background:#FF7A1A;color:#0A1633;font:900 44px Cairo;padding:6px 26px;border-radius:14px}
+.B .cap{position:absolute;top:1060px;width:100%;text-align:center}
+.B .cap span{display:inline-block;background:#fff;color:#0A1633;font-size:92px;padding:6px 40px;border-radius:24px;box-shadow:0 10px 0 #FF7A1A}
+.B .bottom{position:absolute;bottom:0;width:100%;height:760px;background:radial-gradient(ellipse at 50% 100%,#FF7A1A55,transparent 60%)}
+/* C: pop/comic */
+.C{background:#FF7A1A}
+.C .rays{position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 50%,#ff8b36 0 10deg,#FF7A1A 10deg 20deg)}
+.C .dots{position:absolute;inset:0;background-image:radial-gradient(#0A163322 3px,transparent 4px);background-size:28px 28px}
+.C .big{position:absolute;top:220px;width:100%;text-align:center;font-size:150px;line-height:1.1;color:#fff;-webkit-text-stroke:14px #0A1633;paint-order:stroke fill;text-shadow:12px 14px 0 #0A1633;transform:rotate(-4deg)}
+.C .big b{color:#FFE14D}
+.C .bub{position:absolute;top:760px;left:90px;background:#0A1633;color:#fff;font-size:64px;padding:24px 44px;border-radius:30px;border:6px solid #fff;transform:rotate(3deg)}
+.C .ground{position:absolute;bottom:0;width:100%;height:330px;background:#0A1633;clip-path:polygon(0 30%,100% 0,100% 100%,0 100%)}
+.wm{position:absolute;bottom:40px;left:0;right:0;text-align:center;font:900 40px Cairo;direction:ltr;opacity:.9}
+</style></head><body>
+<script>
+const L=new URLSearchParams(location.search).get('look')||'A';
+document.body.className=L;
+const H={
+A:`<div class="lbl">A · استوديو</div>
+<div class="bub">مشروعك من البيت…<br>وإعلانه بعد<br><b>شكله من البيت؟</b> 😅</div>
+<div class="floor"></div>
+<img class="ch" src="assets/msj1.png" style="height:1080px;right:40px">
+<img class="ch" src="assets/mrj4.png" style="height:1060px;left:30px;opacity:.95">
+<div class="wm">@jlab.bh</div>`,
+B:`<div class="lbl">B · ترند</div>
+<div class="card"><div class="ph">📷 صورة منتج</div><div class="tag">قبل</div></div>
+<div class="cap"><span>وإعلانه بعد شكله من البيت؟</span></div>
+<div class="bottom"></div>
+<img class="ch" src="assets/msj2.png" style="height:700px;right:70px">
+<img class="ch" src="assets/mrj1.png" style="height:690px;left:70px">
+<div class="wm">@jlab.bh</div>`,
+C:`<div class="rays"></div><div class="dots"></div><div class="lbl">C · بوب</div>
+<div class="big">مشروعك من البيت<br><b>وإعلانه بعد؟!</b></div>
+<div class="bub">😅 شكله من البيت</div>
+<div class="ground"></div>
+<img class="ch" src="assets/msj3.png" style="height:980px;right:60px">
+<img class="ch" src="assets/mrj3.png" style="height:960px;left:40px">
+<div class="wm">@jlab.bh</div>`};
+document.body.innerHTML+=H[L];
+</script></body></html>
