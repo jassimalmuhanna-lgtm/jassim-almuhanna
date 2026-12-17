@@ -1,0 +1,75 @@
+{
+ "lines": [
+  {
+   "id": "01",
+   "who": "siri",
+   "start": 0.3,
+   "dur": 3.061,
+   "file": "build/01_siri.wav"
+  },
+  {
+   "id": "02",
+   "who": "mrj",
+   "start": 3.481,
+   "dur": 3.419,
+   "file": "build/02_mrj.wav"
+  },
+  {
+   "id": "03",
+   "who": "siri",
+   "start": 7.02,
+   "dur": 1.427,
+   "file": "build/03_siri.wav"
+  },
+  {
+   "id": "04",
+   "who": "mrj",
+   "start": 8.567,
+   "dur": 4.715,
+   "file": "build/04_mrj.wav"
+  },
+  {
+   "id": "05",
+   "who": "siri",
+   "start": 13.401,
+   "dur": 2.098,
+   "file": "build/05_siri.wav"
+  },
+  {
+   "id": "06",
+   "who": "mrj",
+   "start": 15.62,
+   "dur": 1.246,
+   "file": "build/06_mrj.wav"
+  },
+  {
+   "id": "07",
+   "who": "mrj",
+   "start": 16.985,
+   "dur": 4.106,
+   "file": "build/07_mrj.wav"
+  },
+  {
+   "id": "08",
+   "who": "siri",
+   "start": 21.211,
+   "dur": 2.387,
+   "file": "build/08_siri.wav"
+  },
+  {
+   "id": "09",
+   "who": "mrj",
+   "start": 23.718,
+   "dur": 5.291,
+   "file": "build/09_mrj.wav"
+  },
+  {
+   "id": "10",
+   "who": "siri",
+   "start": 29.128,
+   "dur": 2.451,
+   "file": "build/10_siri.wav"
+  }
+ ],
+ "total": 32.7
+}
