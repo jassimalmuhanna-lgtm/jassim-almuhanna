@@ -1,0 +1,2 @@
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1080,height:1920}});
+await p.goto('http://localhost:8765/mock.html');for(const L of ['A','A','B','C']){await p.evaluate(L=>draw(L),L);const d=await p.evaluate(()=>document.getElementById('c').toDataURL('image/jpeg',.9));fs.writeFileSync(`/tmp/claude-0/s/822921522517/scratchpad/m${L}.jpg`,Buffer.from(d.split(',')[1],'base64'))}await b.close()})();

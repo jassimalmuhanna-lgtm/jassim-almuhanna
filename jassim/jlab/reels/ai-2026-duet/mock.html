@@ -1,0 +1,35 @@
+<!DOCTYPE html><html dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:Lalezar;src:url(assets/lalezar-arabic-400-normal.woff2)}
+@font-face{font-family:Lalezar;src:url(assets/cairo-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:Cairo;font-weight:900;src:url(assets/cairo-arabic-900-normal.woff2);unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Cairo;font-weight:900;src:url(assets/cairo-latin-900-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+body{margin:0}</style></head><body><canvas id=c width=1080 height=1920></canvas><script>
+const W=1080,H=1920,NAVY='#0A1633',OR='#FF7A1A';const c=document.getElementById('c'),x=c.getContext('2d');
+const F=(s,f='Lalezar',w='')=>`${w} ${s}px ${f}, "Noto Color Emoji"`;
+function txt(s,px,py,size,col,o={}){x.save();x.font=F(size,o.f||'Lalezar',o.w||'');x.textAlign=o.al||'center';x.textBaseline='middle';x.direction='rtl';
+ if(o.sh!==false){x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=24;x.shadowOffsetY=8}x.fillStyle=col;x.fillText(s,px,py);x.restore()}
+function rich(segs,px,py,size,o={}){x.save();x.font=F(size,o.f||'Lalezar',o.w||'');const ws=segs.map(s=>x.measureText(s[0]).width);const sp=size*.25;
+ const tot=ws.reduce((a,b)=>a+b,0)+sp*(segs.length-1);let cx=px+tot/2;x.restore();segs.forEach((s,i)=>{txt(s[0],cx,py,size,s[1],{...o,al:'right'});cx-=ws[i]+sp})}
+function bg(glow=true){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0E1F4A');g.addColorStop(1,NAVY);x.fillStyle=g;x.fillRect(0,0,W,H);
+ if(glow){const r=x.createRadialGradient(W/2,H*.62,0,W/2,H*.62,900);r.addColorStop(0,'rgba(255,122,26,.5)');r.addColorStop(1,'rgba(255,122,26,0)');x.fillStyle=r;x.fillRect(0,0,W,H)}
+ x.save();x.globalAlpha=.06;x.strokeStyle='#fff';x.lineWidth=2;for(let i=0;i<13;i++){x.beginPath();x.moveTo(i*90,0);x.lineTo(i*90,H);x.stroke()}for(let j=0;j<23;j++){x.beginPath();x.moveTo(0,j*90);x.lineTo(W,j*90);x.stroke()}x.restore()}
+function ch(img,cx,h,by=H+30){const w=img.width*h/img.height;x.drawImage(img,cx-w/2,by-h,w,h)}
+function cap(who,s,py,col){const L=s.split('|');x.save();x.font=F(58,'Cairo',900);const w=Math.max(...L.map(q=>x.measureText(q).width))+90;const h=L.length*80+40;x.beginPath();x.roundRect(W/2-w/2,py-50,w,h,36);x.fillStyle='rgba(6,14,36,.82)';x.fill();x.restore();
+ x.save();x.font=F(42,'Cairo',900);const bw=x.measureText(who).width+60;x.beginPath();x.roundRect(W/2-bw/2,py-105,bw,66,33);x.fillStyle=col;x.fill();x.restore();
+ txt(who,W/2,py-71,42,col==='#fff'?NAVY:'#fff',{f:'Cairo',w:900,sh:false});L.forEach((q,i)=>txt(q,W/2,py+12+i*80,58,'#fff',{f:'Cairo',w:900,sh:false}))}
+function chrome(label){x.fillStyle=OR;x.fillRect(0,0,W*.12,14);x.save();x.translate(W-95,95);x.beginPath();x.arc(0,0,52,0,7);x.fillStyle=NAVY;x.fill();x.lineWidth=5;x.strokeStyle=OR;x.stroke();
+ x.font='900 34px Cairo';x.textAlign='center';x.textBaseline='middle';x.fillStyle=OR;x.fillText('JLab',0,3);x.restore();
+ x.save();x.beginPath();x.roundRect(40,50,200,90,45);x.fillStyle='#fff';x.fill();x.restore();txt(label,140,96,56,NAVY,{f:'Cairo',w:900,sh:false})}
+window.draw=async(L)=>{const im=new Image();im.src='assets/msj_smirk.png';await im.decode();const mj=new Image();mj.src='assets/mrj_shock.png';await mj.decode();
+ await document.fonts.load('80px Lalezar','عربي');await document.fonts.load('900 80px Cairo','عربي');
+ if(L==='A'){bg();ch(im,W/2,1500);rich([['خليت','#fff'],['الذكاء','#fff'],['الاصطناعي','#fff']],W/2,330,96);rich([['يفضح',OR],['مستر جي','#fff'],['😳','#fff']],W/2,450,120);
+  cap('مس جي','خليت الذكاء الاصطناعي|يلخص سنته… وفضحه!',1660,'#fff');chrome('A')}
+ if(L==='B'){bg(false);x.save();x.beginPath();x.roundRect(120,180,840,1150,70);x.fillStyle='#F4F6FB';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=60;x.fill();x.restore();
+  x.save();x.beginPath();x.roundRect(120,180,840,150,{upperLeft:70,upperRight:70,lowerLeft:0,lowerRight:0});x.fillStyle=NAVY;x.fill();x.restore();txt('🤖  مساعد الذكاء الاصطناعي',540,258,46,'#fff',{f:'Cairo',w:900,sh:false});
+  const bub=(s,y,me)=>{x.save();x.font=F(46,'Cairo',900);const w=Math.min(640,x.measureText(s).width+70);const bx=me?900-w:180;x.beginPath();x.roundRect(bx,y,w,100,36);x.fillStyle=me?OR:'#fff';x.shadowColor='rgba(0,0,0,.12)';x.shadowBlur=14;x.fill();x.restore();txt(s,bx+w/2,y+52,46,me?'#fff':NAVY,{f:'Cairo',w:900,sh:false})};
+  bub('سوّ لي ملخص سنتي 2026',400,true);bub('أكثر موضوع سألت عنه:',540,false);bub('الأكل 🍽️ 😂',660,false);
+  ch(im,260,900);ch(mj,830,760);cap('مس جي','خليت الذكاء الاصطناعي|يلخص سنته… وفضحه!',1660,'#fff');chrome('B')}
+ if(L==='C'){bg();ch(im,300,1350);x.save();x.translate(790,560);x.rotate(-.06);txt('فضحه',0,0,190,OR,{});x.restore();txt('الذكاء',790,330,110,'#fff');txt('الاصطناعي',790,440,90,'#fff');
+  txt('😳',830,760,150,'#fff');cap('مس جي','خليت الذكاء الاصطناعي|يلخص سنته… وفضحه!',1660,'#fff');chrome('C')}
+ return 1}
+</script></body></html>
