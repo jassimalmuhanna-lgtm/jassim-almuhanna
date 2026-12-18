@@ -1,113 +1,78 @@
-# ريل "حروف وأرقام" (JLab): برومت فيديو جيميناي
+# ريل "هدية من جي لاب": برومت واحد لجيميناي
 
-- **المقاس:** طولي 9:16، **٤ مقاطع × ٨ ثواني = ٣٢ ثانية**
-- **لكل مقطع:** ارفع صورة البداية حقته، والصق البرومت الإنجليزي حقه كامل
-- **الصور:** `frame1-hook.jpg` و`frame2-listen.jpg` و`frame3-star.jpg` و`frame4-cta.jpg`
-- **مرجع الشخصيات (إذا طلب):** `ref-mrj-lion.jpg` و`ref-msj-bunny.jpg`
-- **الرابط:** https://glowing-loop.space.fast/
+**طريقة الاستخدام:**
+1. ارفع الصور مع بعض بالترتيب: `01` إلى `07` (أو صورة `00-board-all` لحالها إذا ما يقبل إلا صورة وحدة)
+2. الصق البرومت الإنجليزي تحت كامل
+3. إذا طلع الفيديو ٨ ثواني بس، اضغط **Extend / كمّل** لين يخلص السكربت
+
+- **اللعبة:** https://glowing-loop.space.fast/
 - **كلمة التعليق:** حروف
 
 ---
 
-## السكربت مع المعادلة
+## السكربت مع المعادلة (٢٠ ثانية تقريباً)
 
-| # | المعادلة | من يتكلم | الجملة |
-|---|---|---|---|
-| ١ | **الخطّاف** | مس جي 🐰 | "عندكم ياهل بالروضة؟" |
-| ١ | **الوعد** | مستر جي 🦁 | "عندنا لعبة ببلاش… تعلمه الحروف والأرقام وهو يضحك!" |
-| ٢ | **معلومة ١** | مس جي 🐰 | "يسمع الحرف… ويختار الصح!" |
-| ٢ | **باب فضول ١** | مس جي 🐰 | "بس في شي أحلى…" |
-| ٣ | **معلومة ٢** | مستر جي 🦁 | "كل جواب صح… ياخذ نجمة، ونحتفل وياه!" |
-| ٣ | **باب فضول ٢** | مستر جي 🦁 | "تبون الرابط؟" |
-| ٤ | **الجواب** | مس جي 🐰 | "اكتبوا كلمة «حروف» بالتعليقات…" |
-| ٤ | **الطلب (CTA)** | الاثنين | "ويوصلكم الرابط على الخاص!" |
-
----
-
-## الوصف الثابت (موجود داخل كل برومت تحت)
-
-> Two Pixar-style 3D cartoon characters. **Mr. J**: a friendly Gulf Arab man with round tortoiseshell glasses, a short black goatee and tan skin, wearing a fluffy orange lion costume onesie with a golden plush mane hood, round lion ears, paw mittens, a lion tail and a small round navy "JLab" patch on the chest. **Ms. J**: a cheerful woman with a navy hijab, round tortoiseshell glasses, big eyes and tan skin, wearing a fluffy white-and-pink bunny costume onesie with long bunny-ear hood over the hijab, a small orange flower pin, a pink belly and a small round navy "JLab" patch. Bright, soft, kid-friendly world: pastel sky-blue background, white fluffy clouds, green rolling hills, tiny colorful stars.
+| الثانية | المعادلة | من يتكلم | الكلام | الكلمة اللي تتحرك بمعناها |
+|---|---|---|---|---|
+| 0-2 | **الخطّاف** | مس جي 🐰 | "عندنا لكم هدية!" | **هدية** تطلع من الصندوق وتنفتح |
+| 2-4 | **الوعد** | مستر جي 🦁 | "لعبة جديدة… ومجانية!" | **جديدة** تلمع، **مجانية** تنختم |
+| 4-6 | **معلومة ١ (لمين)** | مس جي 🐰 | "لأطفالكم من ٣ لـ٦ سنوات" | **صغار** تصغر وتتنطط |
+| 6-9 | **معلومة ٢ (شلون)** | مس جي 🐰 | "يسمع الحرف… ويختار الصح!" | **يسمع** تطلع منها موجات صوت |
+| 9-11 | **باب فضول ١** | مستر جي 🦁 | "وكل جواب صح؟" | علامة استفهام تتنطط |
+| 11-13 | **معلومة ٣ (الفايدة)** | مستر جي 🦁 | "ياخذ نجمة… ويتعلم وهو يلعب!" | **نجمة** تطير وتلمع، **يتعلم** حروف تتركب |
+| 13-15 | **باب فضول ٢** | الاثنين | "تبون الرابط؟" | **الرابط** يتمدد مثل السلسلة |
+| 15-20 | **الجواب + الطلب** | الاثنين | "اكتبوا «حروف» بالتعليقات… ونرسل لكم الرابط على الخاص!" | **حروف** تنكتب في فقاعة تعليق، **الخاص** تطير مثل طيارة ورق |
 
 ---
 
-## مقطع ١: frame1-hook.jpg
+## البرومت (انسخه كامل)
 
 ```
-Vertical 9:16 video, 8 seconds. Animate the uploaded image exactly as it is; keep both characters' faces, glasses and costumes identical to the image.
+Create ONE fast, punchy vertical 9:16 Instagram Reel, about 20 seconds, for kids' parents. Brand: JLab ("جي لاب"). Message: a free gift from JLab: a brand-new, free, fun educational game for little kids aged 3 to 6 that teaches Arabic letters and numbers while they play. JLab's goal is fun that teaches.
 
-Characters: Two Pixar-style 3D cartoon characters. Mr. J (right): a friendly Gulf Arab man with round tortoiseshell glasses, a short black goatee and tan skin, wearing a fluffy orange lion costume onesie with a golden plush mane hood, paw mittens and a small navy "JLab" patch. Ms. J (left): a cheerful woman with a navy hijab, round tortoiseshell glasses and tan skin, wearing a fluffy white-and-pink bunny costume onesie with long bunny ears over the hijab and a small orange flower pin.
+USE THE UPLOADED IMAGES AS THE EXACT LOOK (same faces, glasses, costumes, colors, phone screens):
+1 = hook: open orange gift box with navy polka dots and a navy-orange bow, stars and letter blocks bursting out, both characters below it.
+2 = both characters waving.
+3 = Ms. J next to a phone showing the game question "وين حرف الباء؟" with three letter cards.
+4 = Mr. J next to the phone with the correct card glowing and a star.
+5 = both jumping with golden stars under the phone's celebration screen.
+6 = Mr. J reference. 7 = Ms. J reference.
 
-Action: 0-1s: the camera does a quick bouncy push-in; both characters pop up with a playful hop. 1-3s: Ms. J leans toward the camera, raises her eyebrows with a curious smile and her bunny ears wiggle. 3-8s: Mr. J steps forward, waves his lion paw excitedly, shakes his fluffy mane and grins.
+CHARACTERS (keep identical in every shot, Pixar-style soft 3D):
+- Mr. J (مستر جي): a friendly Gulf Arab man, round tortoiseshell glasses, short black goatee, tan skin, in a fluffy orange LION costume onesie with a golden plush mane hood, round lion ears, paw mittens, lion tail and a small navy "JLab" patch on the chest. Energetic, funny.
+- Ms. J (مس جي): a cheerful woman with a navy hijab, round tortoiseshell glasses, big eyes, tan skin, in a fluffy white-and-pink BUNNY costume onesie with long bunny-ear hood over the hijab, a small orange flower pin, pink belly and a small navy "JLab" patch. Warm, playful.
+They wear these costumes because kids love them. Never change their faces or outfits. No other people.
 
-Dialogue (warm, cheerful Gulf Arabic, Bahraini accent, short and clear, lip-synced):
-Ms. J (female voice, warm and playful): "عندكم ياهل بالروضة؟"
-Mr. J (male voice, energetic and friendly): "عندنا لعبة ببلاش… تعلمه الحروف والأرقام وهو يضحك!"
+WORLD & LOOK: bright, innocent, magical kindergarten world: pastel sky-blue background, white fluffy clouds, green rolling hills, tiny colorful stars (orange, yellow, pink, mint, purple). JLab colors navy #24306B and orange #FF7A1A as accents. Soft studio light, smooth bouncy cartoon animation, fast cuts every 2 seconds, quick whip-pans and pop-in transitions. Total energy: fun, fast, never slow.
 
-Sound: light happy ukulele and glockenspiel kids music in the background, a "boing" on the hop, a soft "pop" when Ms. J leans in, a "whoosh" on the push-in.
-Style: soft studio lighting, pastel colors, smooth cartoon animation, innocent and fun, made for parents of kindergarten kids. No on-screen text, no subtitles, no extra characters.
-```
+KINETIC ARABIC TEXT ON SCREEN ("the word does its meaning"): big, rounded, bold, friendly Arabic font (like Baloo Bhaijaan 2), navy text with white outline, one key word per line highlighted with an orange sticker-like band. In each line ONLY ONE word animates its meaning for about half a second, then settles. Spell every Arabic word exactly as written below, right-to-left, correctly joined letters.
 
-## مقطع ٢: frame2-listen.jpg
+TIMELINE (dialogue = warm Gulf Arabic, Bahraini accent, short and clear, lip-synced; Ms. J female voice, Mr. J male voice):
+0-2s HOOK (image 1): the gift box shakes, bounces and pops open with a burst of stars and letter blocks. Text: "هدية من جي لاب 🎁": the word "هدية" jumps OUT of the box and unwraps itself with a ribbon. Ms. J, excited: "عندنا لكم هدية!"
+2-4s PROMISE (image 2): Mr. J pops in waving his lion paw. Text: "لعبة جديدة… مجانية": "جديدة" sparkles with a shine sweep, then "مجانية" lands like a big round orange stamp. Mr. J: "لعبة جديدة… ومجانية!"
+4-6s WHO (image 2): Ms. J crouches to kid height. Text: "لأطفالكم الصغار من ٣ لـ٦ سنوات": "الصغار" shrinks small and bounces like a ball; a round badge "٣ - ٦ سنوات" pops in. Ms. J: "لأطفالكم من ثلاث لست سنوات!"
+6-9s HOW (image 3): Ms. J cups her bunny ear, then points; a finger taps the orange letter card on the phone, it bounces and glows. Text: "يسمع… ويختار الصح": sound waves ripple out of "يسمع". Ms. J: "يسمع الحرف… ويختار الصح!"
+9-11s OPEN LOOP (image 4): Mr. J leans in with a cheeky raised eyebrow. Text: "وكل جواب صح؟": the "؟" bounces. Mr. J: "وكل جواب صح؟"
+11-13s BENEFIT (image 4 → 5): a golden star flies out of the phone, Mr. J catches it and dances. Text: "ياخذ نجمة… ويتعلم وهو يلعب": "نجمة" flies up and twinkles; the letters of "يتعلم" assemble themselves one by one like toy blocks. Mr. J: "ياخذ نجمة… ويتعلم وهو يلعب!"
+13-15s OPEN LOOP 2 (image 5): both freeze, look at the camera. Text: "تبون الرابط؟": "الرابط" stretches like a chain link. Both, playful: "تبون الرابط؟"
+15-20s ANSWER + CALL TO ACTION (image 5): a big white Instagram-style comment bubble pops up and the word "حروف" types itself inside it letter by letter with a blinking cursor; then a paper plane flies the word "الخاص" into a DM inbox icon. Text: "اكتبوا «حروف» بالتعليقات" then "ونرسل لكم الرابط على الخاص 💌". Ms. J: "اكتبوا «حروف» بالتعليقات…" Both together, happy: "ونرسل لكم الرابط على الخاص!" Both jump with golden stars, confetti rains, and the small "JLab" logo bounces in at the end with "هدية من جي لاب".
 
-```
-Vertical 9:16 video, 8 seconds. Animate the uploaded image exactly as it is; keep Ms. J's face, glasses and bunny costume identical, and keep the phone screen content the same.
+SOUND: upbeat, light kids music (ukulele, glockenspiel, claps), plus a sound effect on every moving word: a gift "pop" and sparkle on the box, a "shing" on جديدة, a stamp "thump" on مجانية, a "boing" on الصغار, a "tap" and "ding" on the card, a "twinkle" on the star, keyboard "tap-tap" while حروف types, and a paper-plane "whoosh" on الخاص, ending with a cheerful "ta-da".
 
-Character: Ms. J, a Pixar-style 3D cartoon woman with a navy hijab, round tortoiseshell glasses and tan skin, wearing a fluffy white-and-pink bunny costume onesie with long bunny ears and a small orange flower pin, standing next to a big smartphone that shows a colorful kids game with three big letter cards.
-
-Action: 0-3s: Ms. J cups her hand behind her bunny ear as if listening carefully, then points at the phone. 3-5s: a small cartoon finger taps the orange letter card on the phone screen and it bounces with a glow. 5-8s: Ms. J puts a finger on her lips with a mysterious, excited smile and leans toward the camera.
-
-Dialogue (warm, cheerful Gulf Arabic, Bahraini accent, lip-synced, female voice):
-Ms. J: "يسمع الحرف… ويختار الصح!"
-Ms. J (whispering, mysterious): "بس في شي أحلى…"
-
-Sound: same happy kids music continuing, a soft "tap" and a bright "ding" when the card is tapped, a playful "shh" sparkle sound at the end.
-Style: soft studio lighting, pastel sky and green hills, smooth cartoon animation. No on-screen text, no subtitles, do not change the phone screen.
-```
-
-## مقطع ٣: frame3-star.jpg
-
-```
-Vertical 9:16 video, 8 seconds. Animate the uploaded image exactly as it is; keep Mr. J's face, glasses, goatee and lion costume identical, and keep the phone screen content the same.
-
-Character: Mr. J, a Pixar-style 3D cartoon Gulf Arab man with round tortoiseshell glasses, a short black goatee and tan skin, wearing a fluffy orange lion costume onesie with a golden plush mane hood, paw mittens, a lion tail and a navy "JLab" patch, standing next to a big smartphone showing a kids game with a correct answer highlighted.
-
-Action: 0-2s: a big shiny golden star flies out of the phone screen with colorful confetti. 2-5s: Mr. J catches the star, jumps with joy and does a little happy dance, his tail wagging. 5-8s: he turns to the camera, raises one eyebrow with a cheeky smile and points at the viewer.
-
-Dialogue (energetic, friendly Gulf Arabic, Bahraini accent, lip-synced, male voice):
-Mr. J: "كل جواب صح… ياخذ نجمة، ونحتفل وياه!"
-Mr. J (playful question): "تبون الرابط؟"
-
-Sound: same happy kids music, a magical "twinkle" when the star flies out, confetti "pop" sounds, a cartoon "boing" on the jump.
-Style: soft studio lighting, pastel colors, smooth cartoon animation. No on-screen text, no subtitles, do not change the phone screen.
-```
-
-## مقطع ٤: frame4-cta.jpg
-
-```
-Vertical 9:16 video, 8 seconds. Animate the uploaded image exactly as it is; keep both characters' faces, glasses, costumes and the golden stars identical, and keep the phone screen content the same.
-
-Characters: Ms. J (left) in a fluffy white-and-pink bunny costume with a navy hijab and round glasses, and Mr. J (right) in a fluffy orange lion costume with a golden mane, round glasses and a short goatee, both Pixar-style 3D, each holding big shiny golden stars, under a big smartphone showing a celebration screen.
-
-Action: 0-4s: both characters bounce happily, then Ms. J mimes typing on an imaginary phone with her fingers, smiling at the camera. 4-8s: both jump together and wave their golden stars toward the camera as colorful confetti and little stars rain down.
-
-Dialogue (warm Gulf Arabic, Bahraini accent, lip-synced):
-Ms. J (female voice, clear and friendly): "اكتبوا كلمة «حروف» بالتعليقات…"
-Mr. J and Ms. J together (happy): "ويوصلكم الرابط على الخاص!"
-
-Sound: the happy kids music rises to a cheerful ending, soft "tap-tap" typing sounds, a "whoosh" and a big celebration "ding" with confetti pops on the final jump.
-Style: soft studio lighting, pastel colors, smooth cartoon animation, joyful ending. No on-screen text, no subtitles, do not change the phone screen.
+RULES: fast and short, no slow moments, no long shots. Keep exactly these two characters and their costumes. No prices, no other brands, no English text on screen.
 ```
 
 ---
 
-## نص الكابشن (للبوست)
+## الكابشن
 
-> لعبة ببلاش لياهل الروضة 🦁🐰
-> يسمع الحرف أو الرقم، ويختار الصح، وياخذ نجمة ⭐
-> اكتبوا **حروف** بالتعليقات، ويوصلكم الرابط على الخاص 🧡
+> 🎁 هدية من جي لاب لأطفالكم الصغار (٣ - ٦ سنوات)
+> لعبة جديدة ومجانية: يسمع الحرف أو الرقم، ويختار الصح، وياخذ نجمة ⭐
+> مع مستر جي الأسد 🦁 ومس جي الأرنوبة 🐰
+> اكتبوا **حروف** بالتعليقات، ونرسل لكم الرابط على الخاص 💌
 >
-> #تعليم_الحروف #روضة #أطفال_البحرين #ألعاب_تعليمية #JLab
+> #تعليم_الحروف #روضة #أطفال_البحرين #ألعاب_تعليمية #جي_لاب
 
 ## ملاحظات
-- جيميناي يكتب العربي غلط داخل الفيديو، عشان جذي البرومت يقول **بدون نص**. الكتابة نحطها بعدين في CapCut أو أنا أركبها لك.
-- إذا طلع الصوت مو خليجي زين، احذف سطور Dialogue، وأنا أركب أصوات مستر جي ومس جي البحرينية فوق الفيديو مجاناً.
+- إذا الكتابة العربية طلعت مكسرة في الفيديو، احذف قسم **KINETIC ARABIC TEXT**، وأنا أركب الكتابة المتحركة فوقه مجاناً.
+- إذا الصوت مو خليجي، احذف سطور الكلام، وأنا أركب أصوات مستر جي ومس جي البحرينية.
