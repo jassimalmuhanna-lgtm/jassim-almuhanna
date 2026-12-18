@@ -32,7 +32,7 @@ body{
 @keyframes tw{0%,100%{transform:scale(.7) rotate(0);opacity:.5}50%{transform:scale(1.15) rotate(20deg);opacity:1}}
 .hill{position:absolute;bottom:-12vh;width:80vw;height:30vh;border-radius:50%;}
 
-.app{position:relative;z-index:1;height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.app{position:relative;z-index:1;height:100%;overflow-x:hidden;max-width:520px;margin:0 auto;display:flex;flex-direction:column;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
 .screen{display:none;flex:1;flex-direction:column;min-height:0}
 .screen.on{display:flex;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
@@ -52,7 +52,7 @@ body{
 .title h1 span{color:var(--grape)}
 .title p{font-size:19px;font-weight:700;margin-top:6px}
 .duo{position:relative;flex:1;min-height:180px;display:flex;justify-content:center;align-items:flex-end;margin-top:6px}
-.duo img{height:min(34vh,290px);filter:drop-shadow(0 10px 10px #0002)}
+.duo img{max-width:49%;object-fit:contain;object-position:bottom;height:min(34vh,290px);filter:drop-shadow(0 10px 10px #0002)}
 .duo img:first-child{animation:bob 2.6s ease-in-out infinite}
 .duo img:last-child{animation:bob 2.6s ease-in-out infinite .5s;height:min(31vh,260px)}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
@@ -116,6 +116,55 @@ body{
 
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:9}
 @media (max-height:680px){.title h1{font-size:36px}.mode .big{font-size:36px}.opt .g{font-size:min(15vw,60px)}.parents{display:none}}
+/* tablets */
+@media (min-width:700px) and (min-height:700px){
+  .app{max-width:860px;padding:22px 28px}
+  .title h1{font-size:72px}.title p{font-size:26px}
+  .duo img{height:min(36vh,420px)}.duo img:last-child{height:min(34vh,400px)}
+  .mode{font-size:36px;padding:20px}.mode .big{font-size:64px}.mode small{font-size:20px}
+  .parents{font-size:19px}
+  .progress{font-size:34px}
+  .host{max-height:34vh}.host img{max-height:32vh}
+  .bubble .q{font-size:38px}.bubble .hint{font-size:22px}.speak{font-size:24px;padding:8px 22px}
+  .opts{gap:24px}.opt .g{font-size:min(12vw,130px)}.opt .s{font-size:22px}
+  .word{font-size:44px}.word .em{font-size:58px}
+  .endbox h2{font-size:60px}.endbox img{height:min(28vh,320px)}.endbox p{font-size:26px}.btn{font-size:28px;min-width:340px}
+  .round-btn{width:60px;height:60px;font-size:28px}.logo{font-size:24px}
+}
+/* landscape: phones & tablets turned sideways */
+@media (orientation:landscape) and (min-width:560px){
+  .app{max-width:1200px}
+  #s-home.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr auto;column-gap:24px;align-items:center}
+  #s-home .title{grid-column:1;grid-row:1}
+  #s-home .title h1{font-size:min(11vh,7vw,80px);white-space:nowrap}
+  #s-home .mode .big{font-size:min(8vh,5vw,60px);white-space:nowrap}
+  #s-home .mode{font-size:min(5vh,3.2vw,34px)}
+  #s-home .duo{grid-column:2;grid-row:1/4;height:100%;min-height:0}
+  #s-home .duo img{height:min(70vh,460px)}#s-home .duo img:last-child{height:min(66vh,440px)}
+  #s-home .modes{grid-column:1;grid-row:2;align-self:center}
+  #s-home .parents{grid-column:1;grid-row:3;display:block}
+  #s-game.on{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:auto 1fr auto;column-gap:20px}
+  #s-game .progress{grid-column:1/3}
+  #s-game .host{grid-column:1;grid-row:2/4;max-height:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  #s-game .host img{max-height:46vh;max-width:70%;height:auto;flex:0 1 auto;min-height:0}
+  #s-game .bubble{flex:0 0 auto;align-self:stretch}
+  #s-game .bubble::after{right:50%;bottom:-12px;border:12px solid transparent;border-top-color:#fff;border-bottom:0;transform:translateX(50%)}
+  #s-game .opts{grid-column:2;grid-row:2;align-self:center;margin:0}
+  #s-game .opt{aspect-ratio:1/1}
+  #s-game .opt .g{font-size:min(9vw,15vh,120px)}
+  #s-game .word{grid-column:2;grid-row:3;margin:4px 0 0}
+  .endbox{display:grid;grid-template-columns:auto auto;grid-auto-flow:dense;column-gap:30px;align-content:center;justify-content:center}
+  .endbox>*{grid-column:2}
+  .endbox img{grid-column:1;grid-row:1/8;height:min(62vh,420px)}
+}
+@media (orientation:landscape) and (max-height:500px){
+  .title h1{font-size:34px}.title p{font-size:16px}.parents{display:none!important}
+  .mode{font-size:20px;padding:8px}.mode .big{font-size:30px}
+  .progress{font-size:16px;margin:2px 0}.bubble{padding:8px}.bubble .q{font-size:19px}.speak{font-size:15px;padding:4px 12px}
+  .word{font-size:20px;min-height:30px}.word .em{font-size:26px}
+  .bigstar{font-size:56px}.endbox h2{font-size:28px}.endbox p{font-size:15px}.btn{font-size:16px;padding:5px 18px;min-width:200px}
+  .round-btn{width:40px;height:40px;font-size:18px}.top{margin-bottom:2px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -138,12 +187,12 @@ body{
     </div>
     <div class="duo">
       <div class="blob"></div>
-      <img src="img/mrj-point.webp" alt="مستر جي">
-      <img src="img/msj-present.webp" alt="مس جي">
+      <img src="img/lion-wave.webp" alt="مستر جي بلبس الأسد">
+      <img src="img/bunny-wave.webp" alt="مس جي بلبس الأرنب">
     </div>
     <div class="modes">
-      <button class="mode l" data-mode="letters"><span class="big">أ ب ت</span>الحروف<small>مع مس جي</small></button>
-      <button class="mode n" data-mode="numbers"><span class="big">١ ٢ ٣</span>الأرقام<small>مع مستر جي</small></button>
+      <button class="mode l" data-mode="letters"><span class="big">أ ب ت</span>الحروف<small>مع مس جي الأرنوبة 🐰</small></button>
+      <button class="mode n" data-mode="numbers"><span class="big">١ ٢ ٣</span>الأرقام<small>مع مستر جي الأسد 🦁</small></button>
     </div>
     <div class="parents">👨‍👩‍👧 لأولياء الأمور: شغّلوا الصوت، وخلوا الطفل يسمع ويضغط على الجواب. ١٠ أسئلة في كل جولة.</div>
   </section>
@@ -191,8 +240,8 @@ const NUMS=["١","٢","٣","٤","٥","٦","٧","٨","٩","١٠"];
 const NUMW=["واحد","اثنين","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة","عشرة"];
 const COUNT_EMO=["🍎","🎈","⭐","🐥","🍓","🚗","🌸","🐟","🍪","🦋"];
 const HOST={
-  letters:{img:"img/msj-present.webp",wave:"img/msj-wave.webp",p:"ms_"},
-  numbers:{img:"img/mrj-point.webp",wave:"img/mrj-wave.webp",p:"mr_"}};
+  letters:{img:"img/bunny-wave.webp",wave:"img/bunny-cheer.webp",p:"ms_"},
+  numbers:{img:"img/lion-wave.webp",wave:"img/lion-cheer.webp",p:"mr_"}};
 const ROUND=10;
 let mode="letters",queue=[],qi=0,target=null,locked=false,muted=false,stars=0,firstTry=true;
 const $=id=>document.getElementById(id);
