@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ar"><head><meta charset="utf-8"><title>UI cards motion</title>
+<link rel="stylesheet" href="style.css"></head>
+<body><div id="stage"></div>
+<script src="scenes.js"></script>
+<script src="engine.js"></script>
+<script>
+  // Preview in a browser: plays in real time. render.js drives seek(t) frame by frame instead.
+  if (!location.search.includes('render')) {
+    const t0 = performance.now();
+    (function loop() { seek(((performance.now() - t0) / 1000) % VIDEO_TOTAL); requestAnimationFrame(loop); })();
+  }
+</script></body></html>
