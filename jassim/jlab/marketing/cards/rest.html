@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
+@font-face{font-family:B;src:url(baloo800.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1350px;overflow:hidden;background:#0a142b}
+body{font-family:B,'Noto Color Emoji';color:#FFF3E0}
+.pg{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle at 24% 62%,#4a2a12 0%,#161a30 45%,#0a142b 100%)}
+.logo{position:absolute;top:44px;left:50px;width:120px;height:120px;border-radius:50%;box-shadow:0 0 40px rgba(255,122,26,.5)}
+.tag{position:absolute;top:70px;right:50px;font-size:34px;padding:10px 30px;border-radius:40px;border:3px solid #FF7A1A;color:#FFD9BA}
+.h{position:absolute;top:185px;left:50px;right:50px;text-align:right;font-size:78px;line-height:1.18}
+.o{color:#FF7A1A;text-shadow:0 0 36px rgba(255,122,26,.55)}
+.sub{font-size:36px;opacity:.82;margin-top:10px}
+/* menu + phone */
+.menu{direction:ltr;position:absolute;left:28px;top:500px;width:300px;height:500px;background:#FFF6EA;border-radius:22px;transform:rotate(-8deg);box-shadow:0 30px 60px rgba(0,0,0,.55);padding:26px 24px;color:#2a1a0e}
+.menu h4{font-size:34px;text-align:center;color:#c2560a;letter-spacing:1px}
+.menu .ln{height:3px;background:#FF7A1A;width:60%;margin:6px auto 14px;border-radius:3px}
+.it{display:flex;align-items:center;gap:12px;margin:12px 0}
+.it img{width:82px;height:82px;border-radius:50%;object-fit:cover;border:3px solid #FF7A1A;flex:none}
+.it b{display:block;height:13px;background:#3b2716;border-radius:7px;width:120px;opacity:.85}
+.it i{display:block;height:9px;background:#3b2716;border-radius:5px;width:90px;opacity:.35;margin-top:8px}
+.phone{position:absolute;left:235px;top:545px;width:275px;height:545px;border-radius:46px;background:#05070d;padding:12px;box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 60px rgba(255,122,26,.35);transform:rotate(5deg)}
+.scr{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:#222}
+.scr img{width:100%;height:100%;object-fit:cover}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:90px;height:22px;border-radius:12px;background:#05070d}
+.play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:86px;height:86px;border-radius:50%;background:rgba(255,122,26,.92);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(255,122,26,.7)}
+.play:after{content:'';border-left:30px solid #fff;border-top:19px solid transparent;border-bottom:19px solid transparent;margin-left:8px}
+.rl{position:absolute;right:12px;bottom:70px;display:flex;flex-direction:column;gap:16px;font-size:30px;text-align:center}
+.cap{white-space:nowrap;position:absolute;left:14px;right:50px;bottom:22px;direction:ltr;text-align:left;font-size:20px;font-family:sans-serif;font-weight:700;color:#fff;text-shadow:0 2px 6px #000}
+.reel{position:absolute;top:44px;left:16px;font-family:sans-serif;font-weight:700;font-size:20px;color:#fff;direction:ltr}
+/* list */
+.list{position:absolute;top:500px;right:50px;width:470px}
+.row{display:flex;align-items:center;gap:14px;margin:13px 0;padding:13px 20px;border-radius:26px;background:rgba(255,122,26,.08);border:2px solid rgba(255,122,26,.45)}
+.ic{font-size:42px;width:52px;text-align:center;flex:none}
+.nm{flex:1;font-size:35px;line-height:1.05}
+.nm small{display:block;font-size:23px;opacity:.72;margin-top:4px}
+.pr{flex:none;padding:6px 18px;border-radius:20px;background:#FF7A1A;color:#06070a;font-size:40px;white-space:nowrap}
+.pr span{font-size:23px}
+.row.more{background:transparent;border-style:dashed}
+.val{position:absolute;bottom:150px;left:50px;right:50px;text-align:center;font-size:36px;color:#FFD9BA}
+.val .o{font-size:40px}
+.foot{position:absolute;bottom:40px;left:50px;right:50px;display:flex;justify-content:center;gap:24px;direction:ltr;font-size:40px}
+.foot div{padding:12px 34px;border-radius:50px;border:3px solid #FF7A1A;box-shadow:0 0 24px rgba(255,122,26,.35);background:rgba(10,20,43,.75)}
+</style></head><body>
+<div class="pg">
+ <img class="logo" src="logo.png">
+ <div class="tag">للمطاعم والكوفيهات 🍽️</div>
+ <div class="h">الأكل ينطلب<br>من <span class="o">العين</span> أول 😋<div class="sub">نخلي أطباقك تشهّي قبل لا توصل الطاولة</div></div>
+
+ <div class="menu"><h4>MENU</h4><div class="ln"></div>
+  <div class="it"><img src="rest/machboos.jpg"><div><b></b><i></i></div></div>
+  <div class="it"><img src="rest/pasta.jpg"><div><b></b><i></i></div></div>
+  <div class="it"><img src="rest/coffee.jpg"><div><b></b><i></i></div></div>
+  <div class="it"><img src="rest/salad.jpg"><div><b></b><i></i></div></div>
+ </div>
+ <div class="phone"><div class="scr"><img src="rest/burger.jpg"><div class="notch"></div><div class="reel">Reels</div><div class="play"></div>
+  <div class="rl"><div>❤️</div><div>💬</div><div>📤</div></div><div class="cap">@your.restaurant 🍔</div></div></div>
+
+ <div class="list">
+  <div class="row"><div class="ic">🎬</div><div class="nm">ريلز ٣٠ ثانية<small>أطباقك بحركة تشهّي</small></div><div class="pr">٥ <span>د.ب</span></div></div>
+  <div class="row"><div class="ic">🎞️</div><div class="nm">ريلز دقيقة<small>قصة المطعم والأجواء</small></div><div class="pr">٧ <span>د.ب</span></div></div>
+  <div class="row"><div class="ic">🖼️</div><div class="nm">بوست أو ستوري<small>عرض أو طبق جديد</small></div><div class="pr">٣ <span>د.ب</span></div></div>
+  <div class="row"><div class="ic">📋</div><div class="nm">صور المنيو<small>٣٠ صورة أطباق</small></div><div class="pr">١٠ <span>د.ب</span></div></div>
+  <div class="row more"><div class="ic">✨</div><div class="nm">خدمات ثانية<small>حسب طلبك</small></div></div>
+ </div>
+ <div class="val">صورة تشهّي = <span class="o">طلبات أكثر</span> 📈</div>
+ <div class="foot"><div>@jlab.bh</div><div>📩 33422488</div></div>
+</div></body></html>
