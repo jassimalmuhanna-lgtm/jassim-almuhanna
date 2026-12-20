@@ -13,7 +13,7 @@
 | 5 | 7–11ث | الكاميرا تغوص داخل القطعة: أنسجة لحم لامعة وأنهار عصارة بين الألياف | «السر هنا… لحم طري يذوب بروحه.» | معلومة ٢ | غوص + ضربة بيس خفيفة |
 | 6 | 11–13ث | الكاميرا تطلع من اللحم، وفريق JLab الصغير واقف يطالعنا | «تبي تعرف طعمه صدق؟» | باب فضول ٢ | ووش لفوق + صمت نص ثانية |
 | 7 | 13–16ث | **واقعي:** صورة العشا (الأسياخ على الخبز) + يد حقيقية تسحب اللحم بالخبز | «صبر أيوب… يستاهل الصبر.» | الجواب | سحب سيخ + قرمشة |
-| 8 | 16–18ث | لقطة عريضة للمدينة مرة ثانية (Loop) + «صبر أيوب» + @jlab.bh | «احفظه لعشاكم الجاي.» | طلب واحد (CTA) | دنق |
+| 8 | 16–18ث | **ميني:** نسخة صغيرة من محل صبر أيوب (اللوحة الزرقا المضوية) آخر شارع الأسياخ، والطباخين الصغار يدخلونه، وبعدها قطع سريع لصورة المحل الحقيقي + «صبر أيوب، جدعلي» + @jlab.bh | «احفظه لعشاكم الجاي.» | طلب واحد (CTA) | دنق |
 
 ## قرارات المخرج
 - **نقطة واحدة:** نبدأ من سيخ واحد كأنه برج، بعدين المدينة كاملة.
@@ -37,11 +37,15 @@ Vertical 9:16, hyper-detailed miniature world made entirely of grilled lamb tikk
 4. `A tiny chef cutting a juicy meat chunk with a small knife, juice bursting out, extreme macro.`
 5. `Extreme macro inside tender lamb meat: glistening muscle fibers like canyon walls, rivers of meat juice flowing between them, warm light.`
 6. `Tiny JLab chefs standing proudly on top of a meat chunk looking at the camera, smoke behind them.`
-8. `Same as shot 1, wider, golden steam, loopable.`
+8. `Same city as shot 1, wider. At the end of the skewer street stands a tiny replica of the real restaurant storefront (attach storefront.jpg as reference): dark navy-blue illuminated sign, stone-pattern wall, small outdoor tables and chairs. Tiny JLab chefs walking into it, golden steam, night-blue glow from the sign, loopable.`
+
+## الصور الحقيقية
+- `real-dinner.jpg`: عشانا (اللقطة ٧).
+- `storefront.jpg`: واجهة المحل في جدعلي (مرجع لنسخة الميني + آخر لقطة).
 
 ## الكابشن
 مدينة كاملة من التكة… والطباخين فريق JLab 🔥
-عشانا البارحة من صبر أيوب، لحم طري يذوب بروحه.
+عشانا البارحة من صبر أيوب في جدعلي، لحم طري يذوب بروحه.
 احفظه لعشاكم الجاي 🧡
 
 #مطاعم_البحرين #تكة #عالم_مصغر #جي_لاب #البحرين
