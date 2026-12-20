@@ -13,6 +13,8 @@
 // الـCSV: أول سطر أسماء الأعمدة (مثل name,class). يقبل ملف Excel المحفوظ CSV UTF-8.
 // الطلع: PNG لكل سطر (اسم الملف من أول عمود)، و--pdf يسوي PDF لكل وحد + ملف واحد فيه الكل
 // للمطبعة، و--sheet صورة مراجعة فيها كل البطاقات مصغرة.
+// --tile 3x4 يرص البطاقات الصغيرة (ستيكرات القرقاعون، كروت الأسماء) ٣ بالعرض × ٤ بالطول في كل ورقة A4
+// ويطلع _tiles.pdf مع خط قص خفيف حول كل وحدة.
 // --scale 3 يعني دقة ٣ أضعاف (A4 تطلع تقريباً 300 DPI للطباعة). الافتراضي 2.
 
 import fs from 'fs';
@@ -33,10 +35,11 @@ const opt = (n, d) => { const i = args.indexOf(n); if (i < 0) return d; const v 
 const wantPdf = flag('--pdf');
 const wantSheet = flag('--sheet');
 const scale = parseFloat(opt('--scale', '2'));
+const tile = opt('--tile', ''); // مثل 3x4: يرص البطاقات في ورق A4 للطباعة (ستيكرات، كروت أسماء)
 const outDir = path.resolve(opt('-o', 'cards_out'));
 const [tplPath, csvPath] = args;
 if (!tplPath || !csvPath) {
-  console.error('الاستخدام: node tools/batch_cards.mjs قالب.html أسماء.csv -o طلع/ [--pdf] [--sheet] [--scale 3]');
+  console.error('الاستخدام: node tools/batch_cards.mjs قالب.html أسماء.csv -o طلع/ [--pdf] [--sheet] [--tile 3x4] [--scale 3]');
   process.exit(1);
 }
 
@@ -138,6 +141,29 @@ if (wantPdf && pngs.length) {
   await p2.pdf({ path: path.join(outDir, '_all.pdf'), width: W + 'px', height: H + 'px', printBackground: true,
     margin: { top: 0, right: 0, bottom: 0, left: 0 } });
   await p2.close(); fs.rmSync(tmp);
+}
+
+// رص البطاقات في ورق A4 (--tile 3x4)
+if (tile && pngs.length) {
+  const [tc, tr] = tile.split('x').map(Number);
+  const per = tc * tr, mg = 8, gp = 4; // ملي
+  const cw = Math.min((210 - 2 * mg - (tc - 1) * gp) / tc, ((297 - 2 * mg - (tr - 1) * gp) / tr) * W / H);
+  const ch = cw * H / W;
+  let body = '';
+  for (let i = 0; i < pngs.length; i += per) {
+    body += `<div class="pg">` + pngs.slice(i, i + per).map((p) => `<div class="c"><img src="file://${p}"></div>`).join('') + '</div>';
+  }
+  const all = `<html><head><style>@page{size:A4;margin:0}body{margin:0}
+    .pg{width:210mm;height:297mm;padding:${mg}mm;display:grid;grid-template-columns:repeat(${tc},${cw}mm);grid-auto-rows:${ch}mm;
+      gap:${gp}mm;justify-content:center;align-content:center;page-break-after:always;box-sizing:border-box}
+    .c{outline:0.2mm dashed #bbb;outline-offset:1mm}.c img{width:100%;height:100%;display:block}</style></head><body>${body}</body></html>`;
+  const tmp = path.join(outDir, '.tmp_tiles.html');
+  fs.writeFileSync(tmp, all);
+  const p4 = await browser.newPage();
+  await p4.goto('file://' + tmp, { waitUntil: 'load' });
+  await p4.pdf({ path: path.join(outDir, '_tiles.pdf'), format: 'A4', printBackground: true, margin: { top: 0, right: 0, bottom: 0, left: 0 } });
+  await p4.close(); fs.rmSync(tmp);
+  console.log(`_tiles.pdf: ${Math.ceil(pngs.length / per)} ورقة A4، كل وحدة تقريباً ${cw.toFixed(0)}×${ch.toFixed(0)} ملي`);
 }
 
 // صورة مراجعة: كل البطاقات مصغرة مع رقمها

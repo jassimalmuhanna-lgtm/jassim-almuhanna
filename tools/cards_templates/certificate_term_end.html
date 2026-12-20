@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- شهادة شكر نهاية الفصل (هدية المدرسة لطلابها). A4 بالعرض. الأعمدة: name, class, school, teacher, date
+     مثال: node tools/batch_cards.mjs tools/cards_templates/certificate_term_end.html أسماء.csv -o طلع/ --pdf --sheet --scale 3 -->
+<meta name="card-size" content="1123x794">
+<style>
+  @font-face { font-family: Reem; src: url("../../jassim/jlab/fonts/reemkufi/ReemKufi[wght].ttf"); }
+  @font-face { font-family: Ruqaa; src: url("../../jassim/jlab/fonts/arefruqaa/ArefRuqaa-Bold.ttf"); }
+  @font-face { font-family: Tajawal; src: url("../../jassim/jlab/fonts/tajawal/Tajawal-Regular.ttf"); }
+  @font-face { font-family: Tajawal; font-weight: 700; src: url("../../jassim/jlab/fonts/tajawal/Tajawal-Bold.ttf"); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1123px; height: 794px; overflow: hidden; }
+  body { background: #fffdf8; font-family: Tajawal, sans-serif; color: #1c2a44; position: relative; }
+  .corner { position: absolute; width: 260px; height: 260px; border-radius: 50%; }
+  .c1 { top: -120px; right: -120px; background: #2E6FD8; opacity: .14; }
+  .c2 { bottom: -140px; left: -110px; background: #F5B82E; opacity: .22; width: 320px; height: 320px; }
+  .c3 { top: 60px; left: 70px; width: 70px; height: 70px; background: #F5B82E; opacity: .35; }
+  .frame { position: absolute; inset: 30px; border: 3px solid #2E6FD8; border-radius: 22px; }
+  .frame::after { content: ""; position: absolute; inset: 8px; border: 1.5px dashed #F5B82E; border-radius: 16px; }
+  .pencil { position: absolute; top: 58px; right: 70px; font-size: 40px; color: #F5B82E; }
+  .content { position: absolute; top: 70px; bottom: 66px; left: 90px; right: 90px;
+             display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .school { font: 700 24px Tajawal; color: #5b6a86; }
+  h1 { font: 700 76px Reem; color: #2E6FD8; margin-top: 14px; line-height: 1.1; }
+  .lead { font-size: 26px; margin-top: 16px; }
+  .name { font: 700 92px Ruqaa; color: #1c2a44; margin-top: 6px; width: 100%; height: 130px; line-height: 130px; overflow: hidden; }
+  .line { width: 380px; height: 3px; background: linear-gradient(90deg, transparent, #F5B82E, transparent); }
+  .class { font: 700 26px Tajawal; color: #2E6FD8; margin-top: 12px; }
+  .why { font-size: 25px; line-height: 1.7; margin-top: 14px; max-width: 820px; }
+  .foot { margin-top: auto; width: 100%; display: flex; justify-content: space-between; align-items: flex-end; font-size: 20px; color: #5b6a86; }
+  .sign { border-top: 1.5px solid #5b6a86; padding-top: 6px; min-width: 220px; }
+</style>
+</head>
+<body>
+  <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div>
+  <div class="frame"></div>
+  <div class="pencil">✎</div>
+  <div class="content">
+    <div class="school">{{school}}</div>
+    <h1>شهادة شكر وتقدير</h1>
+    <div class="lead">بكل حب وفخر، تُقدَّم هذه الشهادة إلى</div>
+    <div class="name fit">{{name}}</div>
+    <div class="line"></div>
+    <div class="class">{{class}}</div>
+    <div class="why">تقديراً للاجتهاد والتميز طوال الفصل الدراسي الأول،<br>نتمنى لك إجازة سعيدة وفصلاً قادماً مليئاً بالنجاح.</div>
+    <div class="foot">
+      <div>التاريخ: {{date}}</div>
+      <div class="sign">{{teacher}}</div>
+    </div>
+  </div>
+</body>
+</html>

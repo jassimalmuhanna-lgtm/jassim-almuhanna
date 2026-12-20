@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- ستيكر قرقاعون دائري باسم الطفل (يلزق على كيس القرقاعون). الأعمدة: name, from
+     للطباعة: node tools/batch_cards.mjs tools/cards_templates/gargaoon_sticker.html أسماء.csv -o طلع/ --tile 3x4 --scale 2
+     (--tile 3x4 = ١٢ ستيكر في ورقة A4، قطر الستيكر تقريباً ٦ سم) -->
+<meta name="card-size" content="600x600">
+<style>
+  @font-face { font-family: Reem; src: url("../../jassim/jlab/fonts/reemkufi/ReemKufi[wght].ttf"); }
+  @font-face { font-family: Marhey; src: url("../../jassim/jlab/fonts/marhey/Marhey[wght].ttf"); }
+  @font-face { font-family: Tajawal; font-weight: 700; src: url("../../jassim/jlab/fonts/tajawal/Tajawal-Bold.ttf"); }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 600px; height: 600px; overflow: hidden; background: transparent; }
+  .disc { position: absolute; inset: 6px; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #1d3b8f 0%, #0A1633 72%);
+          border: 10px solid #F5B82E; box-shadow: inset 0 0 0 6px #0A1633, inset 0 0 0 9px #F5B82E88; }
+  .moon { position: absolute; top: 70px; left: 50%; margin-left: -46px; width: 92px; height: 92px; border-radius: 50%;
+          box-shadow: -18px 12px 0 0 #F5B82E; transform: rotate(-25deg); }
+  .stars { position: absolute; top: 96px; width: 100%; text-align: center; color: #F5B82E; font-size: 26px; letter-spacing: 120px; padding-right: 0; }
+  .t1 { position: absolute; top: 190px; width: 100%; text-align: center; font: 700 64px Reem; color: #F5B82E; }
+  .name { position: absolute; top: 285px; left: 70px; right: 70px; height: 110px; line-height: 110px; text-align: center;
+          font: 700 84px Marhey, Reem; color: #fff; white-space: nowrap; overflow: hidden; }
+  .from { position: absolute; top: 420px; left: 110px; right: 110px; text-align: center; font: 700 30px Tajawal; color: #ffffffcc; white-space: nowrap; overflow: hidden; }
+  .dots { position: absolute; bottom: 70px; width: 100%; text-align: center; color: #F5B82E; font-size: 22px; letter-spacing: 10px; }
+</style>
+</head>
+<body>
+  <div class="disc"></div>
+  <div class="moon"></div>
+  <div class="stars">✦ ✦</div>
+  <div class="t1">قرقاعون</div>
+  <div class="name fit">{{name}}</div>
+  <div class="from fit">{{from}}</div>
+  <div class="dots">• • • • •</div>
+</body>
+</html>
