@@ -1,0 +1,209 @@
+import subprocess, numpy as np, json, math, random, sys
+from PIL import Image, ImageDraw, ImageFilter
+sys.path.insert(0, '/tmp/claude-0/s/409152755040/scratchpad/ist')
+from cupmask import cup_mask
+MODE = sys.argv[1] if len(sys.argv) > 1 else 'calm'
+W, H, FPS = 1080, 1920, 30
+D = '/tmp/claude-0/s/409152755040/scratchpad/ist/'
+ORANGE = np.array([255, 122, 26], np.float32)
+random.seed(3)
+
+class Reader:
+    def __init__(s, path, start, clamp=None):
+        s.start = start; s.clamp = clamp
+        s.p = subprocess.Popen(['ffmpeg', '-v', 'quiet', '-i', path, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE)
+        s.idx = -1; s.cur = None; s.done = False
+    def get(s, g):
+        want = max(0, g - s.start)
+        if s.clamp is not None: want = min(want, s.clamp)
+        while s.idx < want and not s.done:
+            b = s.p.stdout.read(W * H * 3)
+            if len(b) < W * H * 3: s.done = True; break
+            s.cur = np.frombuffer(b, np.uint8).reshape(H, W, 3).astype(np.float32); s.idx += 1
+        return s.cur
+
+cuts = {'A': 0, 'B': 90, 'C': 150, 'D': 210, 'E': 258, 'F': 336, 'G': 396, 'H': 456, 'I': 522, 'J': 582, 'K': 660, 'L': 738}
+early = {'E': 6, 'J': 14}
+R = {k: Reader(D + f'seg/{k}.mp4', v - early.get(k, 0), 22 if k == 'D' else None) for k, v in cuts.items()}
+if MODE == 'crazy' and __import__('os').path.exists(D + 'seg/H_crazy.mp4'):
+    R['H'] = Reader(D + 'seg/H_crazy.mp4', cuts['H'])
+order = list(cuts); END0, TOTAL = 822, 930
+def seg_at(g):
+    cur = 'A'
+    for k in order:
+        if g >= cuts[k]: cur = k
+    return cur
+def ease(t): t = min(1, max(0, t)); return t * t * (3 - 2 * t)
+def ease_in(t): t = min(1, max(0, t)); return t ** 2.2
+def ease_out(t): t = min(1, max(0, t)); return 1 - (1 - t) ** 2.4
+def to_img(a): return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
+def zoom(a, z, cx=0.5, cy=0.5):
+    if abs(z - 1) < 1e-3: return a
+    im = to_img(a); nw, nh = int(W * z), int(H * z)
+    im = im.resize((nw, nh), Image.BILINEAR)
+    x0 = int(cx * nw - cx * W); y0 = int(cy * nh - cy * H)
+    x0 = max(0, min(nw - W, x0)); y0 = max(0, min(nh - H, y0))
+    return np.asarray(im.crop((x0, y0, x0 + W, y0 + H)), np.float32)
+def shift(a, dx, dy, blur=0, axis='x'):
+    out = np.roll(np.roll(a, int(dy), 0), int(dx), 1)
+    if blur > 1:
+        n = 6; acc = np.zeros_like(out)
+        for k in range(n):
+            o = int(blur * (k / (n - 1) - 0.5))
+            acc += np.roll(out, o, 1 if axis == 'x' else 0)
+        out = acc / n
+    return out
+
+# ---------- signature JLab triangle
+def tri_mask(cx, cy, size, rot=0.0):
+    pts = [(-0.45, -0.55), (0.62, 0.0), (-0.45, 0.55)]
+    c, s_ = math.cos(rot), math.sin(rot)
+    P = [(cx + size * (x * c - y * s_), cy + size * (x * s_ + y * c)) for x, y in pts]
+    m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).polygon(P, fill=255)
+    e = Image.new('L', (W, H), 0); ImageDraw.Draw(e).polygon(P, outline=255, width=10)
+    glow = e.filter(ImageFilter.GaussianBlur(16))
+    return (np.asarray(m, np.float32) / 255)[..., None], (np.asarray(e.filter(ImageFilter.GaussianBlur(1.5)), np.float32) / 255)[..., None], (np.asarray(glow, np.float32) / 255)[..., None]
+def tri_wipe(a, b, t):
+    tt = ease_in(t); size = 40 + tt * 4200; cx = W / 2 + 60 - tt * 300
+    m, e, g = tri_mask(cx, H * 0.45, size)
+    out = a * (1 - m) + b * m
+    return out * (1 - e) + ORANGE * e + ORANGE * g * 0.5
+
+def pause_icon(fr, k, cy=H * 0.22):
+    img = Image.new('L', (W, H), 0); d = ImageDraw.Draw(img)
+    cx, s = W / 2, 150
+    if k < 0.5:
+        q = ease(k * 2)
+        d.polygon([(cx - 0.45 * s, cy - 0.55 * s), (cx + 0.62 * s * (1 - q) + 0.05 * s * q, cy), (cx - 0.45 * s, cy + 0.55 * s)], fill=255)
+    else:
+        q = ease((k - 0.5) * 2); bw, gap = 0.30 * s, 0.22 * s * q
+        d.rounded_rectangle([cx - gap / 2 - bw, cy - 0.55 * s, cx - gap / 2, cy + 0.55 * s], 16, fill=255)
+        d.rounded_rectangle([cx + gap / 2, cy - 0.55 * s, cx + gap / 2 + bw, cy + 0.55 * s], 16, fill=255)
+    m = (np.asarray(img, np.float32) / 255)[..., None]
+    g = (np.asarray(img.filter(ImageFilter.GaussianBlur(28)), np.float32) / 255)[..., None]
+    return (fr + ORANGE * g * 0.8) * (1 - m) + ORANGE * m
+
+def pixel_wipe(a, b, t, seed=1):
+    bs = 54; gw, gh = W // bs + 1, H // bs + 1
+    rng = np.random.default_rng(seed)
+    xs = np.arange(gw)[None, :].repeat(gh, 0)
+    thr = (1 - xs / gw) * 0.7 + rng.uniform(0, 0.3, (gh, gw))
+    st = t * 1.25 - thr
+    sw = np.kron((st > 0).astype(np.float32), np.ones((bs, bs)))[:H, :W, None]
+    gl = np.kron(np.clip(1 - np.abs(st) * 8, 0, 1), np.ones((bs, bs)))[:H, :W, None]
+    out = a * (1 - sw) + b * sw
+    return out * (1 - gl * 0.5) + ORANGE * gl * 0.5
+
+def light_leak(fr, k):
+    yy, xx = np.mgrid[0:H:4, 0:W:4]
+    r = np.sqrt((xx - W * 0.85) ** 2 + (yy - H * 0.2) ** 2)
+    g = np.exp(-(r / 700) ** 2)
+    g = np.asarray(Image.fromarray((g * 255).astype(np.uint8)).resize((W, H), Image.BILINEAR), np.float32)[..., None] / 255
+    col = np.array([255, 170, 90], np.float32)
+    return fr * (1 - 0.6 * k * g) + col * (0.95 * k * g) + 255 * 0.25 * k * g
+
+# cup mask for the train-into-cup transition (computed on I's frames)
+def cup_window(a, b, t):
+    m2 = cup_mask(np.clip(a, 0, 255).astype(np.uint8))
+    ys, xs = np.where(m2 > 0.5)
+    cx, cy = (xs.mean() / W, ys.mean() / H) if len(xs) else (0.3, 0.6)
+    z = 1 + 9 * ease_in(t)
+    az = zoom(a, z, cx, cy)
+    mz = zoom(np.repeat(m2[..., None] * 255, 3, 2), z, cx, cy)[..., :1] / 255
+    edge = np.asarray(to_img(np.repeat(mz * 255, 3, 2)).convert('L').filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(3)), np.float32)[..., None] / 255
+    fade = ease((t - 0.75) / 0.25)
+    inside = np.clip(mz + fade, 0, 1)
+    return az * (1 - inside) + b * inside + ORANGE * np.clip(edge * 3, 0, 1) * 0.7 * (1 - fade)
+
+# ---------- captions
+CAP = {}
+def cap(id):
+    if id not in CAP: CAP[id] = np.asarray(Image.open(D + f'txt2/{id}.png').convert('RGBA'), np.float32)
+    return CAP[id]
+caps = [('a1', 12, 90), ('a2', 40, 90), ('b1', 96, 150), ('b2', 108, 150), ('c1', 156, 210, 'shake'),
+        ('d', 244, 266, 'pop'), ('e1', 272, 336), ('e2', 284, 336), ('f1', 342, 392), ('f2', 352, 392),
+        ('g1', 402, 452), ('g2', 412, 452), ('i1', 526, 568), ('i2', 538, 568), ('j1', 600, 660), ('j2', 612, 660), ('k1', 666, 738), ('k2', 680, 738),
+        ('l1', 750, 822), ('l2', 762, 822), ('m1', 842, 930), ('m2', 866, 930), ('m3', 878, 930)]
+def put(fr, arr, alpha, dx=0, dy=0, scale=1.0):
+    if scale != 1.0:
+        a = arr[..., 3]; ys, xs = np.where(a > 10)
+        cx, cy = (xs.mean() / W, ys.mean() / H) if len(xs) else (0.5, 0.5)
+        arr = np.dstack([zoom(arr[..., :3], scale, cx, cy), zoom(np.repeat(arr[..., 3:4], 3, 2), scale, cx, cy)[..., :1]])
+    if dx or dy: arr = np.roll(np.roll(arr, int(dy), 0), int(dx), 1)
+    a = arr[..., 3:4] / 255 * alpha
+    return fr * (1 - a) + arr[..., :3] * a
+def captions(fr, g):
+    for c in caps:
+        id, s, e = c[:3]; fx = c[3] if len(c) > 3 else ''
+        if not (s <= g < e): continue
+        tin = (g - s) / 9; tout = (e - g) / 6
+        al = min(1, ease(tin), ease(tout)); dy = (1 - ease_out(tin)) * 22; dx = 0; sc = 1.0
+        if fx == 'shake' and g < 200: dx = random.uniform(-5, 5); dy += random.uniform(-4, 4)
+        if fx == 'pop': sc = 1 + 0.18 * (1 - ease_out((g - s) / 6)); dy = 0
+        fr = put(fr, cap(id), al, dx, dy, sc)
+    return fr
+
+logo = Image.open(D + 'logo-main.png').convert('RGBA')
+YY, XX = np.mgrid[0:H, 0:W]
+BG = np.zeros((H, W, 3), np.float32) + np.array([6, 9, 22], np.float32)
+BG += ORANGE * (np.exp(-(np.sqrt((XX - W / 2) ** 2 + (YY - H * 0.40) ** 2) / 520) ** 2) * 0.2)[..., None]
+def end_card(g):
+    t = g - END0; k = ease_out(t / 18)
+    sz = int(600 * (0.75 + 0.25 * k))
+    canvas = Image.new('RGBA', (W, H), (0, 0, 0, 0)); canvas.paste(logo.resize((sz, sz), Image.LANCZOS), ((W - sz) // 2, int(H * 0.40 - sz / 2)))
+    arr = np.asarray(canvas, np.float32); a = arr[..., 3:4] / 255 * k
+    return BG * (1 - a) + arr[..., :3] * a
+
+def d_frame(g):
+    fr = R['D'].get(g)
+    if g >= 232:
+        grey = fr.mean(2, keepdims=True); k = ease((g - 232) / 6)
+        fr = (fr * (1 - 0.75 * k) + grey * 0.75 * k) * (1 - 0.35 * k)
+        if g < 240:
+            ic = np.roll(pause_icon(np.zeros_like(fr), 0), int((1 - ease((g - 232) / 8)) * -500), 0)
+            fr = np.maximum(fr, ic)
+        else:
+            kk = 0.5 + 0.5 * min(1, (g - 240) / 6) if g < 252 else 0.5 + 0.5 * (1 - min(1, (g - 252) / 4))
+            fr = pause_icon(fr, kk)
+    return fr
+
+def frame(g):
+    if g >= END0 - 12:
+        endf = end_card(max(g, END0))
+        if g < END0 + 4: return tri_wipe(R['L'].get(g), endf, (g - (END0 - 12)) / 16)
+        return endf
+    s = seg_at(g)
+    fr = d_frame(g) if s == 'D' else R[s].get(g)
+    # A -> B : whip pan right (people/tram move that way)
+    if 86 <= g < 90:  k = (g - 85) / 4; fr = shift(fr, k * 260, 0, 160 * k)
+    if 90 <= g < 95:  k = 1 - (g - 89) / 5; fr = shift(fr, -k * 260, 0, 160 * k)
+    # D -> E : the JLab triangle (signature)
+    if 252 <= g < 264: fr = tri_wipe(d_frame(g), R['E'].get(g), (g - 252) / 12)
+    # E -> F : tilt up, following the cat's gaze
+    if 326 <= g < 346:
+        t = ease((g - 326) / 20)
+        a = R['E'].get(min(g, 335)); b = R['F'].get(g)
+        fr = shift(a, 0, t * H, 90 * math.sin(math.pi * t), 'y')
+        fb = shift(b, 0, (t - 1) * H, 90 * math.sin(math.pi * t), 'y')
+        mask = (np.arange(H) < t * H)[:, None, None]
+        fr = np.where(mask, fb, fr)
+    # F -> G : cup to cup zoom-through
+    if 388 <= g < 396: fr = zoom(fr, 1 + 1.6 * ease_in((g - 387) / 8), 0.52, 0.62)
+    if 396 <= g < 404: fr = zoom(fr, 1 + 1.6 * (1 - ease_out((g - 395) / 8)), 0.25, 0.2)
+    # G -> H : JLab pixels
+    if 456 <= g < 468: fr = pixel_wipe(R['G'].get(g), R['H'].get(g), (g - 456) / 12, 1)
+    # I -> J : the train goes into the red cup
+    if 568 <= g < 582: fr = cup_window(R['I'].get(g), R['J'].get(g), (g - 568) / 14)
+    # J -> K : warm light leak
+    if 652 <= g < 668: fr = light_leak(fr, math.sin(math.pi * (g - 652) / 16))
+    # K -> L : soft punch-in
+    if 738 <= g < 744: fr = zoom(fr, 1 + 0.06 * (1 - (g - 738) / 6))
+    return fr
+
+enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                        '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', D + f'v2_{MODE}_noaudio.mp4'], stdin=subprocess.PIPE)
+for g in range(TOTAL):
+    f = captions(frame(g), g)
+    enc.stdin.write(np.clip(f, 0, 255).astype(np.uint8).tobytes())
+    if g % 150 == 0: print(g, flush=True)
+enc.stdin.close(); enc.wait(); print('done')
