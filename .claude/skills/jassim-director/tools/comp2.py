@@ -167,30 +167,41 @@ def choc_lake(fr, g):
     out = out * (1 - band) + bl * band
     grey = out.mean(2, keepdims=True); out = np.clip(grey + (out - grey) * 1.25, 0, 255)
     return out
-WALK = None
+FIGS = None
 def tiny_people(fr, g, l):
-    global WALK
-    if WALK is None:
-        z = np.load(D + 'crz/walkers.npz'); WALK = [z['a'], z['b']]
+    global FIGS
+    if FIGS is None:
+        z = np.load(D + 'crz/figs.npz'); FIGS = {k: Image.fromarray(z[k], 'RGBA') for k in z.files}
     z = 1.05 + 0.004 * l; zr = z / 1.05; cx, cy = 0.45 * W, 0.62 * H
     out = to_img(fr)
-    specs = [(0, 0, 120, 1520, 3.2, False, 1.0), (1, 10, 930, 1500, -2.6, True, 1.0), (0, 30, 40, 1200, 1.2, False, 0.75),
-             (1, 25, 980, 1270, -1.0, True, 0.8), (0, 45, 520, 1560, 2.0, False, 1.1)]
-    for wi, off, x0, y0, vx, mir, sc in specs:
-        seq = WALK[wi]; im = Image.fromarray(seq[(l * 1 + off) % len(seq)], 'RGBA')
-        if mir: im = im.transpose(Image.FLIP_LEFT_RIGHT)
-        w_, h_ = int(136 * sc * zr * 1.35), int(176 * sc * zr * 1.35)
-        im = im.resize((max(2, w_), max(2, h_)), Image.LANCZOS)
-        x = (x0 + vx * l - cx) * zr + cx; y = (y0 - cy) * zr + cy
-        sh = Image.new('RGBA', im.size, (20, 10, 5, 0)); sh.putalpha(im.split()[3].point(lambda v: int(v * 0.35)))
-        out.paste(sh, (int(x - w_ / 2 + 6), int(y - h_ + 6)), sh)
-        out.paste(im, (int(x - w_ / 2), int(y - h_)), im)
+    st = (l // 2) * 2  # stop-motion: move every 2 frames
+    # name, feet x, feet y, height, vx, sway
+    specs = [('map', 135, 1175, 150, 0.0, 1.5), ('bag', 205, 1575, 185, 0.0, 1.0), ('yellow', 380, 1540, 195, 0.0, 2.0),
+             ('blue', 640, 1560, 195, 0.0, 2.0), ('couple', 900 - 1.6 * st, 1490, 190, 1, 0), ('pack', 1000 - 0.8 * st, 1270, 165, 1, 0)]
+    specs.sort(key=lambda q: q[2])
+    for n, fx, fy, hh, walk, sway in specs:
+        im = FIGS[n]; h_ = int(hh * zr); w_ = int(im.width * h_ / im.height)
+        bob = int(abs(math.sin(st * 0.5)) * 6 * zr) if walk else 0
+        rot = math.sin(l * 0.15 + fx) * sway
+        fi = im.resize((w_, h_), Image.LANCZOS)
+        if rot: fi = fi.rotate(rot, resample=Image.BICUBIC, expand=True, center=(w_ / 2, h_))
+        x = (fx - cx) * zr + cx; y = (fy - cy) * zr + cy
+        sh = Image.new("L", (int(w_ * 1.5), int(h_ * 0.2)), 0)
+        ImageDraw.Draw(sh).ellipse([sh.width * 0.12, sh.height * 0.2, sh.width * 0.88, sh.height * 0.8], fill=95)
+        sh = sh.filter(ImageFilter.GaussianBlur(9))
+        dark = Image.new('RGBA', sh.size, (25, 12, 5, 0)); dark.putalpha(sh)
+        out.paste(dark, (int(x - sh.width / 2), int(y - sh.height / 2)), dark)
+        out.paste(fi, (int(x - fi.width / 2), int(y - fi.height - bob)), fi)
     return np.asarray(out, np.float32)
 MC = None
 def mc_from_steam(fr, g, tl, gk=0.0):
     global MC
     if MC is None: MC = np.load(D + 'crz/mc.npy', mmap_mode='r')
-    k = MC[min(len(MC) - 1, max(0, tl - 6))]
+    k = np.array(MC[min(len(MC) - 1, max(0, tl - 6))])
+    yy_ = np.linspace(0, 1, 1220)[:, None]; xx_ = np.linspace(0, 1, 1080)[None, :]
+    fb = np.clip((1 - yy_) / 0.35, 0, 1) ** 1.5; fl = np.clip(xx_ / 0.12, 0, 1)
+    fade = (fb * fl) * (1 - gk) + gk
+    k[..., 3] = (k[..., 3] * fade).astype(np.uint8)
     sc = 0.5 + 0.5 * gk; im = Image.fromarray(np.asarray(k), 'RGBA'); im = im.resize((int(1080 * sc), int(1220 * sc)), Image.BILINEAR)
     x0, y0 = (0.53 * W - 540 * 0.5), (0.53 * H - 1220 * 0.5)
     lay = Image.new('RGBA', (W, H)); lay.paste(im, (int(x0 * (1 - gk)), int(y0 * (1 - gk) + 700 * gk)))
@@ -198,6 +209,12 @@ def mc_from_steam(fr, g, tl, gk=0.0):
     nz = steam_density(g, 1.0); appear = ease(tl / 26)
     th = np.clip((appear * 1.4 - (1 - nz)) * 2.5, 0, 1)
     a = a * th
+    if gk < 0.6:
+        TT = R['T'].get(g); rr, gg_, bb = TT[..., 0], TT[..., 1], TT[..., 2]
+        gm0 = ((rr > 60) & (gg_ < 0.5 * rr) & (bb < 0.5 * rr)).astype(np.uint8) * 255
+        gm_ = np.asarray(Image.fromarray(gm0).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(4)), np.float32)[..., None] / 255
+        yy2 = (np.arange(H) > 0.5 * H)[:, None, None]
+        a = a * (1 - gm_ * yy2 * (1 - gk / 0.6))
     a = np.maximum(a, L[..., 3:4] / 255 * gk)
     rgb = L[..., :3] * (0.85 + 0.15 * gk) + STEAM * 0.15 * (1 - gk)
     return fr * (1 - a) + rgb * a
@@ -359,18 +376,29 @@ def frame(g):
             fr = tiny_people(choc_lake(fr, g), g, g - 396)
         if 714 <= g < 772:
             tl = g - 714
-            if g < 750:
+            if g < 740:
                 amt = ease(tl / 30)
                 d = np.clip(steam_density(g, amt * 0.65, 0.53, 0.55) * 1.5, 0, 1)
-                ap = ease((tl - 12) / 24)
                 fr = fr * (1 - d) + STEAM * d
-                if g >= 736:
-                    kk = ease((g - 736) / 12); full = steam_density(g, kk)
+                if g >= 728:
+                    full = steam_density(g, ease((g - 728) / 14) * 0.8)
                     fr = fr * (1 - full) + STEAM * full
-                if tl >= 8: fr = mc_from_steam(fr, g, tl - 8, ease((g - 736) / 14) if g >= 736 else 0.0)
-            else:
-                fr = steam_reveal(R['K'].get(g), g, (g - 750) / 22)
-                if g < 760: fr = mc_from_steam(fr, g, g - 722, 1.0)
+                if tl >= 8:
+                    gh = mc_from_steam(fr, g, tl - 8, 0.0)
+                    fo = 1 - ease((g - 730) / 10)
+                    fr = fr * (1 - fo) + gh * fo
+            if g >= 732:
+                global MC
+                if MC is None: MC = np.load(D + 'crz/mc.npy', mmap_mode='r')
+                kf = R['K'].get(g)
+                ka = np.array(MC[min(len(MC) - 1, max(0, g - 728))])[..., 3]
+                ka = np.asarray(Image.fromarray(ka).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(16)), np.float32) / 255
+                ms = np.zeros((H, W, 1), np.float32); ms[700:, :, 0] = ka
+                q = ease((g - 732) / 12); p = ease((g - 742) / 24)
+                aK = np.clip(np.maximum(p, ms * q), 0, 1)
+                fr = fr * (1 - aK) + kf * aK
+                v = np.clip(steam_density(g, 1.0) * (1 - ease((g - 744) / 26)) * 0.9, 0, 1) * (1 - ms * q * 0.85)
+                fr = fr * (1 - v) + STEAM * v
         if 506 <= g < 524:
             ai = min(65, g - 456); m2 = np.asarray(Image.fromarray(CAKE_A[ai]).resize((W, H)), np.float32) / 255
             fr = cup_out(R['H'].get(g), R['J'].get(g), (g - 506) / 18, m2)
