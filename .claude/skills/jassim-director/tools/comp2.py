@@ -151,6 +151,57 @@ def cup_to_tram(a, b, t, tx=435, ty=725, th=550):
     mm = np.clip(m2[..., None] * ease(t / 0.2) + grow, 0, 1)
     return a * (1 - mm) + lay * mm
 
+BROWN_RIPPLE = True
+def choc_lake(fr, g):
+    r, gg, b = fr[..., 0], fr[..., 1], fr[..., 2]
+    m = ((r > 50) & (r < 200) & (gg < 0.72 * r) & (b < 0.6 * r) & (r - b > 40)).astype(np.float32)
+    m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4)), np.float32) / 255
+    yy = np.arange(H)[:, None]; dx = (3 * np.sin(yy / 13.0 + g * 0.35)).astype(int)
+    xs = np.clip(np.arange(W)[None, :] + dx, 0, W - 1)
+    rip = fr[np.arange(H)[:, None], xs]
+    hl = np.zeros((H, W), np.float32)
+    out = fr * (1 - m[..., None]) + (rip + hl[..., None]) * m[..., None]
+    bl = np.asarray(to_img(out).filter(ImageFilter.GaussianBlur(9)), np.float32)
+    yv = np.arange(H)[:, None, None] / H
+    band = np.clip((np.abs(yv - 0.66) - 0.17) / 0.12, 0, 1)
+    out = out * (1 - band) + bl * band
+    grey = out.mean(2, keepdims=True); out = np.clip(grey + (out - grey) * 1.25, 0, 255)
+    return out
+WALK = None
+def tiny_people(fr, g, l):
+    global WALK
+    if WALK is None:
+        z = np.load(D + 'crz/walkers.npz'); WALK = [z['a'], z['b']]
+    z = 1.05 + 0.004 * l; zr = z / 1.05; cx, cy = 0.45 * W, 0.62 * H
+    out = to_img(fr)
+    specs = [(0, 0, 120, 1520, 3.2, False, 1.0), (1, 10, 930, 1500, -2.6, True, 1.0), (0, 30, 40, 1200, 1.2, False, 0.75),
+             (1, 25, 980, 1270, -1.0, True, 0.8), (0, 45, 520, 1560, 2.0, False, 1.1)]
+    for wi, off, x0, y0, vx, mir, sc in specs:
+        seq = WALK[wi]; im = Image.fromarray(seq[(l * 1 + off) % len(seq)], 'RGBA')
+        if mir: im = im.transpose(Image.FLIP_LEFT_RIGHT)
+        w_, h_ = int(136 * sc * zr * 1.35), int(176 * sc * zr * 1.35)
+        im = im.resize((max(2, w_), max(2, h_)), Image.LANCZOS)
+        x = (x0 + vx * l - cx) * zr + cx; y = (y0 - cy) * zr + cy
+        sh = Image.new('RGBA', im.size, (20, 10, 5, 0)); sh.putalpha(im.split()[3].point(lambda v: int(v * 0.35)))
+        out.paste(sh, (int(x - w_ / 2 + 6), int(y - h_ + 6)), sh)
+        out.paste(im, (int(x - w_ / 2), int(y - h_)), im)
+    return np.asarray(out, np.float32)
+MC = None
+def mc_from_steam(fr, g, tl, gk=0.0):
+    global MC
+    if MC is None: MC = np.load(D + 'crz/mc.npy', mmap_mode='r')
+    k = MC[min(len(MC) - 1, max(0, tl - 6))]
+    sc = 0.5 + 0.5 * gk; im = Image.fromarray(np.asarray(k), 'RGBA'); im = im.resize((int(1080 * sc), int(1220 * sc)), Image.BILINEAR)
+    x0, y0 = (0.53 * W - 540 * 0.5), (0.53 * H - 1220 * 0.5)
+    lay = Image.new('RGBA', (W, H)); lay.paste(im, (int(x0 * (1 - gk)), int(y0 * (1 - gk) + 700 * gk)))
+    L = np.asarray(lay, np.float32); a = L[..., 3:4] / 255
+    nz = steam_density(g, 1.0); appear = ease(tl / 26)
+    th = np.clip((appear * 1.4 - (1 - nz)) * 2.5, 0, 1)
+    a = a * th
+    a = np.maximum(a, L[..., 3:4] / 255 * gk)
+    rgb = L[..., :3] * (0.85 + 0.15 * gk) + STEAM * 0.15 * (1 - gk)
+    return fr * (1 - a) + rgb * a
+
 TEA = np.asarray(Image.open(D + 'crz/tea.png').convert('RGB'), np.float32)
 _rng = np.random.default_rng(7); NZ = [_rng.random((48 * 2 ** o, 27 * 2 ** o)) for o in range(4)]
 def steam_density(g, amount, cx=0.53, rim=0.53):
@@ -280,7 +331,7 @@ def frame(g):
     # D -> E : the JLab triangle (signature)
     if 252 <= g < 264: fr = tri_wipe(d_frame(g), R['E'].get(g), (g - 252) / 12)
     # E -> F : tilt up, following the cat's gaze
-    if 326 <= g < 346:
+    if MODE != 'crazy' and 326 <= g < 346:
         t = ease((g - 326) / 20)
         a = R['E'].get(min(g, 335)); b = R['F'].get(g)
         fr = shift(a, 0, t * H, 90 * math.sin(math.pi * t), 'y')
@@ -294,28 +345,32 @@ def frame(g):
     if MODE != 'crazy' and 456 <= g < 468: fr = pixel_wipe(R['G'].get(g), R['H'].get(g), (g - 456) / 12, 1)
     # I -> J : the train goes into the red cup
     if MODE == 'crazy':
+        if g < 18:
+            t = 0.08 + 0.92 * (g / 18)
+            if g < 4: return BG.copy() + 0
+            fr = tri_wipe(BG.copy(), fr, t)
+        if 326 <= g < 346:
+            t = ease((g - 326) / 20); a = R['E'].get(min(g, 335)); b = R['F'].get(g)
+            off = int((t - 1) * H); fb = np.roll(b, off, 0)
+            mask = (np.arange(H) < t * H)[:, None, None]
+            edge = np.exp(-((np.arange(H) - t * H) / 40.0) ** 2)[:, None, None]
+            fr = np.where(mask, fb, a * (1 - 0.35 * t)) * (1 - 0.45 * edge * (1 - mask))
+        if 396 <= g < 456:
+            fr = tiny_people(choc_lake(fr, g), g, g - 396)
         if 714 <= g < 772:
             tl = g - 714
             if g < 750:
                 amt = ease(tl / 30)
                 d = np.clip(steam_density(g, amt * 0.65, 0.53, 0.55) * 1.5, 0, 1)
                 ap = ease((tl - 12) / 24)
-                kb = R['K'].get(g); sc = 0.55; cx = 0.53
-                gi = to_img(kb).resize((int(W * sc), int(H * sc)), Image.BILINEAR)
-                px, py = int(cx * W - W * sc * 0.45), int(0.55 * H - H * sc)
-                lay = Image.new('RGB', (W, H), tuple(int(v) for v in STEAM)); lay.paste(gi, (px, py))
-                gh = np.asarray(lay, np.float32)
-                el = Image.new('L', (W, H), 0)
-                ImageDraw.Draw(el).ellipse([px + W * sc * 0.08, py + H * sc * 0.42, px + W * sc * 0.85, py + H * sc * 1.0], fill=255)
-                el = np.asarray(el.filter(ImageFilter.GaussianBlur(45)), np.float32)[..., None] / 255
-                gm = np.clip(d * 1.4, 0, 1) * el * ap * 0.9
                 fr = fr * (1 - d) + STEAM * d
-                fr = fr * (1 - gm) + gh * gm
-                if g >= 740:
-                    kk = ease((g - 740) / 10); full = steam_density(g, kk)
+                if g >= 736:
+                    kk = ease((g - 736) / 12); full = steam_density(g, kk)
                     fr = fr * (1 - full) + STEAM * full
+                if tl >= 8: fr = mc_from_steam(fr, g, tl - 8, ease((g - 736) / 14) if g >= 736 else 0.0)
             else:
                 fr = steam_reveal(R['K'].get(g), g, (g - 750) / 22)
+                if g < 760: fr = mc_from_steam(fr, g, g - 722, 1.0)
         if 506 <= g < 524:
             ai = min(65, g - 456); m2 = np.asarray(Image.fromarray(CAKE_A[ai]).resize((W, H)), np.float32) / 255
             fr = cup_out(R['H'].get(g), R['J'].get(g), (g - 506) / 18, m2)
