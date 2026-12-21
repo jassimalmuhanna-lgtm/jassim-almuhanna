@@ -24,10 +24,14 @@ class Reader:
 
 cuts = {'A': 0, 'B': 90, 'C': 150, 'D': 210, 'E': 258, 'F': 336, 'G': 396, 'H': 456, 'I': 522, 'J': 582, 'K': 660, 'L': 738}
 early = {'E': 6, 'J': 14}
+if MODE == 'crazy':
+    cuts = {'B3': 0, 'C': 150, 'D': 210, 'E': 258, 'F': 336, 'G': 396, 'H': 456, 'J': 522, 'I': 600, 'N': 660, 'T': 720, 'K': 750, 'L': 790}
+    early = {'E': 6, 'J': 16, 'I': 10, 'N': 12, 'K': 22, 'L': 8}
 R = {k: Reader(D + f'seg/{k}.mp4', v - early.get(k, 0), 22 if k == 'D' else None) for k, v in cuts.items()}
-if MODE == 'crazy' and __import__('os').path.exists(D + 'seg/H_crazy2.mp4'):
-    R['H'] = Reader(D + 'seg/H_crazy2.mp4', cuts['H'])
-order = list(cuts); END0, TOTAL = 822, 930
+if MODE == 'crazy':
+    R['H'] = Reader(D + 'seg/H_crazy3.mp4', cuts['H'])
+    CAKE_A = np.load(D + 'crz/cake_alpha.npz')['a']
+order = sorted(cuts, key=lambda k: cuts[k]); END0, TOTAL = 822, 930
 def seg_at(g):
     cur = 'A'
     for k in order:
@@ -115,8 +119,8 @@ def cup_window(a, b, t):
     inside = np.clip(mz + fade, 0, 1)
     return az * (1 - inside) + b * inside + ORANGE * np.clip(edge * 3, 0, 1) * 0.7 * (1 - fade)
 
-def cup_out(a, b, t):
-    m2 = cup_mask(np.clip(a, 0, 255).astype(np.uint8))
+def cup_out(a, b, t, m2=None):
+    if m2 is None: m2 = cup_mask(np.clip(a, 0, 255).astype(np.uint8))
     ys, xs = np.where(m2 > 0.5)
     if len(xs): cx, cy, ch = xs.mean(), ys.mean(), ys.max() - ys.min()
     else: cx, cy, ch = W * 0.4, H * 0.6, 500
@@ -134,9 +138,90 @@ def cup_out(a, b, t):
     out = bgd * (1 - mk) + np.asarray(lay, np.float32) * mk
     return out + ORANGE * np.clip(e * 4, 0, 1) * free * (1 - k) * 0.9
 
+def cup_to_tram(a, b, t, tx=435, ty=725, th=550):
+    m2 = cup_mask(np.clip(a, 0, 255).astype(np.uint8)); ys, xs = np.where(m2 > 0.5)
+    cx, cy, ch = (xs.mean(), ys.mean(), ys.max() - ys.min()) if len(xs) else (W * 0.35, H * 0.6, 900)
+    k = ease(t); sc = (ch / th) * (1 - k) + 1 * k
+    ox = cx - tx * sc; oy = cy - ty * sc
+    ox = ox * (1 - k); oy = oy * (1 - k)
+    bi = to_img(b).resize((int(W * sc), int(H * sc)), Image.BILINEAR)
+    lay = Image.new('RGB', (W, H)); lay.paste(bi, (int(ox), int(oy)))
+    lay = np.asarray(lay, np.float32)
+    grow = ease((t - 0.15) / 0.6)
+    mm = np.clip(m2[..., None] * ease(t / 0.2) + grow, 0, 1)
+    return a * (1 - mm) + lay * mm
+
+BROWN_RIPPLE = True
+def choc_lake(fr, g):
+    r, gg, b = fr[..., 0], fr[..., 1], fr[..., 2]
+    m = ((r > 50) & (r < 200) & (gg < 0.72 * r) & (b < 0.6 * r) & (r - b > 40)).astype(np.float32)
+    m = np.asarray(Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4)), np.float32) / 255
+    yy = np.arange(H)[:, None]; dx = (3 * np.sin(yy / 13.0 + g * 0.35)).astype(int)
+    xs = np.clip(np.arange(W)[None, :] + dx, 0, W - 1)
+    rip = fr[np.arange(H)[:, None], xs]
+    hl = np.zeros((H, W), np.float32)
+    out = fr * (1 - m[..., None]) + (rip + hl[..., None]) * m[..., None]
+    bl = np.asarray(to_img(out).filter(ImageFilter.GaussianBlur(9)), np.float32)
+    yv = np.arange(H)[:, None, None] / H
+    band = np.clip((np.abs(yv - 0.66) - 0.17) / 0.12, 0, 1)
+    out = out * (1 - band) + bl * band
+    grey = out.mean(2, keepdims=True); out = np.clip(grey + (out - grey) * 1.25, 0, 255)
+    return out
+FIGS = None
+def tiny_people(fr, g, l):
+    global FIGS
+    if FIGS is None:
+        z = np.load(D + 'crz/figs.npz'); FIGS = {k: Image.fromarray(z[k], 'RGBA') for k in z.files}
+    z = 1.05 + 0.004 * l; zr = z / 1.05; cx, cy = 0.45 * W, 0.62 * H
+    out = to_img(fr)
+    st = (l // 2) * 2  # stop-motion: move every 2 frames
+    # name, feet x, feet y, height, vx, sway
+    specs = [('map', 135, 1175, 150, 0.0, 1.5), ('bag', 205, 1575, 185, 0.0, 1.0), ('yellow', 380, 1540, 195, 0.0, 2.0),
+             ('blue', 640, 1560, 195, 0.0, 2.0), ('couple', 900 - 1.6 * st, 1490, 190, 1, 0), ('pack', 1000 - 0.8 * st, 1270, 165, 1, 0)]
+    specs.sort(key=lambda q: q[2])
+    for n, fx, fy, hh, walk, sway in specs:
+        im = FIGS[n]; h_ = int(hh * zr); w_ = int(im.width * h_ / im.height)
+        bob = int(abs(math.sin(st * 0.5)) * 6 * zr) if walk else 0
+        rot = math.sin(l * 0.15 + fx) * sway
+        fi = im.resize((w_, h_), Image.LANCZOS)
+        if rot: fi = fi.rotate(rot, resample=Image.BICUBIC, expand=True, center=(w_ / 2, h_))
+        x = (fx - cx) * zr + cx; y = (fy - cy) * zr + cy
+        sh = Image.new("L", (int(w_ * 1.5), int(h_ * 0.2)), 0)
+        ImageDraw.Draw(sh).ellipse([sh.width * 0.12, sh.height * 0.2, sh.width * 0.88, sh.height * 0.8], fill=95)
+        sh = sh.filter(ImageFilter.GaussianBlur(9))
+        dark = Image.new('RGBA', sh.size, (25, 12, 5, 0)); dark.putalpha(sh)
+        out.paste(dark, (int(x - sh.width / 2), int(y - sh.height / 2)), dark)
+        out.paste(fi, (int(x - fi.width / 2), int(y - fi.height - bob)), fi)
+    return np.asarray(out, np.float32)
+MC = None
+def mc_from_steam(fr, g, tl, gk=0.0):
+    global MC
+    if MC is None: MC = np.load(D + 'crz/mc.npy', mmap_mode='r')
+    k = np.array(MC[min(len(MC) - 1, max(0, tl - 6))])
+    yy_ = np.linspace(0, 1, 1220)[:, None]; xx_ = np.linspace(0, 1, 1080)[None, :]
+    fb = np.clip((1 - yy_) / 0.35, 0, 1) ** 1.5; fl = np.clip(xx_ / 0.12, 0, 1)
+    fade = (fb * fl) * (1 - gk) + gk
+    k[..., 3] = (k[..., 3] * fade).astype(np.uint8)
+    sc = 0.5 + 0.5 * gk; im = Image.fromarray(np.asarray(k), 'RGBA'); im = im.resize((int(1080 * sc), int(1220 * sc)), Image.BILINEAR)
+    x0, y0 = (0.53 * W - 540 * 0.5), (0.53 * H - 1220 * 0.5)
+    lay = Image.new('RGBA', (W, H)); lay.paste(im, (int(x0 * (1 - gk)), int(y0 * (1 - gk) + 700 * gk)))
+    L = np.asarray(lay, np.float32); a = L[..., 3:4] / 255
+    nz = steam_density(g, 1.0); appear = ease(tl / 26)
+    th = np.clip((appear * 1.4 - (1 - nz)) * 2.5, 0, 1)
+    a = a * th
+    if gk < 0.6:
+        TT = R['T'].get(g); rr, gg_, bb = TT[..., 0], TT[..., 1], TT[..., 2]
+        gm0 = ((rr > 60) & (gg_ < 0.5 * rr) & (bb < 0.5 * rr)).astype(np.uint8) * 255
+        gm_ = np.asarray(Image.fromarray(gm0).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(4)), np.float32)[..., None] / 255
+        yy2 = (np.arange(H) > 0.5 * H)[:, None, None]
+        a = a * (1 - gm_ * yy2 * (1 - gk / 0.6))
+    a = np.maximum(a, L[..., 3:4] / 255 * gk)
+    rgb = L[..., :3] * (0.85 + 0.15 * gk) + STEAM * 0.15 * (1 - gk)
+    return fr * (1 - a) + rgb * a
+
 TEA = np.asarray(Image.open(D + 'crz/tea.png').convert('RGB'), np.float32)
 _rng = np.random.default_rng(7); NZ = [_rng.random((48 * 2 ** o, 27 * 2 ** o)) for o in range(4)]
-def steam_density(g, amount):
+def steam_density(g, amount, cx=0.53, rim=0.53):
     sh = (60, 34); acc = np.zeros(sh, np.float32)
     for o, n in enumerate(NZ[:2]):
         rows = n.shape[0]; off = int((g * (1.5 + o)) % rows)
@@ -144,7 +229,6 @@ def steam_density(g, amount):
         acc += np.asarray(Image.fromarray((nn * 255).astype(np.uint8)).resize((sh[1], sh[0]), Image.BICUBIC), np.float32) / 255 / (2 ** o)
     acc /= 1.5
     yy, xx = np.mgrid[0:sh[0], 0:sh[1]]; yy = yy / sh[0]; xx = xx / sh[1]
-    cx, rim = 0.53, 0.53
     h = np.clip(rim - yy, 0, None)
     wob = 0.04 * np.sin(yy * 14 - g * 0.25)
     plume = np.exp(-((xx - cx - wob) / (0.05 + 0.9 * h)) ** 2) * (yy < rim + 0.02) * np.clip(h / 0.03, 0, 1)
@@ -170,9 +254,12 @@ def cap(id):
     return CAP[id]
 caps = [('a1', 12, 90, 'run' if MODE=='crazy' else ''), ('a2', 40, 90), ('b1', 96, 150), ('b2', 108, 150, 'tick' if MODE=='crazy' else ''), ('c1', 156, 210, 'shake'),
         ('d', 244, 266, 'pop'), ('e1', 272, 336), ('e2', 284, 336), ('f1', 342, 392), ('f2', 352, 392),
-        ('g1', 402, 452), ('g2', 412, 452, 'melt' if MODE=='crazy' else ''), ('i1', 526, 568), ('i2', 538, 568), ('j1', 600, 660), ('j2', 612, 660), ('k1', 666, 716 if MODE=='crazy' else 738), ('k2', 680, 716 if MODE=='crazy' else 738),
+        ('g1', 402, 452), ('g2', 412, 452, 'melt' if MODE=='crazy' else ''), ('i1', 526, 568), ('i2', 538, 568), ('j1', 600, 660), ('j2', 612, 660), ('k1', 670, 738), ('k2', 684, 738),
         ('l1', 750, 822), ('l2', 762, 822), ('m1', 842, 930), ('m2', 866, 930), ('m3', 878, 930)]
-if MODE == 'crazy': caps += [('h1', 474, 522), ('h2', 486, 522, 'grow')]
+if MODE == 'crazy':
+    caps += [('h1', 470, 500), ('h2', 480, 500, 'grow')]
+    rt = {'a1': (12, 84), 'i1': (604, 646), 'i2': (614, 646), 'j1': (532, 588), 'j2': (542, 588), 'k1': (672, 716), 'k2': (684, 716), 'l1': (762, 822), 'l2': (774, 822)}
+    caps = [(c[0],) + rt[c[0]] + tuple(c[3:]) if c[0] in rt else c for c in caps if c[0] != 'a2']
 def melt(arr, k):
     out = arr.copy(); rng = np.random.default_rng(5)
     cols = np.arange(W); drip = np.zeros(W)
@@ -250,13 +337,18 @@ def frame(g):
         return endf
     s = seg_at(g)
     fr = d_frame(g) if s == 'D' else R[s].get(g)
+    if MODE == 'crazy':
+        for c0, n, pa, pb in [(150, 12, 'B3', 'C'), (210, 12, 'C', 'D'), (396, 10, 'F', 'G'), (456, 10, 'G', 'H'), (720, 10, 'N', 'T'), (790, 12, 'K', 'L')]:
+            if c0 - n <= g < c0 + n:
+                ga = R[pa].get(g); gb = d_frame(g) if pb == 'D' else R[pb].get(g)
+                k = ease((g - (c0 - n)) / (2 * n)); fr = ga * (1 - k) + gb * k
     # A -> B : whip pan right (people/tram move that way)
-    if 86 <= g < 90:  k = (g - 85) / 4; fr = shift(fr, k * 260, 0, 160 * k)
-    if 90 <= g < 95:  k = 1 - (g - 89) / 5; fr = shift(fr, -k * 260, 0, 160 * k)
+    if MODE != 'crazy' and 86 <= g < 90:  k = (g - 85) / 4; fr = shift(fr, k * 260, 0, 160 * k)
+    if MODE != 'crazy' and 90 <= g < 95:  k = 1 - (g - 89) / 5; fr = shift(fr, -k * 260, 0, 160 * k)
     # D -> E : the JLab triangle (signature)
     if 252 <= g < 264: fr = tri_wipe(d_frame(g), R['E'].get(g), (g - 252) / 12)
     # E -> F : tilt up, following the cat's gaze
-    if 326 <= g < 346:
+    if MODE != 'crazy' and 326 <= g < 346:
         t = ease((g - 326) / 20)
         a = R['E'].get(min(g, 335)); b = R['F'].get(g)
         fr = shift(a, 0, t * H, 90 * math.sin(math.pi * t), 'y')
@@ -264,23 +356,61 @@ def frame(g):
         mask = (np.arange(H) < t * H)[:, None, None]
         fr = np.where(mask, fb, fr)
     # F -> G : cup to cup zoom-through
-    if 388 <= g < 396: fr = zoom(fr, 1 + 1.6 * ease_in((g - 387) / 8), 0.52, 0.62)
-    if 396 <= g < 404: fr = zoom(fr, 1 + 1.6 * (1 - ease_out((g - 395) / 8)), 0.25, 0.2)
+    if MODE != 'crazy' and 388 <= g < 396: fr = zoom(fr, 1 + 1.6 * ease_in((g - 387) / 8), 0.52, 0.62)
+    if MODE != 'crazy' and 396 <= g < 404: fr = zoom(fr, 1 + 1.6 * (1 - ease_out((g - 395) / 8)), 0.25, 0.2)
     # G -> H : JLab pixels
-    if 456 <= g < 468: fr = pixel_wipe(R['G'].get(g), R['H'].get(g), (g - 456) / 12, 1)
+    if MODE != 'crazy' and 456 <= g < 468: fr = pixel_wipe(R['G'].get(g), R['H'].get(g), (g - 456) / 12, 1)
     # I -> J : the train goes into the red cup
-    if MODE == 'crazy' and 560 <= g < 582: fr = cup_out(R['I'].get(g), R['J'].get(g), (g - 560) / 22)
+    if MODE == 'crazy':
+        if g < 18:
+            t = 0.08 + 0.92 * (g / 18)
+            if g < 4: return BG.copy() + 0
+            fr = tri_wipe(BG.copy(), fr, t)
+        if 326 <= g < 346:
+            t = ease((g - 326) / 20); a = R['E'].get(min(g, 335)); b = R['F'].get(g)
+            off = int((t - 1) * H); fb = np.roll(b, off, 0)
+            mask = (np.arange(H) < t * H)[:, None, None]
+            edge = np.exp(-((np.arange(H) - t * H) / 40.0) ** 2)[:, None, None]
+            fr = np.where(mask, fb, a * (1 - 0.35 * t)) * (1 - 0.45 * edge * (1 - mask))
+        if 396 <= g < 456:
+            fr = tiny_people(choc_lake(fr, g), g, g - 396)
+        if 714 <= g < 772:
+            tl = g - 714
+            if g < 740:
+                amt = ease(tl / 30)
+                d = np.clip(steam_density(g, amt * 0.65, 0.53, 0.55) * 1.5, 0, 1)
+                fr = fr * (1 - d) + STEAM * d
+                if g >= 728:
+                    full = steam_density(g, ease((g - 728) / 14) * 0.8)
+                    fr = fr * (1 - full) + STEAM * full
+                if tl >= 8:
+                    gh = mc_from_steam(fr, g, tl - 8, 0.0)
+                    fo = 1 - ease((g - 730) / 10)
+                    fr = fr * (1 - fo) + gh * fo
+            if g >= 732:
+                global MC
+                if MC is None: MC = np.load(D + 'crz/mc.npy', mmap_mode='r')
+                kf = R['K'].get(g)
+                ka = np.array(MC[min(len(MC) - 1, max(0, g - 728))])[..., 3]
+                ka = np.asarray(Image.fromarray(ka).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(16)), np.float32) / 255
+                ms = np.zeros((H, W, 1), np.float32); ms[700:, :, 0] = ka
+                q = ease((g - 732) / 12); p = ease((g - 742) / 24)
+                aK = np.clip(np.maximum(p, ms * q), 0, 1)
+                fr = fr * (1 - aK) + kf * aK
+                v = np.clip(steam_density(g, 1.0) * (1 - ease((g - 744) / 26)) * 0.9, 0, 1) * (1 - ms * q * 0.85)
+                fr = fr * (1 - v) + STEAM * v
+        if 506 <= g < 524:
+            ai = min(65, g - 456); m2 = np.asarray(Image.fromarray(CAKE_A[ai]).resize((W, H)), np.float32) / 255
+            fr = cup_out(R['H'].get(g), R['J'].get(g), (g - 506) / 18, m2)
+        if 590 <= g < 606: fr = cup_out(R['I'].get(g), R['J'].get(g), 1 - (g - 590) / 16)
+        if 648 <= g < 668: fr = cup_to_tram(R['I'].get(min(g, 659)), R['N'].get(g), (g - 648) / 20, 594, 864, 690)
     elif 568 <= g < 582: fr = cup_window(R['I'].get(g), R['J'].get(g), (g - 568) / 14)
-    if MODE == 'crazy' and 716 <= g < 738: fr = steam_tea(g, (g - 716) / 22)
-    if MODE == 'crazy' and 738 <= g < 760: fr = steam_reveal(R['L'].get(g), g, (g - 738) / 22)
     # J -> K : warm light leak
-    if 652 <= g < 668: fr = light_leak(fr, math.sin(math.pi * (g - 652) / 16))
+    if MODE != 'crazy' and 652 <= g < 668: fr = light_leak(fr, math.sin(math.pi * (g - 652) / 16))
     # K -> L : soft punch-in
     if MODE != 'crazy' and 738 <= g < 744: fr = zoom(fr, 1 + 0.06 * (1 - (g - 738) / 6))
     if MODE == 'crazy':
-        for c0 in [cuts[k] for k in order[1:]] + [END0]:
-            if c0 <= g < c0 + 5: fr = zoom(fr, 1 + 0.07 * (1 - (g - c0) / 5)); break
-        for a0, a1 in [(84, 96), (454, 470), (566, 572)]:
+        for a0, a1 in [] and [(84, 96), (500, 512), (566, 572)]:
             if a0 <= g < a1:
                 k = math.sin(math.pi * (g - a0) / (a1 - a0)); o = int(26 * k)
                 fr = np.dstack([np.roll(fr[..., 0], o, 1), fr[..., 1], np.roll(fr[..., 2], -o, 1)])
