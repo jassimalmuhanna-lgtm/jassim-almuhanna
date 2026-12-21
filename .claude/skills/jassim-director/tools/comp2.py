@@ -25,12 +25,11 @@ class Reader:
 cuts = {'A': 0, 'B': 90, 'C': 150, 'D': 210, 'E': 258, 'F': 336, 'G': 396, 'H': 456, 'I': 522, 'J': 582, 'K': 660, 'L': 738}
 early = {'E': 6, 'J': 14}
 if MODE == 'crazy':
-    cuts = {'A': 0, 'B': 90, 'C': 150, 'D': 210, 'E': 258, 'F': 336, 'G': 396, 'H': 456, 'J': 522, 'I': 600, 'K': 660, 'L': 738}
-    early = {'E': 6, 'J': 16, 'I': 10, 'K': 12}
+    cuts = {'B3': 0, 'C': 150, 'D': 210, 'E': 258, 'F': 336, 'G': 396, 'H': 456, 'J': 522, 'I': 600, 'N': 660, 'T': 720, 'K': 750, 'L': 790}
+    early = {'E': 6, 'J': 16, 'I': 10, 'N': 12, 'K': 22, 'L': 8}
 R = {k: Reader(D + f'seg/{k}.mp4', v - early.get(k, 0), 22 if k == 'D' else None) for k, v in cuts.items()}
 if MODE == 'crazy':
     R['H'] = Reader(D + 'seg/H_crazy3.mp4', cuts['H'])
-    KGHOST = Reader(D + 'seg/K.mp4', 40)
     CAKE_A = np.load(D + 'crz/cake_alpha.npz')['a']
 order = sorted(cuts, key=lambda k: cuts[k]); END0, TOTAL = 822, 930
 def seg_at(g):
@@ -139,10 +138,9 @@ def cup_out(a, b, t, m2=None):
     out = bgd * (1 - mk) + np.asarray(lay, np.float32) * mk
     return out + ORANGE * np.clip(e * 4, 0, 1) * free * (1 - k) * 0.9
 
-def cup_to_tram(a, b, t):
+def cup_to_tram(a, b, t, tx=435, ty=725, th=550):
     m2 = cup_mask(np.clip(a, 0, 255).astype(np.uint8)); ys, xs = np.where(m2 > 0.5)
     cx, cy, ch = (xs.mean(), ys.mean(), ys.max() - ys.min()) if len(xs) else (W * 0.35, H * 0.6, 900)
-    tx, ty, th = 435, 725, 550
     k = ease(t); sc = (ch / th) * (1 - k) + 1 * k
     ox = cx - tx * sc; oy = cy - ty * sc
     ox = ox * (1 - k); oy = oy * (1 - k)
@@ -192,8 +190,8 @@ caps = [('a1', 12, 90, 'run' if MODE=='crazy' else ''), ('a2', 40, 90), ('b1', 9
         ('l1', 750, 822), ('l2', 762, 822), ('m1', 842, 930), ('m2', 866, 930), ('m3', 878, 930)]
 if MODE == 'crazy':
     caps += [('h1', 470, 500), ('h2', 480, 500, 'grow')]
-    rt = {'i1': (604, 646), 'i2': (614, 646), 'j1': (532, 588), 'j2': (542, 588)}
-    caps = [(c[0],) + rt[c[0]] + tuple(c[3:]) if c[0] in rt else c for c in caps]
+    rt = {'a1': (12, 84), 'i1': (604, 646), 'i2': (614, 646), 'j1': (532, 588), 'j2': (542, 588), 'k1': (672, 716), 'k2': (684, 716), 'l1': (762, 822), 'l2': (774, 822)}
+    caps = [(c[0],) + rt[c[0]] + tuple(c[3:]) if c[0] in rt else c for c in caps if c[0] != 'a2']
 def melt(arr, k):
     out = arr.copy(); rng = np.random.default_rng(5)
     cols = np.arange(W); drip = np.zeros(W)
@@ -272,7 +270,7 @@ def frame(g):
     s = seg_at(g)
     fr = d_frame(g) if s == 'D' else R[s].get(g)
     if MODE == 'crazy':
-        for c0, n, pa, pb in [(90, 10, 'A', 'B'), (150, 12, 'B', 'C'), (210, 12, 'C', 'D'), (396, 10, 'F', 'G'), (456, 10, 'G', 'H')]:
+        for c0, n, pa, pb in [(150, 12, 'B3', 'C'), (210, 12, 'C', 'D'), (396, 10, 'F', 'G'), (456, 10, 'G', 'H'), (720, 10, 'N', 'T'), (790, 12, 'K', 'L')]:
             if c0 - n <= g < c0 + n:
                 ga = R[pa].get(g); gb = d_frame(g) if pb == 'D' else R[pb].get(g)
                 k = ease((g - (c0 - n)) / (2 * n)); fr = ga * (1 - k) + gb * k
@@ -296,13 +294,13 @@ def frame(g):
     if MODE != 'crazy' and 456 <= g < 468: fr = pixel_wipe(R['G'].get(g), R['H'].get(g), (g - 456) / 12, 1)
     # I -> J : the train goes into the red cup
     if MODE == 'crazy':
-        if g < 90:
-            amt = ease((g - 30) / 45)
-            if amt > 0:
-                cx = 0.53 + 0.08 * g / 90
-                d = np.clip(steam_density(g, amt * 0.6, cx, 0.55) * 1.5, 0, 1)
-                ap = ease((g - 44) / 36)
-                kb = KGHOST.get(g); sc = 0.55
+        if 714 <= g < 772:
+            tl = g - 714
+            if g < 750:
+                amt = ease(tl / 30)
+                d = np.clip(steam_density(g, amt * 0.65, 0.53, 0.55) * 1.5, 0, 1)
+                ap = ease((tl - 12) / 24)
+                kb = R['K'].get(g); sc = 0.55; cx = 0.53
                 gi = to_img(kb).resize((int(W * sc), int(H * sc)), Image.BILINEAR)
                 px, py = int(cx * W - W * sc * 0.45), int(0.55 * H - H * sc)
                 lay = Image.new('RGB', (W, H), tuple(int(v) for v in STEAM)); lay.paste(gi, (px, py))
@@ -313,12 +311,16 @@ def frame(g):
                 gm = np.clip(d * 1.4, 0, 1) * el * ap * 0.9
                 fr = fr * (1 - d) + STEAM * d
                 fr = fr * (1 - gm) + gh * gm
+                if g >= 740:
+                    kk = ease((g - 740) / 10); full = steam_density(g, kk)
+                    fr = fr * (1 - full) + STEAM * full
+            else:
+                fr = steam_reveal(R['K'].get(g), g, (g - 750) / 22)
         if 506 <= g < 524:
             ai = min(65, g - 456); m2 = np.asarray(Image.fromarray(CAKE_A[ai]).resize((W, H)), np.float32) / 255
             fr = cup_out(R['H'].get(g), R['J'].get(g), (g - 506) / 18, m2)
         if 590 <= g < 606: fr = cup_out(R['I'].get(g), R['J'].get(g), 1 - (g - 590) / 16)
-        if 648 <= g < 668: fr = cup_to_tram(R['I'].get(min(g, 659)), R['K'].get(g), (g - 648) / 20)
-        if 734 <= g < 748: fr = steam_reveal(R['L'].get(g), g, (g - 734) / 14) if g >= 738 else fr * (1 - steam_density(g, ease((g - 734) / 4))) + STEAM * steam_density(g, ease((g - 734) / 4))
+        if 648 <= g < 668: fr = cup_to_tram(R['I'].get(min(g, 659)), R['N'].get(g), (g - 648) / 20, 594, 864, 690)
     elif 568 <= g < 582: fr = cup_window(R['I'].get(g), R['J'].get(g), (g - 568) / 14)
     # J -> K : warm light leak
     if MODE != 'crazy' and 652 <= g < 668: fr = light_leak(fr, math.sin(math.pi * (g - 652) / 16))
