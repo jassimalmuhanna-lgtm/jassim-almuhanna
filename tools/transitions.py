@@ -87,11 +87,12 @@ def build(clips, out, types, dur, size, fps, leak, sfx=False, sfx_vol=0.6):
             r, g, bb = hex_rgb(leak)
             mid = (a + b) / 2
             # بقعة ضو ناعمة تطلع وتختفي حول نص الانتقال
-            fc.append(f"color=c=0x{r:02x}{g:02x}{bb:02x}:s={w}x{h}:r={fps},format=rgba,"
+            # البقعة تنحسب بربع الدقة وتتكبر (أسرع بوايد، وهي أصلاً ناعمة) وطولها لين آخر الانتقال بس
+            fc.append(f"color=c=0x{r:02x}{g:02x}{bb:02x}:s={w//4}x{h//4}:r={fps}:d={b:.3f},format=rgba,"
                       f"geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':"
-                      f"a='255*max(0,1-hypot(X-W*0.8,Y-H*0.2)/(W*0.9))',"
+                      f"a='255*max(0,1-hypot(X-W*0.8,Y-H*0.2)/(W*0.9))',scale={w}:{h},"
                       f"fade=t=in:st={a:.3f}:d={dur/2:.3f}:alpha=1,fade=t=out:st={mid:.3f}:d={dur/2:.3f}:alpha=1[lk{k}]")
-            fc.append(f"[{chain}][lk{k}]overlay=shortest=1:{en}[{o}]")
+            fc.append(f"[{chain}][lk{k}]overlay=eof_action=pass:{en}[{o}]")
         chain = o
     fc.append(f"[{chain}]format=yuv420p[vout]")
     if sfx and hits:
