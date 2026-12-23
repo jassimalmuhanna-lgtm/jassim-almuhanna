@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Send a prompt to Gemini Flash (cheap model for light tasks).
 # The cloud proxy injects the real key; "proxy-injected" is a placeholder.
+# Outside the cloud, set GEMINI_API_KEY.
 # Usage: tools/gemini_flash.sh "prompt"   or   echo "prompt" | tools/gemini_flash.sh
 # Tries each model up to 3 times (busy/503), then falls back to the next one.
 set -uo pipefail
@@ -9,7 +10,7 @@ PROMPT="${1:-$(cat)}"
 BODY=$(python3 -c 'import json,sys;print(json.dumps({"contents":[{"parts":[{"text":sys.argv[1]}]}]}))' "$PROMPT")
 for m in $MODELS; do
   for try in 1 2 3; do
-    out=$(curl -s -m 120 -H "Content-Type: application/json" -H "x-goog-api-key: proxy-injected" \
+    out=$(curl -s -m 120 -H "Content-Type: application/json" -H "x-goog-api-key: ${GEMINI_API_KEY:-proxy-injected}" \
       "https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent" -d "$BODY" |
       python3 -c 'import sys,json
 d=json.load(sys.stdin)
