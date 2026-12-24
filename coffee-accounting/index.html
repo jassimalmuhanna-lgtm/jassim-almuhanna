@@ -62,7 +62,8 @@ input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid va
 .ol.on .n b{color:var(--brown)}.ol.on{background:linear-gradient(90deg,transparent,rgba(236,211,184,.35))}
 .ol .step{gap:6px}.ol .step button{width:42px;height:42px;font-size:20px}.ol .step input{width:52px;min-height:42px;padding:6px;font-size:18px}
 .chk{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-weight:600;cursor:pointer}.chk input{width:24px;height:24px;margin:0;accent-color:var(--brown);flex:none}
-.dsc{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:8px 14px;background:var(--bg);border-radius:12px}.dsc span{flex:1;font-weight:600}.dsc input{width:90px;text-align:center;margin:0}.dsc b{font-size:18px}.dsc select{width:auto;max-width:60%;margin:0}
+.dsc{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:8px 14px;background:var(--bg);border-radius:12px}.dsc span{flex:1;font-weight:600}.dsc input{width:90px;text-align:center;margin:0}.dsc b{font-size:18px}.dsc .dl{flex:1;display:flex;align-items:center;gap:10px;font-weight:600;margin:0}.dsc .dl input{width:22px;height:22px;margin:0;accent-color:var(--brown)}.dsc.off{opacity:.45}
+.dsb{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font:inherit;color:inherit;cursor:pointer;text-align:start}.dsb b{flex:1}.dsb i{font-style:normal}.dsp{margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:12px}
 .paper .sm{display:flex;justify-content:space-between;padding:6px 0;font-size:15px;color:#6e5e52}.paper .sm .v{font-family:"Cormorant Garamond",serif;font-size:19px;font-weight:600;direction:ltr}.paper .sm.ds{color:#8a3b2a}
 .unp{display:inline-block;border:0;background:#f6dcd3;color:#8a3b2a;font:inherit;font-size:12px;font-weight:700;padding:3px 8px;border-radius:8px;margin:2px 0;cursor:pointer}
 .tot{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 4px;padding:12px 14px;background:var(--bg);border-radius:12px}
@@ -163,7 +164,14 @@ input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid va
   <div id="oLines"></div>
   <label class="chk"><input type="checkbox" id="oPaid" checked> ختم «مدفوع» على الرصيد</label>
   <label class="chk"><input type="checkbox" id="oDisc"> خصم</label>
-  <div id="oDiscRow" hidden><div class="dsc"><span>نسبة الخصم</span><input id="oPct" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="مثلاً 10"><b>%</b></div><div class="dsc"><span>الخصم على</span><select id="oOn"></select></div></div>
+  <div id="oDiscRow" hidden>
+    <button type="button" class="dsb" id="oDsBtn"><span>الخصم على:</span><b id="oDsSum">الكل</b><i>▾</i></button>
+    <div class="dsp" id="oDsPanel" hidden>
+      <div class="dsc"><label class="dl"><input type="checkbox" id="dAll" checked> الكل</label><input id="pAll" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="%"><b>%</b></div>
+      <div id="dItems"></div>
+      <button type="button" class="btn alt" id="oDsOk" style="margin-top:10px">تم</button>
+    </div>
+  </div>
   <p class="sub" id="oDiscTxt" hidden></p>
   <div class="tot"><span>المجموع</span><b id="oTot">0.000</b></div>
   <div class="two"><button type="button" class="btn alt" data-close>إلغاء</button><button class="btn" value="ok">تأكيد وإصدار الرصيد</button></div>
@@ -254,9 +262,13 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('
 save();
 const item=id=>S.items.find(x=>x.id===id);
 const oGross=o=>o.lines.reduce((a,l)=>a+l.qty*l.price,0);
-const oBase=o=>o.discOn?o.lines.filter(l=>l.id===o.discOn).reduce((a,l)=>a+l.qty*l.price,0):oGross(o);
-const oDisc=o=>o.disc>0?Math.round(oBase(o)*o.disc*10)/1000:0;
-const oDiscName=o=>{const l=o.discOn&&o.lines.find(l=>l.id===o.discOn);return l?' على '+l.name:''};
+const r3=n=>Math.round(n*1000)/1000;
+const lPct=(o,l)=>o.dsc?(o.dsc.all>0?o.dsc.all:(o.dsc.items&&o.dsc.items[l.id])||0):(o.disc>0&&(!o.discOn||o.discOn===l.id)?o.disc:0);
+const lDisc=(o,l)=>r3(l.qty*l.price*lPct(o,l)/100);
+const oDisc=o=>r3(o.lines.reduce((a,l)=>a+lDisc(o,l),0));
+const oAllPct=o=>o.dsc?(o.dsc.all>0?o.dsc.all:0):(o.disc>0&&!o.discOn?o.disc:0);
+function discRows(o){const ap=oAllPct(o);if(ap)return `<div class="sm ds"><span>الخصم ${ap}%</span><span class="v">− ${m(oDisc(o))}</span></div>`;
+  return o.lines.filter(l=>lDisc(o,l)>0).map(l=>`<div class="sm ds"><span>خصم ${esc(l.name)} ${lPct(o,l)}%</span><span class="v">− ${m(lDisc(o,l))}</span></div>`).join('')}
 const oTotal=o=>Math.round((oGross(o)-oDisc(o))*1000)/1000;
 
 let tT,undoFn;
@@ -286,34 +298,49 @@ function render(){
 /* ---------- order ---------- */
 let cur=null;
 let oq={};
-function oPctVal(){return $('oDisc').checked?parseFloat($('oPct').value)||0:0}
-function oFillOn(){const sel=$('oOn'),cur=sel.value,its=S.items.filter(t=>t.price>0&&(oq[t.id]||0)>0);
-  sel.innerHTML='<option value="">كل الفاتورة</option>'+its.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
-  sel.value=its.some(t=>t.id===cur)?cur:''}
-function oCalc(){oFillOn();const g=S.items.reduce((a,t)=>a+(oq[t.id]||0)*t.price,0),on=$('oOn').value,b=on?(oq[on]||0)*(S.items.find(t=>t.id===on)||{price:0}).price:g,p=oPctVal(),d=p>0&&p<=100?Math.round(b*p*10)/1000:0;
-  $('oDiscRow').hidden=!$('oDisc').checked;
-  $('oDiscTxt').hidden=!d;$('oDiscTxt').textContent=d?'قبل الخصم '+m(g)+' · الخصم '+p+'%'+(on?' على '+$('oOn').selectedOptions[0].textContent:'')+' = '+m(d):'';
-  $('oTot').textContent=m(Math.round((g-d)*1000)/1000)}
-$('oDisc').onchange=()=>{oCalc();if($('oDisc').checked)$('oPct').focus()};$('oPct').oninput=oCalc;$('oOn').onchange=oCalc;
+let ds={all:true,p:'',it:{}};
+function dsReset(){ds={all:true,p:'',it:{}};$('oDsPanel').hidden=true}
+const okP=v=>{const n=parseFloat(v);return n>0&&n<=100?n:0};
+function curDsc(){if(!$('oDisc').checked)return null;
+  if(ds.all){const p=okP(ds.p);return p?{all:p}:null}
+  const items={};S.items.forEach(t=>{const x=ds.it[t.id];if((oq[t.id]||0)>0&&x&&x.on&&okP(x.p))items[t.id]=okP(x.p)});
+  return Object.keys(items).length?{items}:null}
+function dsItems(){const its=S.items.filter(t=>t.price>0&&(oq[t.id]||0)>0);
+  $('dItems').innerHTML=its.map(t=>{const x=ds.it[t.id]||{};return `<div class="dsc${ds.all?' off':''}" data-id="${esc(t.id)}"><label class="dl"><input type="checkbox" class="dOn"${x.on?' checked':''}${ds.all?' disabled':''}> ${esc(t.name)}</label><input type="number" class="dP" inputmode="decimal" min="0" max="100" step="any" placeholder="%" value="${esc(x.p||'')}"${ds.all?' disabled':''}><b>%</b></div>`}).join('');
+  $('dAll').checked=ds.all;$('pAll').value=ds.p;$('pAll').disabled=!ds.all}
+function dsSum(){const d=curDsc();if(!d)return 'اختر واكتب النسبة';if(d.all)return 'الكل '+d.all+'%';
+  return S.items.filter(t=>d.items[t.id]).map(t=>t.name+' '+d.items[t.id]+'%').join('، ')}
+function oCalc(){const g=S.items.reduce((a,t)=>a+(oq[t.id]||0)*t.price,0),d=curDsc(),
+    disc=d?r3(S.items.reduce((a,t)=>a+r3((oq[t.id]||0)*t.price*(d.all||d.items[t.id]||0)/100),0)):0;
+  $('oDiscRow').hidden=!$('oDisc').checked;$('oDsSum').textContent=dsSum();
+  $('oDiscTxt').hidden=!disc;$('oDiscTxt').textContent=disc?'قبل الخصم '+m(g)+' · الخصم = '+m(disc):'';
+  $('oTot').textContent=m(r3(g-disc))}
+$('oDisc').onchange=()=>{if($('oDisc').checked){dsItems();$('oDsPanel').hidden=false;if(ds.all)$('pAll').focus()}oCalc()};
+$('oDsBtn').onclick=()=>{const h=!$('oDsPanel').hidden;if(!h)dsItems();$('oDsPanel').hidden=h};
+$('oDsOk').onclick=()=>{$('oDsPanel').hidden=true;oCalc()};
+$('dAll').onchange=e=>{ds.all=e.target.checked;dsItems();oCalc()};
+$('pAll').oninput=e=>{ds.p=e.target.value;oCalc()};
+$('dItems').addEventListener('input',e=>{const row=e.target.closest('[data-id]');if(!row)return;const id=row.dataset.id,x=ds.it[id]||(ds.it[id]={on:false,p:''});
+  if(e.target.classList.contains('dOn'))x.on=e.target.checked;else{x.p=e.target.value;if(x.p&&!x.on){x.on=true;row.querySelector('.dOn').checked=true}}oCalc()});
 function oLines(){$('oLines').innerHTML=S.items.filter(t=>t.price>0).map(t=>{const q=oq[t.id]||0;
   return `<div class="ol${q?' on':''}" data-id="${esc(t.id)}"><div class="n"><b>${esc(t.name)}</b><small>${m(t.price)} د.ب · الموجود ${t.bags}</small></div>
-  <div class="step"><button type="button" data-d="-1" aria-label="ناقص">−</button><input type="number" inputmode="numeric" min="0" step="1" value="${q}"><button type="button" data-d="1" aria-label="زايد">+</button></div></div>`}).join('');oCalc()}
+  <div class="step"><button type="button" data-d="-1" aria-label="ناقص">−</button><input type="number" inputmode="numeric" min="0" step="1" value="${q}"><button type="button" data-d="1" aria-label="زايد">+</button></div></div>`}).join('');if(!$('oDsPanel').hidden)dsItems();oCalc()}
 $('oLines').onclick=e=>{const b=e.target.closest('[data-d]');if(!b)return;const r=b.closest('.ol'),id=r.dataset.id;
   oq[id]=Math.max(0,(oq[id]||0)+ +b.dataset.d);r.querySelector('input').value=oq[id];r.classList.toggle('on',oq[id]>0);oCalc()};
 $('oLines').oninput=e=>{const r=e.target.closest('.ol');if(!r)return;oq[r.dataset.id]=int(e.target.value);r.classList.toggle('on',oq[r.dataset.id]>0);oCalc()};
 $('grid').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.order){const t=item(b.dataset.order);if(!t.price){toast('حط سعر '+t.name+' أول (اضغط ✎)');return}
-    $('fOrder').reset();oq={[t.id]:1};$('oTitle').textContent='طلب جديد';$('oSub').textContent='اضغط + جنب أي نوع تبي تضيفه';oLines();
+    $('fOrder').reset();dsReset();oq={[t.id]:1};$('oTitle').textContent='طلب جديد';$('oSub').textContent='اضغط + جنب أي نوع تبي تضيفه';oLines();
     $('custList').innerHTML=[...new Set(S.orders.map(o=>o.cust))].map(c=>`<option value="${esc(c)}">`).join('');oCalc();$('dOrder').showModal()}
   if(b.dataset.add){const t=item(b.dataset.add);cur=t.id;$('fAdd').reset();$('aQty').value=20;$('aTitle').textContent='إضافة أكياس · '+t.name;$('dAdd').showModal()}
   if(b.dataset.edit){openEdit(item(b.dataset.edit))}};
 $('fOrder').onsubmit=async e=>{e.preventDefault();const cust=$('oCust').value.trim();if(!cust)return;
   const sel=S.items.filter(t=>t.price>0&&(oq[t.id]||0)>0);
   if(!sel.length){toast('اختر نوع واحد على الأقل');return}
-  if($('oDisc').checked){const p=parseFloat($('oPct').value);if(!(p>0&&p<=100)){toast('اكتب نسبة الخصم من 1 إلى 100');return}}
+  if($('oDisc').checked&&!curDsc()){toast('اختر الخصم واكتب النسبة من 1 إلى 100');$('oDsPanel').hidden=false;dsItems();return}
   const short=sel.filter(t=>oq[t.id]>t.bags);
   if(short.length&&!await ask('المخزون ما يكفي من: '+short.map(t=>t.name+' (الموجود '+t.bags+')').join('، ')+'. تكمل الطلب؟'))return;
-  const o={id:uid(),no:S.nextNo++,t:Date.now(),cust,paid:$('oPaid').checked,disc:oPctVal(),discOn:oPctVal()?$('oOn').value:'',lines:sel.map(t=>({id:t.id,name:t.name,qty:oq[t.id],price:t.price}))};
+  const o={id:uid(),no:S.nextNo++,t:Date.now(),cust,paid:$('oPaid').checked,dsc:curDsc(),lines:sel.map(t=>({id:t.id,name:t.name,qty:oq[t.id],price:t.price}))};
   S.orders.push(o);sel.forEach(t=>t.bags=Math.max(0,t.bags-oq[t.id]));save();render();$('dOrder').close();openInv(o)};
 
 /* ---------- add stock ---------- */
@@ -384,7 +411,7 @@ function paper(o){const s=S.shop,d=new Date(o.t);
     <div class="orn"><i></i>${BEAN}<i></i></div>
     <p class="lbl">مشترياتك</p>
     ${o.lines.map(l=>`<div class="it"><span>${esc(l.name)} <span class="q">· ${bagTxt(l.qty)} 250g</span></span><span class="d"></span><span class="v">${m(l.qty*l.price)}</span></div>`).join('')}
-    ${oDisc(o)>0?`<div class="sm"><span>المجموع قبل الخصم</span><span class="v">${m(oGross(o))}</span></div><div class="sm ds"><span>الخصم ${o.disc}%${esc(oDiscName(o))}</span><span class="v">− ${m(oDisc(o))}</span></div>`:''}
+    ${oDisc(o)>0?`<div class="sm"><span>المجموع قبل الخصم</span><span class="v">${m(oGross(o))}</span></div>${discRows(o)}`:''}
     <div class="paid"><div class="tx"><p class="lbl" style="color:#6e5e52">${oDisc(o)>0?'المجموع بعد الخصم':'المجموع'}</p><div class="amt">${m(oTotal(o))}<span>BHD</span></div></div>${o.paid===false?'':SEAL}</div>
   </div>
   <div class="ty"><div class="orn" style="margin:0 0 16px"><i></i>${BEAN}<i></i></div><p>${esc(s.foot||'')}</p>${ig}<div class="sig">— ROAM —</div></div>
