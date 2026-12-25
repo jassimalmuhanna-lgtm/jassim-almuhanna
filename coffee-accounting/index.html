@@ -417,7 +417,7 @@ function paper(o){const s=S.shop,d=new Date(o.t);
   <div class="ty"><div class="orn" style="margin:0 0 16px"><i></i>${BEAN}<i></i></div><p>${esc(s.foot||'')}</p>${ig}<div class="sig">— ROAM —</div></div>
   </div></div></div>`}
 let curInv=null;
-function openInv(o){curInv=o;$('paperWrap').innerHTML=paper(o);fit();$('inv').classList.add('on');$('inv').scrollTop=0}
+function openInv(o){curInv=o;$('paperWrap').innerHTML=paper(o);$('inv').classList.add('on');fit();requestAnimationFrame(fit);$('inv').scrollTop=0}
 function fit(){const w=$('paperWrap'),p=$('paper');if(!p)return;const k=Math.min(1,w.clientWidth/560);
   p.style.transform=k<1?`scale(${k})`:'';p.style.transformOrigin='top right';w.style.height=k<1?p.offsetHeight*k+'px':''}
 addEventListener('resize',fit);
