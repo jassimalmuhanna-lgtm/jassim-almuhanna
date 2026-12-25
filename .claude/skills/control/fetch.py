@@ -74,7 +74,7 @@ def main():
     args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         sys.exit(__doc__)
-    git("fetch", "-q", "origin", check=False)   # بلا نت نكمل على اللي عندنا
+    git("fetch", "-q", "origin", "+refs/heads/*:refs/remotes/origin/*", check=False)   # بلا نت نكمل على اللي عندنا
     cat = catalog()
     if args[0] == "--list":
         for path in sorted(cat):
