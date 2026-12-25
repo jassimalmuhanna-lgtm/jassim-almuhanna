@@ -294,7 +294,7 @@ function render(){
       ${low?'<span class="warn">'+(t.bags?'قارب يخلص':'خلص')+'</span>':''}
       <div class="act"><button class="btn" data-order="${esc(t.id)}">طلب</button><button class="btn plus" data-add="${esc(t.id)}" aria-label="إضافة أكياس">+</button></div>
     </div>`}).join('');
-  const sales=S.orders.reduce((a,o)=>a+(o.paid===false?0:oTotal(o)),0),buys=S.buys.reduce((a,b)=>a+b.cost,0),net=sales-buys;
+  const sales=S.orders.reduce((a,o)=>a+(o.paid===false?0:r3(oTotal(o)-oDlv(o))),0),buys=S.buys.reduce((a,b)=>a+b.cost,0),net=sales-buys;
   $('mSales').textContent=m(sales);$('mBuys').textContent=m(buys);$('mNet').textContent=m(net);$('mNet').className=net<0?'neg':'';
 }
 
