@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>JLab · ريلز برنامج محاسبة القهوة</title>
+<style>
+@font-face{font-family:Plex;font-weight:400;src:url(fonts/plex-ar-400.woff2)}
+@font-face{font-family:Plex;font-weight:600;src:url(fonts/plex-ar-600.woff2)}
+@font-face{font-family:Plex;font-weight:700;src:url(fonts/plex-ar-700.woff2)}
+@font-face{font-family:PlexL;font-weight:400;src:url(fonts/plex-lat-400.woff2)}
+@font-face{font-family:PlexL;font-weight:600;src:url(fonts/plex-lat-600.woff2)}
+@font-face{font-family:PlexL;font-weight:700;src:url(fonts/plex-lat-700.woff2)}
+@font-face{font-family:Corm;font-weight:700;src:url(fonts/cormorant-700.woff2)}
+:root{--esp:#2b221d;--ink:#463b35;--cream:#efebe4;--latte:#ecd3b8;--mocha:#8a7463;--red:#b4432c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:PlexL,Plex,sans-serif;color:var(--ink)}
+.abs{position:absolute}
+.layer{position:absolute;inset:0}
+#paperBg{background:var(--cream)}
+#darkBg{background:radial-gradient(120% 80% at 50% 35%,#3a2e27 0%,#2b221d 55%,#1d1713 100%)}
+.grain{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.012) 0 2px,transparent 2px 4px)}
+.word{position:absolute;left:0;right:0;text-align:center;font-weight:700;white-space:nowrap;will-change:transform,opacity}
+.small{font-weight:600;font-size:58px}
+.hero{font-size:150px;line-height:1.15}
+.mark{position:relative;display:inline-block;padding:0 34px}
+.mark::before{content:"";position:absolute;inset:18% 0 8% 0;background:var(--latte);border-radius:18px;transform:skewX(-6deg) scaleX(var(--mk,1));transform-origin:right center;z-index:-1}
+.dark .mark::before{background:#e9a35a}
+.dark{color:var(--cream)}
+.receipt{position:absolute;width:210px;height:290px;background:#fff;border-radius:6px;box-shadow:0 10px 24px rgba(70,59,53,.18);padding:22px 18px}
+.receipt i{display:block;height:9px;background:#e3dbd0;border-radius:5px;margin-bottom:16px}
+.receipt i:nth-child(2n){width:70%}
+.receipt i.b{background:#c9b29a;width:55%}
+#phone{position:absolute;left:222px;top:640px;width:636px;height:1044px;border-radius:78px;background:#111;padding:18px;box-shadow:0 50px 120px rgba(0,0,0,.55),0 0 0 3px #4d4039 inset}
+#screen{position:relative;width:600px;height:1008px;border-radius:62px;overflow:hidden;background:#2b221d}
+.content{position:absolute;left:0;top:0;width:600px;transform-origin:0 0}
+.content img{display:block;width:600px}
+.notch{position:absolute;top:30px;left:50%;width:150px;height:40px;margin-left:-75px;background:#000;border-radius:22px;z-index:5}
+.hl{position:absolute;border:7px solid #e9a35a;border-radius:22px;background:rgba(233,163,90,.14);box-shadow:0 0 0 2000px rgba(20,14,10,.0),0 0 34px rgba(233,163,90,.7)}
+.stamp{position:absolute;font-weight:700;color:#b4432c;border:12px solid #b4432c;border-radius:26px;padding:6px 46px 14px;font-size:150px;transform:rotate(-12deg);background:rgba(239,235,228,.9)}
+.chip{position:absolute;left:50%;display:flex;align-items:center;gap:22px;background:rgba(239,235,228,.1);border:3px solid rgba(236,211,184,.5);color:var(--cream);font-weight:600;font-size:52px;padding:14px 40px;border-radius:999px;white-space:nowrap}
+.tag{position:absolute;top:70px;left:70px;direction:ltr;font-family:PlexL;font-weight:700;font-size:42px;color:var(--cream);letter-spacing:1px}
+.tag b{color:#e9a35a}
+.demo{position:absolute;bottom:58px;left:0;right:0;text-align:center;font-size:30px;font-weight:400;color:rgba(239,235,228,.55)}
+#cta .btn{display:inline-flex;align-items:center;gap:28px;background:#e9a35a;color:#2b221d;font-weight:700;font-size:96px;padding:22px 70px 34px;border-radius:999px}
+.handle{direction:ltr;font-family:PlexL;font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- A: problem -->
+  <div id="sceneA" class="layer">
+    <div id="paperBg" class="layer"></div>
+    <div id="receipts" class="layer"></div>
+    <div id="a1" class="word hero" style="top:520px">دفتر</div>
+    <div id="a2" class="word hero" style="top:740px">آلة حاسبة</div>
+    <div id="a3" class="word hero" style="top:960px">فواتير <span id="a3b" style="display:inline-block">ضايعة</span></div>
+    <div id="b0" class="word small" style="top:420px;color:var(--mocha)">وآخر اليوم…</div>
+    <div id="b1" class="word hero" style="top:560px">كم بعت؟</div>
+    <div id="b2" class="word hero" style="top:780px">كم ربحت؟</div>
+    <div id="b3" class="word hero" style="top:1080px;color:var(--red)">ولا تدري!</div>
+  </div>
+  <!-- B/C: dark -->
+  <div id="sceneB" class="layer dark">
+    <div id="darkBg" class="layer"></div>
+    <div class="tag" id="tag">Jlab<b>.</b>bh</div>
+    <div id="c0" class="word small" style="top:240px;color:var(--latte)">عشان جذي سوينا</div>
+    <div id="c1" class="word hero" style="top:340px"><span class="mark">برنامج محاسبة</span></div>
+    <div id="c2" class="word small" style="top:560px">لمحل قهوة · يشتغل من التلفون</div>
+    <div id="cap" class="layer"></div>
+    <div id="phone"><div id="screen"><div class="notch"></div><div id="contents"></div></div></div>
+    <div id="fx" class="layer"></div>
+    <div class="demo" id="demo">الأسماء والأرقام في الشاشات تجريبية</div>
+    <div id="cta" class="layer"></div>
+  </div>
+  <div id="wipe" class="abs" style="top:0;bottom:0;width:1300px;background:#e9a35a"></div>
+</div>
+<script>
+const TIM = {"dur": 45.6, "lines": [{"id": "l1", "start": 0.45, "dur": 2.894}, {"id": "l2", "start": 3.624, "dur": 4.06}, {"id": "l3", "start": 8.235, "dur": 4.744}, {"id": "l4", "start": 13.529, "dur": 3.159}, {"id": "l5", "start": 16.969, "dur": 2.008}, {"id": "l6", "start": 19.256, "dur": 3.249}, {"id": "l7", "start": 22.785, "dur": 4.805}, {"id": "l8", "start": 27.87, "dur": 3.752}, {"id": "l9", "start": 31.902, "dur": 4.149}, {"id": "l10", "start": 36.331, "dur": 3.253}, {"id": "l11", "start": 40.133, "dur": 3.785}]};
+const L = {}; TIM.lines.forEach(l => L[l.id] = l);
+const S = id => L[id].start, E = id => L[id].start + L[id].dur;
+const $ = id => document.getElementById(id);
+const clamp = (x, a=0, b=1) => Math.max(a, Math.min(b, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const oc = x => 1 - Math.pow(1 - x, 3);
+const ob = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const ioc = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const mix = (a, b, k) => a + (b - a) * k;
+function set(el, o, tr){ el.style.opacity = o; el.style.transform = tr || ''; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; }
+// pop in at t0 (0.45s), out at t1 (0.25s)
+function pop(el, t, t0, t1, kind='up'){
+  const a = lin(t, t0, t0 + .45), b = t1 == null ? 0 : lin(t, t1, t1 + .25);
+  let tr = '';
+  if (kind === 'up') tr = `translateY(${(1-ob(a))*90 + b*-60}px) scale(${mix(.9,1,oc(a))})`;
+  if (kind === 'drop') tr = `translateY(${(1-ob(a))*-260 + b*-60}px)`;
+  if (kind === 'zoom') tr = `scale(${mix(1.7,1,ob(a)) * (1 - b*.2)})`;
+  set(el, Math.min(oc(a), 1 - b), tr);
+}
+
+/* ---------- receipts (problem scene) ---------- */
+const R = [];
+(function(){
+  const box = $('receipts'); let seed = 11;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 20; i++){
+    const d = document.createElement('div'); d.className = 'receipt';
+    d.innerHTML = '<i class="b"></i><i></i><i></i><i></i><i></i><i class="b"></i>';
+    box.appendChild(d);
+    R.push({d, x: rnd()*980 - 60, y0: -300 - rnd()*500, sp: 260 + rnd()*260, r0: rnd()*80 - 40, rs: rnd()*90 - 45, t0: rnd()*6.5 - .8, sc: .75 + rnd()*.5});
+  }
+})();
+
+/* ---------- phone shots ---------- */
+const SH = {}; // id -> {wrap, hls:{}}
+function mkShot(id, hls){
+  const w = document.createElement('div'); w.className = 'content'; w.innerHTML = `<img src="shots/${id}.png">`;
+  const o = {wrap: w, hls: {}};
+  for (const k in hls){ const h = document.createElement('div'); h.className = 'hl';
+    const [x0,y0,x1,y1] = hls[k]; Object.assign(h.style, {left: x0+'px', top: y0+'px', width: (x1-x0)+'px', height: (y1-y0)+'px'});
+    w.appendChild(h); o.hls[k] = h; }
+  $('contents').appendChild(w); SH[id] = o; return o;
+}
+// highlight rects, measured on the shots at 393 px wide (content is 600 wide)
+const q = 600/393;
+const Q = (x0,y0,x1,y1) => [x0*q, y0*q, x1*q, y1*q];
+mkShot('s1', {pw: Q(22, 280, 371, 334)});
+mkShot('s2', {c1: Q(204, 111, 377, 289), c2: Q(16, 111, 189, 289), c3: Q(204, 302, 377, 479), c4: Q(16, 302, 189, 479)});
+mkShot('s3', {r1: Q(8, 250, 385, 320), r2: Q(8, 320, 385, 389), r3: Q(8, 389, 385, 459), st: Q(16, 540, 377, 614)});
+mkShot('s4', {d1: Q(24, 200, 370, 270), d2: Q(24, 348, 370, 420), tot: Q(16, 518, 377, 579)});
+mkShot('s5', {st: Q(50, 478, 130, 558), dc: Q(36, 412, 360, 462), pdf: Q(12, 597, 193, 651)});
+mkShot('s8', {un: Q(14, 378, 382, 455)});
+mkShot('s7', {pr: Q(14, 622, 379, 700)});
+const HC = {s7: 806*q};
+const W = 600, H = 1008;
+const F = (x, y) => [x*q, y*q];
+const PLAN = [
+  ['s1', S('l3') + 2.6, [[0, 1, 300, 504]]],
+  ['s2', S('l5') - .15, [[0, 1, 300, 504], [S('l5') + .2, 1.15, 300, 300*q]]],
+  ['s3', S('l6') - .15, [[0, 1, 300, 504], [S('l6') + .3, 1.08, 300, 360*q]]],
+  ['s4', S('l7') - .15, [[0, 1.1, 300, 300*q], [S('l7') + 1.8, 1.25, 300, 310*q], [S('l7') + 3.6, 1.15, 300, 520*q]]],
+  ['s5', S('l8') - .15, [[0, 1, 300, 504], [S('l8') + .5, 1.6, ...F(90, 500)], [S('l8') + 2.0, 1.0, 300, 504]]],
+  ['s8', S('l9') - .15, [[0, 1, 300, 504], [S('l9') + .4, 1.3, 300, 417*q]]],
+  ['s7', S('l10') - .15, [[0, 1, 300, 504], [S('l10') + .6, 1.1, 300, 2000]]],
+];
+function cam(keys, t){
+  let k0 = keys[0];
+  if (t <= k0[0]) return k0;
+  for (let i = 1; i < keys.length; i++){
+    const k1 = keys[i];
+    if (t < k1[0]){ const e = ioc(lin(t, k0[0], k1[0])); return [t, mix(k0[1],k1[1],e), mix(k0[2],k1[2],e), mix(k0[3],k1[3],e)]; }
+    k0 = k1;
+  }
+  return k0;
+}
+function hl(o, t, t0, t1){
+  const a = lin(t, t0, t0 + .3), b = t1 == null ? 0 : lin(t, t1, t1 + .3);
+  o.style.opacity = Math.min(a, 1 - b); o.style.transform = `scale(${mix(1.25, 1, ob(a))})`;
+}
+
+/* ---------- captions for phone scenes ---------- */
+const CAP = [];
+function cap(id, t0, t1, small, hero, extra){
+  const g = document.createElement('div'); g.className = 'layer';
+  g.innerHTML = `<div class="word small" style="top:200px;color:var(--latte)">${small}</div><div class="word hero" style="top:300px;font-size:${(extra&&extra.fs)||140}px"><span class="mark">${hero}</span></div>`;
+  $('cap').appendChild(g); CAP.push({g, t0, t1, sm: g.children[0], hr: g.children[1]});
+}
+cap('l4', S('l4') - .05, S('l5') - .2, 'يشتغل', 'بدون إنترنت');
+cap('l5', S('l5') - .05, S('l6') - .2, 'كل نوع قهوة قدامك', 'المخزون');
+cap('l6', S('l6') - .05, S('l7') - .2, 'يجمع أكثر من نوع', 'رصيد واحد');
+cap('l7', S('l7') - .05, S('l8') - .2, 'على الكل، أو على أي نوع بنسبته', 'الخصم');
+cap('l8', S('l8') - .05, S('l9') - .2, 'بضغطة، والرصيد يوصل PDF', 'ختم مدفوع');
+cap('l9', S('l9') - .05, S('l10') - .2, 'ما تنحسب في المبيعات إلين تندفع', 'ما اندفعت؟', {fs: 130});
+cap('l10', S('l10') - .05, S('l11') - .25, 'حساب المبيعات والأرباح', 'يطلع بروحه');
+
+/* extra fx elements */
+$('fx').innerHTML = `
+ <div id="lockChip" class="chip" style="top:515px">محمي بكلمة سر
+   <svg width="46" height="52" viewBox="0 0 24 26"><rect x="3" y="11" width="18" height="13" rx="3" fill="#ecd3b8"/><path d="M7 11V8a5 5 0 0 1 10 0v3" stroke="#ecd3b8" stroke-width="2.6" fill="none"/></svg></div>
+ <div id="wifi" class="abs" style="left:40px;top:318px"><svg width="110" height="110" viewBox="0 0 24 24" fill="none" stroke="#e9a35a" stroke-width="2.2" stroke-linecap="round"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.2" fill="#e9a35a"/><path d="M3 3l18 18" stroke="#b4432c" stroke-width="2.8"/></svg></div>
+ <div id="dots" class="abs" style="left:281px;width:518px;top:1084px;text-align:center;font-size:72px;letter-spacing:18px;color:#463b35;direction:ltr"></div>
+ <div id="bigStamp" class="stamp" style="left:300px;top:780px">مدفوع</div>
+ <div id="pdf" class="abs" style="left:740px;top:1390px"><svg width="190" height="230" viewBox="0 0 38 46"><path d="M3 2h22l10 10v32H3z" fill="#efebe4"/><path d="M25 2v10h10" fill="#cdb79c"/><rect x="0" y="22" width="30" height="13" rx="2.5" fill="#b4432c"/><text x="15" y="32" font-family="PlexL" font-weight="700" font-size="9.5" fill="#fff" text-anchor="middle">PDF</text></svg></div>
+`;
+
+/* CTA */
+$('cta').innerHTML = `
+ <div id="q1" class="word small" style="top:420px;font-size:70px">تبي برنامج مثله لمحلك؟</div>
+ <div id="q2" class="word" style="top:640px"><span class="btn">راسلنا خاص
+   <svg width="90" height="90" viewBox="0 0 24 24" fill="none" stroke="#2b221d" stroke-width="2.4" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span></div>
+ <div id="q3" class="word handle" style="top:930px;font-size:120px;color:var(--cream)">@jlab.bh</div>
+ <div id="q4" class="word" style="top:1120px;font-size:44px;font-weight:600;color:var(--latte)">نسوي برامج ومواقع وتطبيقات للمحلات</div>
+ <div id="q5" class="word" style="top:1640px;font-size:40px;font-weight:600;color:rgba(239,235,228,.75)"><span class="handle">Jlab.bh</span> · إحدى شركات بوخَلَف سلوشن ذ م ش</div>
+`;
+
+/* ---------- render ---------- */
+window.render = function(t){
+  const tB = S('l3') - .35;                 // wipe into dark
+  // wipe bar (right -> left), then reveals dark
+  const wp = lin(t, tB - .1, tB + .45);
+  $('wipe').style.left = mix(1100, -1400, ioc(wp)) + 'px';
+  $('wipe').style.visibility = (wp > 0 && wp < 1) ? 'visible' : 'hidden';
+  const darkOn = t >= tB + .12;
+  $('sceneA').style.visibility = darkOn ? 'hidden' : 'visible';
+  $('sceneB').style.visibility = darkOn ? 'visible' : 'hidden';
+
+  // --- A ---
+  if (!darkOn){
+    const s1 = S('l1'), s2 = S('l2');
+    R.forEach(r => { const tt = Math.max(0, t - r.t0); const y = r.y0 + tt * r.sp;
+      set(r.d, t < r.t0 ? 0 : .95, `translate(${r.x}px, ${y}px) rotate(${r.r0 + tt*r.rs}deg) scale(${r.sc})`); });
+    pop($('a1'), t, s1 + .0, s2 - .2, 'drop');
+    pop($('a2'), t, s1 + .85, s2 - .2, 'drop');
+    pop($('a3'), t, s1 + 1.7, s2 - .2, 'drop');
+    // "ضايعة" flies away
+    const fl = lin(t, s1 + 2.4, s1 + 2.95);
+    $('a3b').style.transform = `translate(${-fl*700}px, ${-fl*fl*500}px) rotate(${-fl*50}deg)`; $('a3b').style.opacity = 1 - fl*.9;
+    pop($('b0'), t, s2 - .05, tB - .3);
+    pop($('b1'), t, s2 + .55, tB - .3, 'zoom');
+    pop($('b2'), t, s2 + 1.35, tB - .3, 'zoom');
+    pop($('b3'), t, s2 + 2.35, tB - .3, 'zoom');
+    const sh = lin(t, s2 + 2.5, s2 + 3.1); if (sh > 0 && sh < 1) $('b3').style.transform += ` translateX(${Math.sin(sh*40)*18*(1-sh)}px) rotate(${Math.sin(sh*30)*3*(1-sh)}deg)`;
+    return;
+  }
+
+  // --- B intro ---
+  const s3 = S('l3');
+  pop($('c0'), t, s3 - .1, s3 + 3.9);
+  pop($('c1'), t, s3 + .55, s3 + 3.9, 'zoom');
+  $('c1').querySelector('.mark').style.setProperty('--mk', oc(lin(t, s3 + .8, s3 + 1.3)));
+  pop($('c2'), t, s3 + 2.0, s3 + 3.9);
+  // phone enters from bottom, exits at CTA
+  const tCTA = S('l11') - .2;
+  const pin = ob(lin(t, s3 + 2.3, s3 + 3.1)), pout = ioc(lin(t, tCTA, tCTA + .6));
+  const ph = $('phone');
+  const pLift = mix(1300, 0, pin) + pout * 1400;
+  const early = t < s3 + 3.9;   // during l3 the phone sits lower
+  ph.style.transform = `translateY(${pLift + (early ? 120 : 0) * (1 - ioc(lin(t, s3 + 3.6, s3 + 4.3)))}px) rotate(${(1-pin)*8}deg)`;
+  $('demo').style.opacity = clamp(lin(t, S('l4'), S('l4') + .5)) * (1 - pout);
+  $('tag').style.opacity = 1 - pout;
+
+  // shots
+  let cur = 0; PLAN.forEach((p, i) => { if (t >= p[1]) cur = i; });
+  PLAN.forEach((p, i) => {
+    const o = SH[p[0]], w = o.wrap;
+    if (i !== cur && i !== cur - 1){ w.style.visibility = 'hidden'; return; }
+    w.style.visibility = 'visible';
+    const c = cam(p[2], t), s = c[1], hc = HC[p[0]] || H;
+    const cx = clamp(c[2], W/(2*s), W - W/(2*s)), cy = clamp(c[3], H/(2*s), hc - H/(2*s));
+    let x = W/2 - cx*s, y = H/2 - cy*s;
+    let slide = 0;
+    if (i === cur && i > 0) slide = 1 - oc(lin(t, p[1], p[1] + .4));
+    if (i === cur - 1){ const pr = oc(lin(t, PLAN[cur][1], PLAN[cur][1] + .4)); x += pr * -W * .35; w.style.opacity = 1 - pr * .6; w.style.zIndex = 1; }
+    else { w.style.opacity = 1; w.style.zIndex = 2; }
+    x += slide * W;
+    w.style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+    for (const h in o.hls) o.hls[h].style.opacity = 0;
+  });
+  // highlights timing
+  const Hh = (id, k, t0, t1) => hl(SH[id].hls[k], t, t0, t1);
+  Hh('s1', 'pw', S('l4') + 1.5, S('l5') - .3);
+  ['c1','c2','c3','c4'].forEach((k, i) => Hh('s2', k, S('l5') + .35 + i*.22, S('l6') - .3));
+  ['r1','r2','r3'].forEach((k, i) => Hh('s3', k, S('l6') + .9 + i*.35, S('l7') - .3));
+  Hh('s4', 'd1', S('l7') + 2.2, S('l7') + 3.5); Hh('s4', 'd2', S('l7') + 3.0, S('l7') + 3.5); Hh('s4', 'tot', S('l7') + 3.9, S('l8') - .3);
+  Hh('s5', 'st', S('l8') + .5, S('l8') + 2.0); Hh('s5', 'pdf', S('l8') + 2.3, S('l9') - .3);
+  Hh('s8', 'un', S('l9') + .5, S('l10') - .3);
+  Hh('s7', 'pr', S('l10') + 1.4, S('l11') - .3);
+
+  // captions
+  CAP.forEach(c => {
+    pop(c.sm, t, c.t0, c.t1); pop(c.hr, t, c.t0 + .25, c.t1, 'zoom');
+    c.hr.querySelector('.mark').style.setProperty('--mk', oc(lin(t, c.t0 + .45, c.t0 + .9)));
+  });
+  // fx
+  const s4 = S('l4'), s8 = S('l8');
+  pop($('lockChip'), t, s4 + 1.4, S('l5') - .25); $('lockChip').style.transform += ' translateX(-50%)';
+  pop($('wifi'), t, s4 + .35, S('l5') - .25, 'zoom');
+  const nd = Math.floor(clamp((t - (s4 + 1.6)) / .16, 0, 4)); $('dots').textContent = '•'.repeat(nd);
+  $('dots').style.opacity = (t > s4 + 1.6 && t < S('l5') - .15) ? 1 : 0;
+  // stamp slam
+  const sa = lin(t, s8 + .15, s8 + .42), sb = lin(t, s8 + 1.9, s8 + 2.2);
+  set($('bigStamp'), Math.min(sa, 1 - sb), `rotate(-12deg) scale(${mix(2.6, 1, sa*sa)})`);
+  // pdf flies
+  const pa = lin(t, s8 + 2.5, s8 + 2.9), pb = lin(t, s8 + 3.6, S('l9') - .1);
+  set($('pdf'), Math.min(pa, 1 - pb), `translate(${pb*200}px, ${-pb*500}px) scale(${mix(.4,1,ob(pa))}) rotate(${pb*15}deg)`);
+
+  // CTA
+  const s11 = S('l11');
+  pop($('q1'), t, s11 - .05);
+  pop($('q2'), t, s11 + 1.2, null, 'zoom');
+  pop($('q3'), t, s11 + 2.0);
+  pop($('q4'), t, s11 + 2.6);
+  pop($('q5'), t, s11 + 3.0);
+  const pulse = lin(t, s11 + 3.6, s11 + 4.2); $('q2').style.transform += ` scale(${1 + Math.sin(pulse*Math.PI)*.06})`;
+};
+window.DUR = TIM.dur;
+</script>
+</body>
+</html>
