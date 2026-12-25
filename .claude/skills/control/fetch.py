@@ -32,6 +32,16 @@ def catalog():
 def newest(path, refs):
     return max(refs, key=lambda r: int(git("log", "-1", "--format=%ct", r, "--", path).strip() or 0))
 
+def restore(path, ref):
+    """يجيب الملف ويخلي git يتجاهله محلياً، لأنه نسخة مؤقتة."""
+    git("-C", str(ROOT), "restore", f"--source={ref}", "--worktree", "--", ":(literal)" + path)
+    exclude = Path(git("rev-parse", "--path-format=absolute", "--git-path", "info/exclude").strip())
+    exclude.parent.mkdir(parents=True, exist_ok=True)
+    line = "/" + re.sub(r"([\[\]*?])", r"\\\1", path)
+    old = exclude.read_text() if exclude.exists() else ""
+    if line not in old.splitlines():
+        exclude.write_text(old + ("" if old.endswith("\n") or not old else "\n") + line + "\n")
+
 def text_of(path):
     p = ROOT / path
     files = [p] if p.is_file() else [f for f in p.rglob("*") if f.suffix in {".md", ".py", ".sh", ".js", ".mjs", ".html", ".css"}]
@@ -88,11 +98,11 @@ def main():
             print(f"موجودة   {path}")
         else:
             ref = newest(path, cat[path])
-            git("-C", str(ROOT), "restore", f"--source={ref}", "--worktree", "--", path)
+            restore(path, ref)
             print(f"وصلت     {path}  <- {ref.split('origin/', 1)[1]}")
         for f, ref in assets(path):
             if ref:
-                git("-C", str(ROOT), "restore", f"--source={ref}", "--worktree", "--", ":(literal)" + f)
+                restore(f, ref)
                 print(f"وصلت     {f}")
             else:
                 print(f"تنبيه: {path} يذكر ملف مو موجود في أي فرع: {f}")
