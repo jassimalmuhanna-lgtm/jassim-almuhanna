@@ -1,4 +1,4 @@
-const V='roam-v10';
+const V='roam-v11';
 const CORE=['./','./index.html','./lib/html2canvas.min.js','./lib/jspdf.umd.min.js','./manifest.webmanifest','./icon-180.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
