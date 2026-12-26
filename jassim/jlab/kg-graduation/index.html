@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="ar"><meta charset="utf-8"><title>JLab - حفلة التخرج</title>
+<style>
+@font-face{font-family:Big;src:url(fonts/lalezar-arabic-400-normal.woff2);unicode-range:U+0600-06FF,U+200C-200F,U+2000-206F,U+FE70-FEFF}
+@font-face{font-family:Big;src:url(fonts/lalezar-latin-400-normal.woff2);unicode-range:U+0020-007E}
+@font-face{font-family:Soft;src:url(fonts/marhey-arabic-700-normal.woff2);unicode-range:U+0600-06FF,U+200C-200F,U+2000-206F,U+FE70-FEFF}
+@font-face{font-family:Soft;src:url(fonts/marhey-latin-700-normal.woff2);unicode-range:U+0020-007E}
+body{margin:0;background:#000}canvas{height:100vh;display:block;margin:auto}</style>
+<canvas id="c" width="1080" height="1920"></canvas><script src="reel.js"></script>
+<script>if(!location.search.includes('render'))READY.then(()=>{const s=performance.now();(function l(){seek((performance.now()-s)/1000%TOTAL);requestAnimationFrame(l)})()})</script></html>

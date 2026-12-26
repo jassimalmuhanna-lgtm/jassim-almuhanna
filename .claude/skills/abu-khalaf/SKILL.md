@@ -38,7 +38,18 @@ description: أبو خلف (بوخلف / Abu Khalaf / Bukhalaf) القط، ال�
 
 ## شخصيته وصوته
 - جاد وما يعجبه شي بسرعة. الضحك يجي من وجهه الجامد، مو من المبالغة.
-- صوته: رجالي خشن ودرامي (قرار جاسم 2026-12-02)، بجمل قصيرة وباللهجة البحرينية. صوت Gemini المحدد ما اعتمده جاسم للحين، فاسمعه عينة أول مرة.
+- **ما يتكلم أبداً (قرار جاسم 2026-12-26).** القطط بس تقول **"ماو"** و**"مياو"**، بلحن يناسب ردة الفعل. هذا يلغي قرار الصوت القديم (2026-12-02).
+- لا فويس أوفر ولا جملة على لسانه، حتى في فقاعة كلام. الكلام يجي من كتابة على الشاشة، أو راوي، أو مستر جي ومس جي.
+- **اللحن حسب ردة الفعل:**
+  - زعلان: "ماااو" نازلة وخشنة (`annoyed`)
+  - رافض: "ماو!" قصيرة وحادة (`no`)
+  - مستغرب أو يسأل: "مياو؟" صاعدة (`what`)
+  - موافق: "مياو" قصيرة هادية (`ok`)
+  - متحمس: "مياو!" ترقص (`happy`)
+  - يترجى: "ميااااو" طويلة (`plead`)
+  - نعسان: "ماااو…" تذوب (`sleepy`)
+  - مصدوم: "مياااو!!" عالية (`shock`)
+- المواء مجاني بالكود: `python3 .claude/skills/abu-khalaf/meow.py abu MOOD out.wav`. صوته خشن وغليظ.
 
 ## برومبت جاهز (إنجليزي، للتوليد)
 > 3D animated cartoon character, high-end animated-film style with realistic soft fur, "Abu Khalaf": a chubby ragdoll cat standing upright on two legs like a person, large round head, short stout body, cream and white fur with a dark brown mask around the eyes and a white blaze running down to a pink nose, dark brown ears, blue eyes with heavy half-lowered eyelids, a serious unimpressed expression with a downturned mouth, long white whiskers, a tilted orange wool beret covering his left ear with his right ear showing, round tortoiseshell glasses, white short-sleeve t-shirt under blue denim overalls with brass buttons and small colorful paint splatters, a round navy "JLab" patch with orange lettering and orange stitching on the chest pocket, rolled-up cuffs, bare white paws, pink paw pads, a thick fluffy dark brown tail, plain dark navy background, soft studio lighting with a subtle warm rim light. No smile, no headphones, no camera, no shoes.
