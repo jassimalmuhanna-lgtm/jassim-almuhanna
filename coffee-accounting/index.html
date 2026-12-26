@@ -117,6 +117,7 @@ input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid va
 .paper .orn i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#cdb79c,transparent)}
 .paper .it{display:flex;align-items:baseline;gap:8px;padding:10px 0;font-size:16px}
 .paper .it .q{color:#8a7463;font-size:13px}
+.paper .it .qp{display:inline-block;margin-inline-start:6px;padding:2px 9px;border:1px solid #d9c7b2;border-radius:999px;background:#f6efe6;color:#8a7463;font-size:12px;vertical-align:2px;white-space:nowrap}.paper .it .qp b{color:#4a3c33;font-weight:700}
 .paper .it .d{flex:1;border-bottom:1px dotted #b39a7e;transform:translateY(-4px)}
 .paper .it .v{font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;direction:ltr}
 .paper .paid{margin:20px 0 0;display:flex;align-items:center;gap:18px;background:#ecd3b8;padding:18px 20px;position:relative}
@@ -432,7 +433,7 @@ function paper(o){const s=S.shop,d=new Date(o.t);
     <p class="lbl">الزبون</p><p class="cust">${esc(o.cust)}</p>
     <div class="orn"><i></i>${BEAN}<i></i></div>
     <p class="lbl">مشترياتك</p>
-    ${o.lines.map(l=>`<div class="it"><span>${esc(l.name)} <span class="q">· ${bagTxt(l.qty)} 250g</span></span><span class="d"></span><span class="v">${m(l.qty*l.price)}</span></div>`).join('')}
+    ${o.lines.map(l=>`<div class="it"><span>${esc(l.name)} <span class="qp" dir="ltr">250g · <b>${l.qty}</b> ${l.qty==1?'pc':'pcs'}</span></span><span class="d"></span><span class="v">${m(l.qty*l.price)}</span></div>`).join('')}
     ${oDisc(o)>0||oDlv(o)>0?`<div class="sm"><span>${oDisc(o)>0?'المجموع قبل الخصم':'قيمة المشتريات'}</span><span class="v">${m(oGross(o))}</span></div>${oDisc(o)>0?discRows(o):''}${oDlv(o)>0?`<div class="sm"><span>التوصيل</span><span class="v">+ ${m(oDlv(o))}</span></div>`:''}`:''}
     <div class="paid"><div class="tx"><p class="lbl" style="color:#6e5e52">${oDlv(o)>0?'المجموع النهائي':oDisc(o)>0?'المجموع بعد الخصم':'المجموع'}</p><div class="amt">${m(oTotal(o))}<span>BHD</span></div></div>${o.paid===false?'':SEAL}</div>
   </div>
