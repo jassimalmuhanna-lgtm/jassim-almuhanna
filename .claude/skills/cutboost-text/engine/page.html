@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><title>render</title>
+<style>
+@font-face{font-family:"TM Plex";src:url(../fonts/IBMPlexSansArabic-Bold.ttf);font-weight:700}
+@font-face{font-family:"TM Cairo";src:url(../fonts/Cairo-Black.ttf);font-weight:900}
+@font-face{font-family:"TM Tajawal";src:url(../fonts/Tajawal-Black.ttf);font-weight:900}
+@font-face{font-family:"TM Readex";src:url(../fonts/ReadexPro-Bold.ttf);font-weight:700}
+</style>
+<script src="core.js"></script><script src="gl.js"></script><script src="stage.js"></script>
+<script src="moves/1-kinetic.js"></script><script src="moves/2-letters.js"></script><script src="moves/3-reveal.js"></script><script src="moves/4-arabic.js"></script><script src="moves/5-light.js"></script><script src="moves/6-depth.js"></script><script src="moves/7-mark.js"></script><script src="moves/8-rhythm.js"></script><script src="moves/9-loop.js"></script>
+<script>
+// Frames go to the local renderer as raw pixels: lossless, and nothing is re-encoded twice.
+window.run = async job => {
+  const {W, H, fps, scenes, frames} = job, cv = TM.canvas(W, H), c = cv.getContext('2d', {willReadFrequently: false});
+  for (const s of scenes) await TM.loadFont(s.font || 'plex'); await TM.loadFont('plex');
+  const live = new Map();
+  const clip = i => { if (!live.has(i)) live.set(i, TM.clip({...scenes[i], W, H, fps})); return live.get(i); };
+  for (const f of frames) {
+    const time = f / fps; let i = -1;
+    for (let k = 0; k < scenes.length; k++) if (time >= scenes[k].at - 1e-6 && time < scenes[k].at + scenes[k].len - 1e-6) i = k;
+    for (const [k, v] of live) if (k !== i) { v.free(); live.delete(k); }
+    if (i < 0) c.clearRect(0, 0, W, H); else clip(i).draw(c, Math.min(time - scenes[i].at, clip(i).dur));
+    const d = c.getImageData(0, 0, W, H).data;
+    let r; const url = job.sink + '?n=' + job.at;
+    // a computer short of memory can refuse one transfer and take it a moment later
+    for (let go = 0; ; go++) try { r = await fetch(url, {method: 'POST', body: d}); break; } catch (e) { if (go === 5) throw Error('the frame could not be handed over, memory is probably full. Close other programs or add --workers 2'); await new Promise(k => setTimeout(k, 300 * 2 ** go)); }
+    job.at += job.step; if (!r.ok) throw Error('renderer stopped');
+  }
+  return true;
+};
+window.measure = async scenes => { for (const s of scenes) await TM.loadFont(s.font || 'plex'); return scenes.map(s => { const k = TM.clip(s), d = k.dur; k.free(); return d; }); };
+</script>

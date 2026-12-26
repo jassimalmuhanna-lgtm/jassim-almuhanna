@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CutBoost Text: ابدأ من هنا</title>
+<style>
+@font-face{font-family:"TM Plex";src:url(fonts/IBMPlexSansArabic-Bold.ttf);font-weight:700}
+:root{--bg:#0B0C10;--card:#15171D;--line:#2A2E38;--text:#F2F2F0;--muted:#A9ADB7;--lime:#C6FF3D;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:500 17px/1.75 "Segoe UI",Tahoma,"TM Plex",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:820px;margin:auto;padding:44px 24px 60px}section+section{margin-top:64px;border-top:1px solid var(--line);padding-top:44px}
+h1{font:700 clamp(38px,7vw,60px)/1.1 "TM Plex",sans-serif;margin:0}h1 b{color:var(--lime)}h2{font:700 25px/1.4 "TM Plex",sans-serif;margin:38px 0 10px}
+.lead{color:var(--muted);margin:12px 0 0}ol{list-style:none;padding:0;margin:0;counter-reset:n;display:grid;gap:12px}
+ol li{counter-increment:n;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;break-inside:avoid}ol li::before{content:counter(n);display:inline-block;min-width:32px;font:700 22px/1 "TM Plex",sans-serif;color:var(--lime)}
+.say{display:block;margin-top:10px;background:#0B0C10;border:1px dashed #4a505e;border-radius:10px;padding:10px 14px}
+ul{margin:0;padding-inline-start:22px}li{margin:4px 0}code{font:600 15px Consolas,ui-monospace,monospace;color:var(--lime);direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+a{color:var(--lime)}footer{margin-top:44px;color:var(--muted);font-size:14.5px}
+@media print{@page{size:A4;margin:0}html{zoom:.8}main{padding:34px 44px;max-width:none}h2{margin-top:26px}section+section{break-before:page;margin-top:0;border:0;padding-top:0}body{font-size:14.5px}}
+</style>
+</head>
+<body><main>
+<section>
+<h1 dir="ltr" style="text-align:right">CutBoost <b>Text</b></h1>
+<p class="lead">120 حركة للنص العربي والإنجليزي. تكتب جملة، فيعطيك Claude Code أو Codex فيديو جاهزاً. مجانية بالكامل.</p>
+<h2>التنزيل والتثبيت</h2>
+<ol>
+<li>نزّل المهارة من <a href="https://cutboost.com/ar/free#text"><bdi>cutboost.com/ar/free#text</bdi></a> بعد تسجيل الدخول. يصلك ملف اسمه <code>cutboost-text.zip</code>.</li>
+<li>افتح Claude Code أو Codex على حاسوبك، وأعطه الملف واكتب:<span class="say">ثبّت هذه المهارة عندي كمهارة دائمة</span></li>
+<li>ابدأ محادثة جديدة واكتب:<span class="say">حرّك النص «افتح له الباب» بحركة بابان</span></li>
+</ol>
+<p class="lead">في أول مرة يفحص المساعد حاسوبك، ويسألك قبل أن يثبّت أي برنامج ناقص.</p>
+<h2>التثبيت اليدوي</h2>
+<p style="margin:0">فك الضغط، ثم انقل مجلد <code>cutboost-text</code> كاملاً إلى أحد المكانين، وابدأ محادثة جديدة:</p>
+<ul><li>Claude Code: <code>~/.claude/skills/</code></li><li>Codex: <code>~/.codex/skills/</code></li></ul>
+<h2>اختر الحركة بالاسم</h2>
+<ul><li>افتح <a href="guide.html">guide.html</a> من المجلد: كل حركة تعمل أمامك مع اسمها، وشرحها، والجملة التي تقولها.</li>
+<li>افتح <a href="studio.html">studio.html</a>: اكتب نصك وجرّب عليه الحركات، ثم صدّره.</li></ul>
+<h2>جمل جاهزة</h2>
+<ul><li>«حرّك هذا العنوان بحركة كشيدة مطاطية: ابدأ اليوم»</li><li>«اكتب على هذا الفيديو: المقاعد محدودة، وأبرز كلمة محدودة»</li><li>«حوّل ملف الترجمة إلى كابشن متحرك»</li><li>«أريد النص بخلفية شفافة وبدقة 4K»</li></ul>
+<h2>إذا لم يتعرف المساعد إلى المهارة</h2>
+<p style="margin:0">ابدأ محادثة جديدة، وتأكد أن الملف <code>SKILL.md</code> موجود مباشرة داخل مجلد <code>cutboost-text</code>. الشرح الكامل: <a href="https://cutboost.com/ar/guides/animate-arabic-text-claude-code"><bdi>cutboost.com/ar/guides</bdi></a></p>
+<footer>© 2026 CutBoost. جميع الحقوق محفوظة. مجانية للاستخدام والمشاركة كما هي، والفيديوهات التي تصنعها ملكك. للمساعدة: <bdi>support@cutboost.com</bdi></footer>
+</section>
+<section dir="ltr" lang="en">
+<h1>CutBoost <b>Text</b></h1>
+<p class="lead">120 moves for Arabic and English text. Write a line, and Claude Code or Codex gives you a finished video. Completely free.</p>
+<h2>Download and install</h2>
+<ol>
+<li>Download the skill from <a href="https://cutboost.com/free#text">cutboost.com/free#text</a> after signing in. You get a file called <code>cutboost-text.zip</code>.</li>
+<li>Open Claude Code or Codex on your computer, give it the file and type:<span class="say">Install this skill for me permanently</span></li>
+<li>Start a new chat and type:<span class="say">Animate the text "Open the door" with split doors</span></li>
+</ol>
+<p class="lead">The first time, the assistant checks your computer and asks before installing any missing program.</p>
+<h2>Install it yourself</h2>
+<p style="margin:0">Unzip it, move the whole <code>cutboost-text</code> folder to one of these places and start a new chat:</p>
+<ul><li>Claude Code: <code>~/.claude/skills/</code></li><li>Codex: <code>~/.codex/skills/</code></li></ul>
+<h2>Pick a move by name</h2>
+<ul><li>Open <a href="guide.html">guide.html</a> in the folder: every move plays, with its name, what it does and the sentence to say.</li>
+<li>Open <a href="studio.html">studio.html</a>: try the moves on your own words and export.</li></ul>
+<h2>If the assistant does not know the skill</h2>
+<p style="margin:0">Start a new chat, and check that <code>SKILL.md</code> sits directly inside the <code>cutboost-text</code> folder. Full guide: <a href="https://cutboost.com/guides/animate-arabic-text-claude-code">cutboost.com/guides</a></p>
+<footer>© 2026 CutBoost. All rights reserved. Free to use and to share unchanged; the videos you make are yours. Help: support@cutboost.com</footer>
+</section>
+</main></body></html>

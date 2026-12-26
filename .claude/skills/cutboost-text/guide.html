@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CutBoost Text: دليل الحركات</title>
+<style>
+@font-face{font-family:"TM Plex";src:url(fonts/IBMPlexSansArabic-Bold.ttf);font-weight:700}
+@font-face{font-family:"TM Cairo";src:url(fonts/Cairo-Black.ttf);font-weight:900}
+@font-face{font-family:"TM Tajawal";src:url(fonts/Tajawal-Black.ttf);font-weight:900}
+@font-face{font-family:"TM Readex";src:url(fonts/ReadexPro-Bold.ttf);font-weight:700}
+:root{--bg:#0B0C10;--card:#15171D;--card2:#1D2028;--line:#2A2E38;--text:#F2F2F0;--muted:#A9ADB7;--lime:#C6FF3D;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:130px;scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:500 16px/1.65 "Segoe UI",Tahoma,"TM Plex",sans-serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.wrap{max-width:1320px;margin:auto;padding:0 24px}
+header .wrap{padding-top:44px;padding-bottom:26px;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+h1{font:700 clamp(38px,6vw,68px)/1 "TM Plex",sans-serif;margin:0;letter-spacing:-.02em}h1 b{color:var(--lime);font-weight:inherit}
+header p{margin:10px 0 0;color:var(--muted);max-width:62ch}header .sp{flex:1}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 14px;text-decoration:none;color:inherit;display:inline-block}.btn:hover{border-color:#4a505e}
+nav{position:sticky;top:0;z-index:2;background:rgba(11,12,16,.94);border-block:1px solid var(--line)}nav .wrap{display:flex;gap:8px;padding-top:12px;padding-bottom:12px;align-items:center;overflow-x:auto}
+nav input{flex:0 0 200px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}nav a{flex:none;color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 13px;font-size:14px}nav a:hover{color:var(--text);border-color:#4a505e}
+h2{font:700 27px/1.3 "TM Plex",sans-serif;margin:46px 0 4px}.gd{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(286px,1fr));gap:16px}
+article{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+article canvas{display:block;width:100%;aspect-ratio:16/9;background:#0B0C10}
+.b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:7px;flex:1}.t{display:flex;align-items:baseline;gap:9px}.t h3{font:700 19px/1.35 "TM Plex",sans-serif;margin:0;flex:1}.t span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+code{font:600 13.5px/1.5 Consolas,ui-monospace,monospace;color:var(--lime);direction:ltr;unicode-bidi:isolate}
+.b p{margin:0}.u{color:var(--muted);font-size:14.5px}.c{margin-top:auto;background:none;border:1px dashed var(--line);border-radius:10px;padding:8px 11px;text-align:start;font-size:14px;color:var(--text)}.c:hover{border-color:var(--lime);border-style:solid}
+#none{padding:60px 0;color:var(--muted)}footer{margin-top:60px;border-top:1px solid var(--line);color:var(--muted)}footer .wrap{padding-top:22px;padding-bottom:40px}footer a{color:var(--text)}
+@media(max-width:560px){.wrap{padding-inline:16px}nav input{flex-basis:150px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div><h1>CutBoost <b>Text</b></h1><p data-t="lead"></p></div><span class="sp"></span><a class="btn" href="studio.html" data-t="studio"></a><button class="btn" id="lang"></button></div></header>
+<nav><div class="wrap"><input id="q" type="search"><span id="tabs" style="display:contents"></span></div></nav>
+<main class="wrap" id="main"></main>
+<footer><div class="wrap"><span data-t="foot"></span> <a href="https://cutboost.com/free" dir="ltr">cutboost.com/free</a></div></footer>
+<script src="engine/core.js"></script><script src="engine/gl.js"></script><script src="engine/stage.js"></script>
+<script src="engine/moves/1-kinetic.js"></script><script src="engine/moves/2-letters.js"></script><script src="engine/moves/3-reveal.js"></script><script src="engine/moves/4-arabic.js"></script><script src="engine/moves/5-light.js"></script><script src="engine/moves/6-depth.js"></script><script src="engine/moves/7-mark.js"></script><script src="engine/moves/8-rhythm.js"></script><script src="engine/moves/9-loop.js"></script><script src="engine/about.js"></script>
+<script>
+'use strict';
+const T = {
+  ar: {title: 'CutBoost Text: دليل الحركات', other: 'English', search: 'ابحث عن حركة', lead: '120 حركة للنص العربي والإنجليزي. تحت كل حركة اسمها، وكيف تظهر، ومتى تستخدمها، والجملة التي تقولها للمساعد. انقر الجملة لتنسخها.', studio: 'افتح الاستوديو وجرّب على نصك', foot: 'مهارة مجانية من CutBoost. مهارات أخرى:', use: 'الأنسب لها: ', say: m => m.kind === 'mark' ? `أبرز كلمة «…» بحركة ${m.ar} (${m.id})` : m.kind === 'loop' ? `اجعل النص «…» يتحرك باستمرار بحركة ${m.ar} (${m.id})` : `حرّك النص «…» بحركة ${m.ar} (${m.id})`, copied: 'نُسخت، الصقها عند المساعد', none: 'لا توجد حركة بهذا الاسم. جرّب كلمة أقصر.', sec: 'ث', fit: 'حسب النص'},
+  en: {title: 'CutBoost Text: guide to the moves', other: 'العربية', search: 'Find a move', lead: '120 moves for Arabic and English text. Every card shows the name, what it looks like, when to use it and the sentence to say to your assistant. Click the sentence to copy it.', studio: 'Open the studio and try your own words', foot: 'A free skill by CutBoost. More skills:', use: 'Best for: ', say: m => m.kind === 'mark' ? `Emphasise the word "…" with ${m.en} (${m.id})` : m.kind === 'loop' ? `Keep the text "…" moving with ${m.en} (${m.id})` : `Animate the text "…" with ${m.en} (${m.id})`, copied: 'Copied. Paste it to your assistant', none: 'No move has that name. Try a shorter word.', sec: 's', fit: 'follows the text'}};
+const G = {kinetic: ['حركات الجملة كلها: تقفز وتنزلق وتهبط.', 'The whole phrase jumps, slides and lands.'], letters: ['كل حرف يتحرك وحده.', 'Every letter moves on its own.'], reveal: ['شيء يعبر أو ينفتح ويكشف النص.', 'Something crosses or opens and uncovers the text.'], arabic: ['حركات لا تصلح إلا للخط العربي: الكشيدة والنقاط والاتصال والتشكيل. تعمل مع النص الإنجليزي بشكل أبسط.', 'Moves made for Arabic script: kashida, dots, joining, vowel marks. English text gets a simpler version.'], light: ['ضوء ودخان وزجاج وشاشات.', 'Light, smoke, glass and screens.'], depth: ['نص في فضاء ثلاثي الأبعاد حقيقي.', 'Text in real 3D space.'], mark: ['تبرز كلمة واحدة داخل الجملة. ضع نجمتين حولها: *الكلمة*.', 'Emphasise one word inside the sentence. Put stars around it: *word*.'], rhythm: ['الجملة تُعرض على إيقاع: كابشن وأرقام وقوائم.', 'The sentence plays to a rhythm: captions, numbers, lists.'], loop: ['حركة هادئة لا تتوقف، تصلح للخلفيات والبث.', 'A gentle motion that never stops, for backgrounds and streams.']};
+const $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let lang = 'ar'; const live = new Set();
+const sample = m => ({text: {'count-up': '*12,500*', odometer: '*12,500*', 'line-swap': lang === 'ar' ? 'أسرع\nأوضح\nأقوى' : 'Faster\nClearer\nStronger', 'scroll-focus': lang === 'ar' ? 'ريلز\nإعلان\nعرض' : 'Reels\nAds\nSlides', 'type-delete': lang === 'ar' ? 'اكتب\nصدّر' : 'Write\nExport'}[m.id] || (m.kind === 'seq' ? (lang === 'ar' ? 'كلمة بعد *كلمة*' : 'One *word* at a time') : m.kind === 'mark' ? (lang === 'ar' ? 'كلمة *مهمة*' : 'One *word*') : lang === 'ar' ? '*' + m.ar + '*' : '*' + m.en + '*'), move: m.id, W: 480, H: 270, fps: 30, size: 74, bg: '#0B0C10', life: 0, blur: 1, look: m.id === 'neon-pulse' ? 'neon' : 'solid'});
+const still = m => m.kind === 'in' ? m.d * .4 : null;
+const seen = new IntersectionObserver(es => { for (const e of es) { const a = e.target; if (e.isIntersecting) { if (!a.k) { a.k = TM.clip(sample(a.m)); a.t0 = performance.now(); a.k.draw(a.c, still(a.m) ?? a.k.dur * .55); } live.add(a); } else { live.delete(a); a.k?.free(); a.k = null; } } }, {rootMargin: '60px'});
+function build() {
+  const t = T[lang], ar = lang === 'ar', q = $('q').value.trim().toLowerCase(); document.documentElement.lang = lang; document.documentElement.dir = ar ? 'rtl' : 'ltr'; document.title = t.title;
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = t[e.dataset.t]; $('lang').textContent = t.other; $('q').placeholder = t.search; $('q').setAttribute('aria-label', t.search);
+  seen.disconnect(); for (const a of live) { a.k?.free(); a.k = null; } live.clear(); const main = $('main'); main.replaceChildren(); $('tabs').replaceChildren();
+  const el = (n, c, x) => { const e = document.createElement(n); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+  for (const [g, nAr, nEn] of TM.groups) {
+    const L = TM.moves.filter(m => m.group === g && (!q || [m.id, m.ar, m.en, ...Object.values(TM.about[m.id]), String(m.n)].some(s => s.toLowerCase().includes(q)))); if (!L.length) continue;
+    const h = el('h2', '', ar ? nAr : nEn), grid = el('div', 'grid'), link = el('a', '', ar ? nAr : nEn); h.id = g; link.href = '#' + g; $('tabs').append(link); main.append(h, el('p', 'gd', G[g][ar ? 0 : 1]), grid);
+    for (const m of L) { const i = TM.about[m.id], a = el('article'), cv = el('canvas'), b = el('div', 'b'), top = el('div', 't'), u = el('p', 'u', t.use + (ar ? i.use : i.useEn)), say = el('button', 'c'), put = () => { const n = el('bdi', '', m.id); n.style.whiteSpace = 'nowrap'; const [x, y] = t.say(m).split(m.id); say.replaceChildren(x, n, y); }; put(); a.id = m.id; a.m = m; cv.width = 480; cv.height = 270; a.c = cv.getContext('2d'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', ar ? i.look : i.lookEn);
+      top.append(el('h3', '', ar ? m.ar : m.en), el('span', '', m.fit ? t.fit : `${m.d} ${t.sec}`)); say.onclick = async () => { try { await navigator.clipboard.writeText(t.say(m)); } catch { const r = document.createRange(); r.selectNodeContents(say); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); } say.textContent = t.copied; setTimeout(put, 1600); };
+      b.append(top, el('code', '', m.id), el('p', '', ar ? i.look : i.lookEn), u, say); a.append(cv, b); grid.append(a); seen.observe(a); }
+  }
+  if (!main.children.length) main.append(el('p', '', t.none)), main.firstChild.id = 'none';
+}
+let last = 0; function tick(now) { requestAnimationFrame(tick); if (calm || document.hidden || now - last < 30) return; last = now; for (const a of live) if (a.k) a.k.draw(a.c, Math.min(a.k.dur - .001, (now - a.t0) / 1000 % (a.k.dur + .5))); }
+$('lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; build(); }; let w; $('q').oninput = () => { clearTimeout(w); w = setTimeout(build, 160); };
+TM.loadFont('plex').then(() => { build(); requestAnimationFrame(tick); });
+</script>
+</body>
+</html>

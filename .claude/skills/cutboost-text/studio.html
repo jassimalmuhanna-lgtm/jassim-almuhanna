@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CutBoost Text Studio</title>
+<style>
+@font-face{font-family:"TM Plex";src:url(fonts/IBMPlexSansArabic-Bold.ttf);font-weight:700}
+@font-face{font-family:"TM Cairo";src:url(fonts/Cairo-Black.ttf);font-weight:900}
+@font-face{font-family:"TM Tajawal";src:url(fonts/Tajawal-Black.ttf);font-weight:900}
+@font-face{font-family:"TM Readex";src:url(fonts/ReadexPro-Bold.ttf);font-weight:700}
+:root{--bg:#0B0C10;--card:#15171D;--card2:#1D2028;--line:#2A2E38;--text:#F2F2F0;--muted:#A0A4AE;--lime:#C6FF3D;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:500 15px/1.55 "Segoe UI",Tahoma,"TM Plex",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+header{display:flex;align-items:center;gap:14px;padding:14px 24px;border-bottom:1px solid var(--line)}
+.logo{font:700 20px "TM Plex",sans-serif;letter-spacing:-.01em}.logo i{font-style:normal;color:var(--lime)}
+header h1{font-size:15px;margin:0;color:var(--muted);font-weight:500}header .sp{flex:1}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 14px}.btn:hover{border-color:#4a505e}.btn:disabled{opacity:.45;cursor:not-allowed}
+.main{background:var(--lime);color:#0E0F13;border-color:var(--lime);font-weight:700}
+main{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:24px;padding:20px 24px;max-width:1700px;margin:auto;height:calc(100vh - 67px)}
+.lib{display:flex;flex-direction:column;min-height:0}.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.bar input{flex:1 1 180px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{background:none;border:1px solid var(--line);border-radius:999px;padding:5px 13px;color:var(--muted);font-size:14px}.tabs button[aria-pressed=true]{background:var(--text);color:#0E0F13;border-color:var(--text)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;grid-auto-rows:max-content;overflow:auto;padding:3px 3px 30px;align-content:start;flex:1;min-height:0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;text-align:start}.tile:hover{border-color:#4a505e}.tile[aria-pressed=true]{border-color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
+.tile canvas{display:block;width:100%;aspect-ratio:16/10;background:#0B0C10}.tile span{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;font-size:14px}.tile small{color:var(--muted);font-variant-numeric:tabular-nums}
+.ed{overflow:auto;padding-bottom:20px}.view{background:repeating-conic-gradient(#15171D 0 25%,#0f1116 0 50%) 0 0/22px 22px;border:1px solid var(--line);border-radius:16px;height:44vh;display:grid;place-items:center;overflow:hidden}.view canvas{max-width:100%;max-height:44vh;display:block}
+.play{display:flex;gap:10px;align-items:center;direction:ltr;margin:10px 0 14px}.play input{flex:1;accent-color:var(--lime)}.play output{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:86px;text-align:end}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:11px}.f label{display:block;font-size:13px;color:var(--muted)}.f .w{grid-column:1/-1}
+.f select,.f textarea,.f input[type=number]{width:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--text);font-size:15px}.f textarea{resize:vertical;min-height:66px}
+.cols{display:flex;gap:16px;flex-wrap:wrap}.cols label{display:flex;align-items:center;gap:7px}input[type=color]{width:34px;height:34px;padding:0;border:1px solid var(--line);border-radius:9px;background:none}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.acts .btn{flex:1 1 auto}#msg{font-size:14px;color:var(--muted);margin:10px 0 0;min-height:1.5em}progress{width:100%;accent-color:var(--lime);height:8px}
+@media(max-width:980px){main{display:flex;flex-direction:column;height:auto;padding:14px}.ed{order:-1;overflow:visible}#grid{overflow:visible}header h1{display:none}}
+</style>
+</head>
+<body>
+<header><div class="logo" dir="ltr">CutBoost <i>Text</i></div><h1 data-t="title"></h1><span class="sp"></span><a class="btn" href="guide.html" data-t="guide" style="text-decoration:none"></a><button class="btn" id="lang" lang="en">English</button></header>
+<main>
+<section class="lib"><div class="bar"><input id="q" type="search"><div class="tabs" id="tabs"></div></div><div id="grid"></div></section>
+<section class="ed">
+ <div class="view"><canvas id="view"></canvas></div>
+ <div class="play"><button class="btn" id="pp" aria-label="Play / pause">❚❚</button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Time"><output id="clock"></output></div>
+ <div class="f">
+  <label class="w"><span data-t="text"></span><textarea id="text" dir="auto">حوّل *كلمتك* إلى حركة</textarea></label>
+  <label><span data-t="out"></span><select id="out"></select></label><label><span data-t="mark"></span><select id="mark"></select></label>
+  <label><span data-t="look"></span><select id="look"></select></label><label><span data-t="font"></span><select id="font"></select></label>
+  <label><span data-t="size"></span><select id="size"><option>9:16</option><option>16:9</option><option>1:1</option><option>4:5</option></select></label>
+  <label><span data-t="res"></span><select id="res"><option value="1080">1080p</option><option value="1440">1440p</option><option value="2160">4K</option></select></label>
+  <label><span data-t="dur"></span><input id="dur" type="number" min="0.5" max="30" step="0.1"></label><label><span data-t="fps"></span><select id="fps"><option>60</option><option>30</option><option>25</option><option>24</option></select></label>
+  <label class="w"><span data-t="bg"></span><select id="bg"></select></label>
+  <div class="w cols"><label><input type="color" id="ink" value="#F4F4F0"><span data-t="ink"></span></label><label><input type="color" id="accent" value="#C6FF3D"><span data-t="accent"></span></label><label id="bgw"><input type="color" id="bgc" value="#1B1F2A"><span data-t="bgc"></span></label></div>
+ </div>
+ <div class="acts"><button class="btn main" id="mp4" data-t="mp4"></button><button class="btn" id="png" data-t="png"></button><button class="btn" id="ask" data-t="ask"></button></div>
+ <progress id="bar" max="1" value="0" hidden></progress><p id="msg" role="status"></p>
+</section>
+</main>
+<script src="engine/core.js"></script><script src="engine/gl.js"></script><script src="engine/stage.js"></script>
+<script src="engine/moves/1-kinetic.js"></script><script src="engine/moves/2-letters.js"></script><script src="engine/moves/3-reveal.js"></script><script src="engine/moves/4-arabic.js"></script><script src="engine/moves/5-light.js"></script><script src="engine/moves/6-depth.js"></script><script src="engine/moves/7-mark.js"></script><script src="engine/moves/8-rhythm.js"></script><script src="engine/moves/9-loop.js"></script><script src="engine/about.js"></script>
+<script>
+'use strict';
+const T = {
+  ar: {title: 'استوديو CutBoost Text', guide: 'دليل الحركات', other: 'English', search: 'ابحث عن حركة', all: 'الكل', text: 'النص. ضع *نجمتين* حول الكلمة المهمة', out: 'الخروج', same: 'نفس الحركة معكوسة', none: 'بدون', mark: 'إبراز الكلمة', look: 'شكل الخط', font: 'الخط', size: 'المقاس', res: 'الدقة', dur: 'المدة بالثواني (فارغ = تلقائي)', fps: 'الإطارات في الثانية', bg: 'الخلفية', ink: 'لون النص', accent: 'لون التمييز', bgc: 'لون الخلفية', mp4: 'تصدير MP4', png: 'PNG شفاف', ask: 'انسخ الطلب لوكيلك', work: 'جارٍ التصدير', cancel: 'إلغاء', done: 'الملف جاهز:', copied: 'نُسخ الطلب. الصقه في Claude Code أو Codex.', no: 'هذا المتصفح لا يدعم تصدير MP4 بهذه الدقة. جرّب 1080p أو PNG، أو اطلب التصدير من وكيلك.', stopped: 'أُلغي التصدير.', bgs: ['مسرح CutBoost', 'لون واحد', 'فاتح', 'ليموني', 'شفاف'], empty: 'لا توجد حركة بهذا الاسم.', prompt: 'استخدم مهارة CutBoost Text ونفّذ هذا الأمر من مجلد المهارة:'},
+  en: {title: 'CutBoost Text Studio', guide: 'Guide to the moves', other: 'العربية', search: 'Find a move', all: 'All', text: 'Text. Put *stars* around the important word', out: 'Exit', same: 'Same move, reversed', none: 'None', mark: 'Emphasis', look: 'Look', font: 'Font', size: 'Size', res: 'Resolution', dur: 'Seconds (empty = automatic)', fps: 'Frames per second', bg: 'Background', ink: 'Text', accent: 'Accent', bgc: 'Background', mp4: 'Export MP4', png: 'Transparent PNGs', ask: 'Copy request for your agent', work: 'Exporting', cancel: 'Cancel', done: 'Ready:', copied: 'Copied. Paste it in Claude Code or Codex.', no: 'This browser cannot export MP4 at this size. Try 1080p or PNG, or ask your agent to export it.', stopped: 'Export cancelled.', bgs: ['CutBoost stage', 'One colour', 'Light', 'Lime', 'Transparent'], empty: 'No move has that name.', prompt: 'Use the CutBoost Text skill and run this from its folder:'},
+};
+const $ = id => document.getElementById(id), ids = ['text', 'out', 'mark', 'look', 'font', 'size', 'res', 'dur', 'fps', 'bg', 'ink', 'accent', 'bgc'];
+let lang = 'ar', group = '', move = TM.byId['kashida-stretch'], clip, t0 = performance.now(), playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, at = 0, busy = false, stop = false, hover = null;
+const tr = k => T[lang][k];
+function fill(el, list, keep = el.value) { el.replaceChildren(...list.map(([v, l]) => new Option(l, v))); if (list.some(([v]) => v === keep)) el.value = keep; }
+function words() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = tr(e.dataset.t);
+  $('lang').textContent = tr('other'); $('lang').lang = lang === 'ar' ? 'en' : 'ar'; $('q').placeholder = tr('search'); $('q').setAttribute('aria-label', tr('search'));
+  fill($('out'), [['same', tr('same')], ['none', tr('none')], ...TM.moves.filter(m => m.kind === 'in').map(m => [m.id, m[lang]])]);
+  fill($('mark'), [['', tr('none')], ...TM.moves.filter(m => m.kind === 'mark').map(m => [m.id, m[lang]])]);
+  fill($('look'), Object.entries(TM.looks).map(([k, v]) => [k, v[lang]])); fill($('font'), Object.entries(TM.fonts).map(([k, v]) => [k, v[2]]));
+  fill($('bg'), ['stage', 'color', 'paper', 'lime', 'none'].map((v, i) => [v, tr('bgs')[i]]));
+  $('tabs').replaceChildren(...[['', tr('all')], ...TM.groups.map(g => [g[0], g[lang === 'ar' ? 1 : 2]])].map(([k, l]) => { const b = document.createElement('button'); b.textContent = l; b.setAttribute('aria-pressed', k === group); b.onclick = () => { group = k; words(); }; return b; })); list();
+}
+function options(k = 1) {
+  const [w, h] = TM.sizes[$('size').value], bg = $('bg').value;
+  return {text: $('text').value.trim() || ' ', move: move.id, out: $('out').value, mark: move.kind === 'in' ? $('mark').value : '', look: $('look').value, font: $('font').value, dur: Math.min(30, +$('dur').value || 0), fps: +$('fps').value, bg: bg === 'color' ? $('bgc').value : bg, ink: $('ink').value, accent: $('accent').value, W: Math.round(w * k / 2) * 2, H: Math.round(h * k / 2) * 2};
+}
+async function refresh(restart = true) {
+  await TM.loadFont($('font').value); $('bgw').hidden = $('bg').value !== 'color'; const o = options(.5);
+  try { const next = TM.clip(o); clip?.free(); clip = next; } catch (e) { $('msg').textContent = e.message; return; }
+  $('view').width = o.W; $('view').height = o.H; if (restart) t0 = performance.now(); paint();
+}
+function paint() { if (!clip) return; clip.draw($('view').getContext('2d'), at, 1); $('seek').value = at / clip.dur * 1000; $('clock').textContent = `${at.toFixed(2)} / ${clip.dur.toFixed(2)}`; }
+const sample = m => ({text: {'count-up': '*12,500*', odometer: '*12,500*', 'line-swap': 'أسرع\nأوضح\nأقوى', 'scroll-focus': 'ريلز\nإعلان\nعرض', 'type-delete': 'اكتب\nصدّر'}[m.id] || (m.kind === 'seq' ? 'كلمة بعد كلمة' : m.kind === 'mark' ? 'كلمة *مهمة*' : lang === 'ar' ? m.ar : m.en), move: m.id, W: 380, H: 238, fps: 30, size: 62, bg: '#0B0C10', life: 0, blur: 1});
+const seen = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { seen.unobserve(e.target); still(e.target); } }, {rootMargin: '200px'});
+const poster = m => m.kind === 'in' ? m.d * (['light', 'depth'].includes(m.group) ? .5 : .36) : null;
+function still(b) { const k = TM.clip(sample(b.m)); k.draw(b.cv.getContext('2d'), poster(b.m) ?? k.dur * .55); k.free(); }
+function list() {
+  hover?.k.free(); hover = null; seen.disconnect(); const q = $('q').value.trim().toLowerCase(), L = TM.moves.filter(m => (!group || m.group === group) && (!q || [m.id, m.ar, m.en, String(m.n), ...Object.values(TM.about[m.id])].some(s => s.toLowerCase().includes(q))));
+  $('grid').replaceChildren(...L.map(m => { const b = document.createElement('button'); b.className = 'tile'; b.m = m; b.cv = document.createElement('canvas'); b.cv.width = 380; b.cv.height = 238; b.setAttribute('aria-pressed', m === move); const s = document.createElement('span'), n = document.createElement('small'); s.textContent = m[lang]; n.textContent = m.n; b.title = TM.about[m.id][lang === 'ar' ? 'look' : 'lookEn']; s.append(n); b.append(b.cv, s);
+    b.onclick = () => { move = m; for (const x of $('grid').children) x.setAttribute?.('aria-pressed', x === b); playing = true; $('pp').textContent = '❚❚'; refresh(); };
+    b.onpointerenter = b.onfocus = () => { if (hover?.b === b) return; hover?.k.free(); hover = {b, k: TM.clip(sample(m)), t: performance.now()}; }; b.onpointerleave = b.onblur = () => { if (hover?.b !== b) return; hover.k.free(); hover = null; still(b); }; seen.observe(b); return b; }));
+  if (!L.length) $('grid').textContent = tr('empty');
+}
+function tick(now) {
+  if (!busy) { if (playing && clip) { at = (now - t0) / 1000 % (clip.dur + .35); at = Math.min(at, clip.dur); paint(); } if (hover) hover.k.draw(hover.b.cv.getContext('2d'), Math.min(hover.k.dur, (now - hover.t) / 1000 % (hover.k.dur + .2)), 1); }
+  requestAnimationFrame(tick);
+}
+
+/* ---------- MP4: one H.264 track in an ISO base media file ---------- */
+const enc = new TextEncoder(), join = p => { const o = new Uint8Array(p.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of p) { o.set(x, i); i += x.length; } return o; };
+const be = (n, v) => { const o = new Uint8Array(n); for (let i = n - 1; i >= 0; i--) { o[i] = v % 256; v = Math.floor(v / 256); } return o; }, u32 = v => be(4, v), u16 = v => be(2, v), zero = n => new Uint8Array(n);
+const atom = (name, ...body) => { const b = join(body); return join([u32(b.length + 8), enc.encode(name), b]); }, full = (name, flags, ...body) => atom(name, u32(flags), ...body);
+function mux(samples, avcC, W, H, fps, cs) {
+  // the encoder says which colour matrix it used; writing it down keeps the colours right in every player
+  const nc = cs?.matrix ? [atom('colr', enc.encode('nclx'), u16({bt709: 1, smpte432: 12, bt2020: 9}[cs.primaries] || (cs.primaries ? 6 : 2)), u16({bt709: 1, smpte170m: 6, 'iec61966-2-1': 13}[cs.transfer] || 2), u16({bt709: 1, smpte170m: 6, bt470bg: 5}[cs.matrix] || 2), be(1, cs.fullRange ? 128 : 0))] : [];
+  const n = samples.length, unity = join([u32(65536), zero(12), u32(65536), zero(12), u32(1 << 30)]), size = samples.reduce((m, s) => m + s.data.length, 0), ftyp = atom('ftyp', enc.encode('isom'), u32(512), enc.encode('isomiso2avc1mp41'));
+  const head = off => { const entry = atom('avc1', zero(6), u16(1), zero(16), u16(W), u16(H), u32(72 * 65536), u32(72 * 65536), zero(4), u16(1), zero(32), u16(24), u16(65535), atom('avcC', avcC), ...nc);
+    const stbl = atom('stbl', full('stsd', 0, u32(1), entry), full('stts', 0, u32(1), u32(n), u32(1)), full('stss', 0, u32(samples.filter(s => s.key).length), ...samples.flatMap((s, i) => s.key ? [u32(i + 1)] : [])), full('stsc', 0, u32(1), u32(1), u32(n), u32(1)), full('stsz', 0, u32(0), u32(n), ...samples.map(s => u32(s.data.length))), full('stco', 0, u32(1), u32(off)));
+    return atom('moov', full('mvhd', 0, zero(8), u32(fps), u32(n), u32(65536), u16(256), zero(10), unity, zero(24), u32(2)), atom('trak', full('tkhd', 3, zero(8), u32(1), zero(4), u32(n), zero(8), zero(8), unity, u32(W * 65536), u32(H * 65536)), atom('mdia', full('mdhd', 0, zero(8), u32(fps), u32(n), u16(0x55c4), zero(2)), full('hdlr', 0, zero(4), enc.encode('vide'), zero(12), enc.encode('CutBoost\0')), atom('minf', full('vmhd', 1, zero(8)), atom('dinf', full('dref', 0, u32(1), full('url ', 1))), stbl)))); };
+  const off = ftyp.length + head(0).length + 8; return new Blob([ftyp, head(off), u32(size + 8), enc.encode('mdat'), ...samples.map(s => s.data)], {type: 'video/mp4'});
+}
+/* ---------- ZIP, stored: the PNGs are already compressed ---------- */
+const crcT = Uint32Array.from({length: 256}, (_, c) => { for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ c >>> 1 : c >>> 1; return c; }), crc = d => { let c = ~0; for (const b of d) c = crcT[(c ^ b) & 255] ^ c >>> 8; return ~c >>> 0; }, le = (n, v) => be(n, v).reverse();
+function zip(files) { const parts = [], dir = []; let pos = 0; for (const [name, d] of files) { const nm = enc.encode(name), meta = join([le(2, 20), zero(2), zero(2), zero(2), le(2, 33), le(4, crc(d)), le(4, d.length), le(4, d.length), le(2, nm.length), zero(2)]), h = join([le(4, 0x04034b50), meta, nm]); parts.push(h, d); dir.push(join([le(4, 0x02014b50), le(2, 20), meta, zero(10), le(4, pos), nm])); pos += h.length + d.length; } const cd = join(dir); return new Blob([...parts, cd, le(4, 0x06054b50), zero(4), le(2, files.length), le(2, files.length), le(4, cd.length), le(4, pos), zero(2)], {type: 'application/zip'}); }
+
+async function movie(o, k, n, cv, c, step) {
+  const cfg = ['avc1.640034', 'avc1.640033', 'avc1.64002A', 'avc1.4D0034'].map(codec => ({codec, width: o.W, height: o.H, framerate: o.fps, bitrate: Math.round(o.W * o.H * o.fps * .16), latencyMode: 'realtime', avc: {format: 'avc'}}));
+  let use = null; if (window.VideoEncoder) for (const x of cfg) if ((await VideoEncoder.isConfigSupported(x).catch(() => ({}))).supported) { use = x; break; } if (!use) throw Error(tr('no'));
+  const out = []; let avcC, bad, cs; const v = new VideoEncoder({output: (ch, m) => { if (m?.decoderConfig?.description) { avcC = new Uint8Array(m.decoderConfig.description.slice(0)); cs = m.decoderConfig.colorSpace; } const data = new Uint8Array(ch.byteLength); ch.copyTo(data); out.push({data, key: ch.type === 'key', ts: ch.timestamp}); }, error: e => bad = e}); v.configure(use);
+  try { for (let i = 0; i < n; i++) { if (bad) throw bad; k.draw(c, i / o.fps); const f = new VideoFrame(cv, {timestamp: Math.round(i * 1e6 / o.fps), duration: Math.round(1e6 / o.fps)}); v.encode(f, {keyFrame: i % (o.fps * 2) === 0}); f.close(); while (v.encodeQueueSize > 6 && !bad) await new Promise(r => setTimeout(r, 4)); await step(i); } await v.flush(); } finally { if (v.state !== 'closed') v.close(); }
+  if (bad || !avcC || out.length !== n || out.some((s, i) => i && s.ts <= out[i - 1].ts)) throw bad || Error(tr('no')); return mux(out, avcC, o.W, o.H, o.fps, cs);
+}
+async function stills(o, k, n, cv, c, step) { const files = []; for (let i = 0; i < n; i++) { k.draw(c, i / o.fps); const b = await new Promise(r => cv.toBlob(r, 'image/png')); files.push([`${o.move}_${String(i).padStart(4, '0')}.png`, new Uint8Array(await b.arrayBuffer())]); await step(i); } return zip(files); }
+let link; async function save(png) {
+  if (busy) { stop = true; return; } busy = true; stop = false; const btn = $(png ? 'png' : 'mp4'), other = $(png ? 'mp4' : 'png'); other.disabled = true; btn.textContent = tr('cancel'); $('bar').hidden = false;
+  const o = {...options(+$('res').value / 1080), ...(png ? {bg: 'none'} : {})}; if (o.bg === 'none' && !png) o.bg = '#000000'; let k;
+  try { k = TM.clip(o); const n = Math.max(2, Math.round(k.dur * o.fps)), cv = TM.canvas(o.W, o.H), c = cv.getContext('2d'); let last = 0;
+    const blob = await (png ? stills : movie)(o, k, n, cv, c, async i => { if (stop) throw Error(tr('stopped')); if (performance.now() - last > 60) { last = performance.now(); $('bar').value = (i + 1) / n; $('msg').textContent = `${tr('work')} ${Math.round((i + 1) / n * 100)}%`; await new Promise(r => setTimeout(r)); } });
+    if (link) URL.revokeObjectURL(link.href); link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = `cutboost-text-${o.move}-${o.W}x${o.H}${png ? '.zip' : '.mp4'}`; link.textContent = link.download; link.style.color = 'var(--lime)'; $('msg').replaceChildren(tr('done') + ' ', link); link.click();
+  } catch (e) { $('msg').textContent = e.message; } finally { k?.free(); busy = false; other.disabled = false; btn.textContent = tr(png ? 'png' : 'mp4'); $('bar').hidden = true; t0 = performance.now(); }
+}
+$('mp4').onclick = () => save(false); $('png').onclick = () => save(true);
+$('ask').onclick = async () => {
+  const o = options(), q = s => `"${String(s).replace(/\n/g, '\\n').replace(/["`$]/g, '')}"`, a = ['node scripts/render.mjs', '--text ' + q(o.text), '--move ' + o.move, '--size ' + $('size').value, '--res ' + $('res').value, '--fps ' + o.fps, '--look ' + o.look, '--font ' + o.font, '--ink ' + q(o.ink), '--accent ' + q(o.accent), '--bg ' + q(o.bg)]; if (o.out !== 'same') a.push('--out-move ' + o.out); if (o.mark) a.push('--mark ' + o.mark); if (o.dur) a.push('--dur ' + o.dur);
+  const s = tr('prompt') + '\n' + a.join(' '); try { await navigator.clipboard.writeText(s); $('msg').textContent = tr('copied'); } catch { $('msg').textContent = s; }
+};
+$('pp').textContent = playing ? '❚❚' : '▶'; $('pp').onclick = () => { playing = !playing; $('pp').textContent = playing ? '❚❚' : '▶'; t0 = performance.now() - at * 1000; };
+$('seek').oninput = () => { playing = false; $('pp').textContent = '▶'; at = $('seek').value / 1000 * clip.dur; paint(); };
+let wait; for (const id of ids) $(id).oninput = () => { clearTimeout(wait); wait = setTimeout(() => refresh(id === 'text' || id === 'dur' || id === 'out' || id === 'mark'), 90); };
+// the default text colours follow a light or dark background; colours the user picked stay
+const INK = ['#f4f4f0', '#0e0f13'], ACC = ['#c6ff3d', '#2b39f0'];
+$('bg').addEventListener('change', () => { const l = ['paper', 'lime'].includes($('bg').value) ? 1 : 0; for (const [id, v] of [['ink', INK], ['accent', ACC]]) if (v.includes($(id).value.toLowerCase())) $(id).value = v[l]; refresh(); });
+$('q').oninput = list; $('lang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; words(); };
+(async () => { for (const f of Object.keys(TM.fonts)) await TM.loadFont(f); words(); await refresh(); if (!playing) { at = clip.dur * .5; paint(); } requestAnimationFrame(tick); })();
+</script>
+</body>
+</html>
