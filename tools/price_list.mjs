@@ -72,7 +72,9 @@ function html(W, H) {
   const fsName = Math.max(14, Math.min(cellW * 0.11, cellH * 0.09));
   const cards = items.map((x) => {
     const img = x.photo ? `<div class="ph" style="background-image:url('file://${path.resolve(csvDir, x.photo)}')"></div>` : `<div class="ph none">✦</div>`;
-    const price = x.price ? `<div class="pr">${esc(x.price)} <small>${esc(cur)}</small></div>` : '';
+    // إذا الزبون كاتب العملة في السعر (3.500 د.ب أو BD)، نشيلها عشان ما تتكرر
+    const pv = String(x.price || '').replace(/\s*(د\.?\s?ب\.?|دينار|bd|bhd)\s*/gi, ' ').trim();
+    const price = pv ? `<div class="pr">${esc(pv)} <small>${esc(cur)}</small></div>` : '';
     return `<div class="card">${img}<div class="nm fit">${esc(x.name)}</div>${x.desc ? `<div class="ds">${esc(x.desc)}</div>` : ''}${price}</div>`;
   }).join('');
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>

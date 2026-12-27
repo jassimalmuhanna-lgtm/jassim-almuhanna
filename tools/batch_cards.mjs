@@ -15,6 +15,7 @@
 // للمطبعة، و--sheet صورة مراجعة فيها كل البطاقات مصغرة.
 // --tile 3x4 يرص البطاقات الصغيرة (ستيكرات القرقاعون، كروت الأسماء) ٣ بالعرض × ٤ بالطول في كل ورقة A4
 // ويطلع _tiles.pdf مع خط قص خفيف حول كل وحدة.
+// --size 1080x1920 يغير مقاس القالب (للقوالب المرنة مثل expo_visit.html: نفس التصميم بوست وستوري).
 // --scale 3 يعني دقة ٣ أضعاف (A4 تطلع تقريباً 300 DPI للطباعة). الافتراضي 2.
 
 import fs from 'fs';
@@ -35,6 +36,7 @@ const opt = (n, d) => { const i = args.indexOf(n); if (i < 0) return d; const v 
 const wantPdf = flag('--pdf');
 const wantSheet = flag('--sheet');
 const scale = parseFloat(opt('--scale', '2'));
+const sizeOver = opt('--size', ''); // مثل 1080x1920: نفس القالب بمقاس ثاني (بوست ← ستوري) إذا القالب مرن
 const tile = opt('--tile', ''); // مثل 3x4: يرص البطاقات في ورق A4 للطباعة (ستيكرات، كروت أسماء)
 const outDir = path.resolve(opt('-o', 'cards_out'));
 const [tplPath, csvPath] = args;
@@ -74,7 +76,8 @@ const safeName = (s, i) => (String(s).replace(/[\\/:*?"<>|\s]+/g, '_').replace(/
 const tpl = fs.readFileSync(tplPath, 'utf8');
 const { head, rows } = parseCSV(fs.readFileSync(csvPath, 'utf8'));
 const m = tpl.match(/<meta\s+name=["']card-size["']\s+content=["'](\d+)x(\d+)["']/i);
-const W = m ? +m[1] : 1080, H = m ? +m[2] : 1350;
+let W = m ? +m[1] : 1080, H = m ? +m[2] : 1350;
+if (/^\d+x\d+$/.test(sizeOver)) [W, H] = sizeOver.split('x').map(Number);
 
 // تنبيه إذا القالب يبي عمود مو موجود
 const needed = [...new Set([...tpl.matchAll(/\{\{\s*([^}\s]+)\s*\}\}/g)].map((x) => x[1]))];

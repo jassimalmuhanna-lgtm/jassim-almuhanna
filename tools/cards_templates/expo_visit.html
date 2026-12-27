@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- «لقونا في المعرض» للأسر المنتجة (جزء من tools/expo_kit.sh). قالب مرن: بوست 1080×1350، وستوري بـ --size 1080x1920.
+     الأعمدة: shop, event, booth, dates, place, logo, qr, color, accent, bg  (logo وqr روابط file:// أو فاضية)
+     مثال: node tools/batch_cards.mjs tools/cards_templates/expo_visit.html بيانات.csv -o طلع/ [--size 1080x1920] -->
+<meta name="card-size" content="1080x1350">
+<style>
+  @font-face { font-family: Reem; src: url("../../jassim/jlab/fonts/reemkufi/ReemKufi[wght].ttf"); }
+  @font-face { font-family: Marhey; src: url("../../jassim/jlab/fonts/marhey/Marhey[wght].ttf"); }
+  @font-face { font-family: Tajawal; font-weight: 700; src: url("../../jassim/jlab/fonts/tajawal/Tajawal-Bold.ttf"); }
+  :root { --c1: {{color}}; --c2: {{accent}}; --bg: {{bg}}; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; }
+  body { background: var(--bg, #FFF9F2); font-family: Tajawal; color: var(--c1, #0A1633);
+         display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+         padding: 6vh 70px 5vh; position: relative; text-align: center; }
+  /* خيمة/مظلة المعرض فوق */
+  .awning { position: absolute; top: 0; left: 0; right: 0; height: 90px; display: flex; }
+  .awning i { flex: 1; height: 90px; border-radius: 0 0 60px 60px; }
+  .awning i:nth-child(odd) { background: var(--c1, #0A1633); }
+  .awning i:nth-child(even) { background: var(--c2, #FF7A1A); }
+  .dots { position: absolute; inset: 0; pointer-events: none; opacity: .18;
+          background-image: radial-gradient(var(--c2, #FF7A1A) 3px, transparent 3.5px); background-size: 46px 46px; }
+  .logo { height: 17vh; max-width: 60%; object-fit: contain; position: relative; margin-top: 50px; }
+  .logo[src=""] { display: none; }
+  .shop { font: 700 72px/1.2 Marhey, Reem; position: relative; width: 100%; white-space: nowrap; overflow: hidden; }
+  .hook { font: 700 118px/1.05 Reem; color: var(--c2, #FF7A1A); position: relative; }
+  .event { font: 700 52px/1.3 Tajawal; position: relative; width: 100%; white-space: nowrap; overflow: hidden; }
+  .chips { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; position: relative; }
+  .chip { font: 700 42px Tajawal; background: var(--c1, #0A1633); color: #fff; padding: 16px 34px; border-radius: 999px; }
+  .chip.alt { background: var(--c2, #FF7A1A); }
+  .chip:empty { display: none; }
+  .place { font: 700 36px Tajawal; opacity: .75; position: relative; width: 100%; white-space: nowrap; overflow: hidden; }
+  .place:empty { display: none; }
+  .qrbox { position: relative; display: flex; align-items: center; gap: 26px; background: #fff; border-radius: 34px;
+           padding: 18px 30px; box-shadow: 0 12px 30px #0002; }
+  .qrbox img { width: 200px; height: 200px; }
+  .qrbox span { font: 700 38px/1.35 Tajawal; max-width: 360px; }
+  .qrbox.none { display: none; }
+  @media (min-aspect-ratio: 1/1.3) { .hook { font-size: 104px; } .logo { height: 15vh; } }
+</style>
+</head>
+<body>
+  <div class="dots"></div>
+  <div class="awning"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <img class="logo" src="{{logo}}" alt="">
+  <div class="shop fit">{{shop}}</div>
+  <div class="hook">لقونا في<br>المعرض!</div>
+  <div class="event fit">{{event}}</div>
+  <div class="chips"><div class="chip">{{booth}}</div><div class="chip alt">{{dates}}</div></div>
+  <div class="place fit">{{place}}</div>
+  <div class="qrbox" id="qr"><img src="{{qr}}" alt=""><span>صوّر الباركود<br>واطلب من الواتساب</span></div>
+  <script>
+    const q = document.querySelector('#qr img');
+    if (!q.getAttribute('src')) document.getElementById('qr').classList.add('none');
+  </script>
+</body>
+</html>

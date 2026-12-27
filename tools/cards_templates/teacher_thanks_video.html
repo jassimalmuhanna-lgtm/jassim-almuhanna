@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- «شكراً معلمتي» متحركة (ستوري 1080×1920، ٦ ثواني): الطالب أو ولي الأمر يرسلها للمعلمة بعد الامتحانات ونهاية الفصل.
+     الأعمدة: name (اسم المعلمة), from (اسم الطالب أو الطالبة), title (اختياري: معلمتي أو معلمي، الافتراضي معلمتي), school (اختياري)
+     مثال: node tools/greeting_video.mjs tools/cards_templates/teacher_thanks_video.html أسماء.csv -o طلع/ --sheet
+     أو وحدة: node tools/greeting_video.mjs tools/cards_templates/teacher_thanks_video.html --one "name=أ. فاطمة" "from=مريم" -o طلع/
+     الألوان من المتغيرات تحت (--board --chalk --accent). -->
+<meta name="video" content="1080x1920,6">
+<meta name="sfx" content="0.3:swipe,1.25:sparkle,2.35:pop,3.3:chime">
+<style>
+  @font-face { font-family: Reem; src: url("../../jassim/jlab/fonts/reemkufi/ReemKufi[wght].ttf"); }
+  @font-face { font-family: Ruqaa; src: url("../../jassim/jlab/fonts/arefruqaa/ArefRuqaa-Bold.ttf"); }
+  @font-face { font-family: Tajawal; font-weight: 700; src: url("../../jassim/jlab/fonts/tajawal/Tajawal-Bold.ttf"); }
+  :root { --board: #1f4a3d; --board2: #2b6352; --chalk: #fbf7ec; --accent: #F5B82E; --wood: #8a5a3c; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; }
+  body { background: #f3ead8; font-family: Tajawal; }
+
+  /* السبورة */
+  .board { position: absolute; left: 60px; right: 60px; top: 150px; height: 1180px; border-radius: 34px;
+           background: radial-gradient(ellipse at 50% 35%, var(--board2), var(--board) 75%);
+           border: 26px solid var(--wood); box-shadow: 0 24px 50px #0004, inset 0 0 80px #0006;
+           animation: boardIn .9s cubic-bezier(.2,.9,.3,1.1) both; }
+  @keyframes boardIn { from { opacity: 0; transform: translateY(-80px) scale(.92); } to { opacity: 1; transform: none; } }
+  .tray { position: absolute; left: 120px; right: 120px; top: 1318px; height: 34px; border-radius: 10px; background: #6d4329;
+          box-shadow: 0 8px 16px #0003; animation: fade .6s ease .5s both; }
+  .chalkpiece { position: absolute; top: 1300px; width: 90px; height: 22px; border-radius: 8px; animation: fade .6s ease .7s both; }
+  .cp1 { left: 220px; background: var(--chalk); } .cp2 { left: 340px; background: var(--accent); width: 70px; }
+
+  /* الكلام بالطباشير: يتكشف من اليمين لليسار مثل الكتابة */
+  .t1 { position: absolute; top: 330px; width: 100%; text-align: center; font: 700 230px/1.05 Reem; color: var(--chalk);
+        text-shadow: 0 0 2px #fff8, 0 0 18px #ffffff22; animation: write 1s steps(24) .35s both; }
+  .t2 { position: absolute; top: 600px; width: 100%; text-align: center; font: 700 170px/1.1 Ruqaa; color: var(--accent);
+        animation: write .9s steps(20) 1.15s both, breathe 1.8s ease-in-out 2.2s infinite alternate both; }
+  @keyframes breathe { from { scale: 1; } to { scale: 1.06; } }
+  @keyframes write { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+  .t3 { position: absolute; top: 860px; left: 140px; right: 140px; text-align: center; font: 700 50px/1.5 Tajawal; color: #ffffffd9;
+        animation: fade .8s ease 2s both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  /* رسومات صغيرة على السبورة */
+  .doodle { position: absolute; fill: none; stroke: var(--chalk); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .doodle path { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 1s ease-out both; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .d1 { top: 230px; right: 120px; } .d1 path { animation-delay: 1.4s; stroke: var(--accent); }
+  .d2 { top: 1080px; left: 130px; } .d2 path { animation-delay: 1.7s; }
+  .d3 { top: 1060px; right: 130px; } .d3 path { animation-delay: 1.9s; stroke: #f2a9a0; }
+  .d4 { top: 240px; left: 140px; } .d4 path { animation-delay: 1.55s; }
+
+  /* كرت الأسماء */
+  .card { position: absolute; left: 90px; right: 90px; top: 1430px; height: 330px; border-radius: 40px; background: #fff;
+          box-shadow: 0 18px 40px #0002; border: 4px dashed var(--accent);
+          animation: pop .7s cubic-bezier(.2,1.4,.4,1) 2.3s both, bob 1.6s ease-in-out 3s infinite alternate both; }
+  @keyframes bob { from { translate: 0 0; } to { translate: 0 -16px; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.7) rotate(-3deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+  .to { position: absolute; top: 34px; width: 100%; text-align: center; font: 700 40px Tajawal; color: var(--board2); }
+  .name { position: absolute; top: 88px; left: 40px; right: 40px; height: 120px; line-height: 120px; text-align: center;
+          font: 700 92px Ruqaa, Reem; color: var(--board); white-space: nowrap; overflow: hidden; }
+  .from { position: absolute; top: 222px; left: 40px; right: 40px; height: 80px; line-height: 80px; text-align: center;
+          font: 700 48px Tajawal; color: #c27a12; white-space: nowrap; overflow: hidden; animation: fade .7s ease 3.2s both; }
+  .school { position: absolute; top: 1795px; width: 100%; text-align: center; font: 700 36px Tajawal; color: #6d4329b0;
+            animation: fade .7s ease 3.5s both; }
+
+  /* قلوب صغيرة تطلع آخر شي */
+  .heart { position: absolute; width: 46px; height: 46px; animation: float 2.4s ease-out both; }
+  @keyframes float { 0% { opacity: 0; transform: translateY(40px) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-260px) scale(1.1); } }
+</style>
+</head>
+<body>
+  <div class="board"></div>
+  <div class="tray"></div><div class="chalkpiece cp1"></div><div class="chalkpiece cp2"></div>
+
+  <!-- نجمة -->
+  <svg class="doodle d1" width="130" height="130" viewBox="0 0 130 130"><path d="M65 10l15 36 39 3-30 25 10 38-34-21-34 21 10-38-30-25 39-3z"/></svg>
+  <!-- قلم رصاص -->
+  <svg class="doodle d2" width="180" height="120" viewBox="0 0 180 120"><path d="M20 90L130 20l26 30L46 118 14 118z M130 20l26 30 M14 118l20-6"/></svg>
+  <!-- قلب -->
+  <svg class="doodle d3" width="140" height="130" viewBox="0 0 140 130"><path d="M70 118C20 80 8 56 14 36c8-26 42-28 56-4 14-24 48-22 56 4 6 20-6 44-56 82z"/></svg>
+  <!-- كتاب -->
+  <svg class="doodle d4" width="150" height="110" viewBox="0 0 150 110"><path d="M75 25C55 10 30 10 10 16v80c20-6 45-6 65 9 20-15 45-15 65-9V16c-20-6-45-6-65 9zM75 25v80"/></svg>
+
+  <div class="t1">شكراً</div>
+  <div class="t2" id="title">{{title}}</div>
+  <div class="t3">على تعبج وصبرج ويانا طول الفصل، الله يعطيج العافية</div>
+
+  <div class="card">
+    <div class="to">إلى الغالية</div>
+    <div class="name fit">{{name}}</div>
+    <div class="from fit" id="from">من {{from}}</div>
+  </div>
+  <div class="school fit" id="school">{{school}}</div>
+  <div id="hearts"></div>
+
+  <script>
+    // الافتراضي «معلمتي»، ولو المعلم رجّال نعدل الكلام للمذكر
+    const t = document.getElementById('title');
+    if (!t.textContent.trim()) t.textContent = 'معلمتي';
+    if (t.textContent.trim() === 'معلمي') {
+      document.querySelector('.t3').textContent = 'على تعبك وصبرك ويانا طول الفصل، الله يعطيك العافية';
+      document.querySelector('.to').textContent = 'إلى الغالي';
+    }
+    if (!document.getElementById('school').textContent.trim()) document.getElementById('school').remove();
+    // قلوب بأماكن ثابتة (نفس الشكل كل مرة)
+    let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const box = document.getElementById('hearts');
+    const cols = ['#F2A9A0', '#F5B82E', '#ff7a8a'];
+    for (let i = 0; i < 9; i++) {
+      const h = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      h.setAttribute('viewBox', '0 0 140 130'); h.setAttribute('class', 'heart');
+      h.innerHTML = '<path fill="' + cols[i % 3] + '" d="M70 118C20 80 8 56 14 36c8-26 42-28 56-4 14-24 48-22 56 4 6 20-6 44-56 82z"/>';
+      Object.assign(h.style, { left: (80 + rnd() * 900) + 'px', top: (1380 + rnd() * 300) + 'px',
+        animationDelay: (3.3 + rnd() * 1.2).toFixed(2) + 's' });
+      box.appendChild(h);
+    }
+  </script>
+</body>
+</html>
