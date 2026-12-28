@@ -1,0 +1,129 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>JLab social specs</title><style>
+@font-face{font-family:B;src:url(BalooBhaijaan2.ttf);font-weight:400 800}
+@page{size:1080px 1350px;margin:0}
+:root{--navy:#0A1633;--navy2:#14264F;--or:#FF7A1A;--cream:#FFF3E0;--deep:#C24E00}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:B;width:1080px;-webkit-print-color-adjust:exact}
+.pg{position:relative;width:1080px;height:1350px;overflow:hidden;break-after:page;padding:70px 76px;color:var(--cream);background:var(--navy);font-weight:700}
+.pg.or{background:var(--or);color:var(--navy)}
+.pg.cr{background:var(--cream);color:var(--navy)}
+h1,h2{font-weight:800;line-height:1.02}
+canvas{position:absolute;display:block}
+.n{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}
+.hd{position:absolute;bottom:44px;left:76px;direction:ltr;font-size:32px;font-weight:700}
+.note{position:absolute;right:76px;left:300px;bottom:44px;font-size:30px;font-weight:600;line-height:1.35}
+/* tables */
+.top{position:absolute;inset:0 0 auto 0;height:330px;background:var(--or);color:var(--navy);padding:0 76px;display:flex;align-items:center}
+.top h2{font-size:196px}
+table{position:absolute;right:0;left:0;width:1080px;border-collapse:collapse}
+td{vertical-align:middle;border-bottom:4px solid var(--navy2)}
+tr:last-child td{border-bottom:0}
+td:first-child{padding-right:76px}td:last-child{padding-left:76px}
+.nm{font-size:46px;font-weight:800;line-height:1.1}
+.sm{display:block;font-size:30px;font-weight:600;line-height:1.3;color:#C9D3EC;margin-top:6px}
+.big{font-size:88px;font-weight:800;color:var(--or);text-align:left;line-height:1}
+.shape{width:252px;text-align:right}
+.shape i{display:inline-flex;align-items:center;justify-content:center;background:var(--cream);color:var(--navy);font-style:normal;font-weight:800;font-size:28px;direction:ltr;vertical-align:middle}
+</style></head><body>
+
+<section class="pg or" id="p1">
+ <h1 style="font-size:250px">فيديوك</h1>
+ <canvas id="px" width="1080" height="560" style="top:330px;left:0"></canvas>
+ <h1 style="position:absolute;right:76px;top:870px;font-size:172px;white-space:nowrap">بعد الرفع؟</h1>
+ <p style="position:absolute;right:76px;bottom:70px;font-size:50px;font-weight:800;line-height:1.3">كل المقاسات والإعدادات<br>في 3 جداول</p>
+ <img src="logo.png" style="position:absolute;left:70px;bottom:60px;width:190px">
+</section>
+
+<section class="pg" id="p2">
+ <div style="position:absolute;right:50px;top:-20px;font-size:760px;font-weight:800;line-height:1;color:var(--or)">3</div>
+ <h1 style="position:absolute;left:76px;top:330px;font-size:190px">جداول</h1>
+ <h2 style="position:absolute;right:76px;top:760px;font-size:92px;line-height:1.15">وبتصدّر فيديوك صح<br>من أول مرة</h2>
+ <p style="position:absolute;right:76px;top:1030px;font-size:48px;line-height:1.5;font-weight:600">مقاسات انستقرام<br>مقاسات تيك توك ويوتيوب وسناب<br>إعدادات التصدير</p>
+ <div class="hd" style="color:var(--or)">@jlab.bh</div>
+</section>
+
+<section class="pg" id="p3">
+ <div class="top"><h2>انستقرام</h2></div>
+ <table style="top:330px;height:880px">
+  <tr><td class="shape"><i style="width:79px;height:140px">9:16</i></td><td class="nm">ريلز<span class="sm">لين 3 دقايق</span></td><td class="big"><span class="n">1080×1920</span></td></tr>
+  <tr><td class="shape"><i style="width:79px;height:140px">9:16</i></td><td class="nm">ستوري<span class="sm">3 إلى 60 ثانية</span></td><td class="big"><span class="n">1080×1920</span></td></tr>
+  <tr><td class="shape"><i style="width:79px;height:105px">3:4</i></td><td class="nm">بوست طويل<span class="sm">نفس شكل البروفايل</span></td><td class="big"><span class="n">1080×1440</span></td></tr>
+  <tr><td class="shape"><i style="width:79px;height:99px">4:5</i></td><td class="nm">بوست وكاروسل<span class="sm">الأضمن مع برامج الجدولة</span></td><td class="big"><span class="n">1080×1350</span></td></tr>
+  <tr><td class="shape"><i style="width:79px;height:79px">1:1</i></td><td class="nm">مربع</td><td class="big"><span class="n">1080×1080</span></td></tr>
+ </table>
+ <p class="note">الريل الأطول من 3 دقايق ما يقترحه انستقرام على ناس جدد</p>
+ <div class="hd" style="color:var(--or)">@jlab.bh</div>
+</section>
+
+<section class="pg" id="p4">
+ <div class="top" style="background:var(--cream)"><h2 style="font-size:122px;line-height:1.05">تيك توك<br>يوتيوب وسناب</h2></div>
+ <table style="top:330px;height:880px">
+  <tr><td class="shape"><i style="width:79px;height:140px">9:16</i></td><td class="nm">تيك توك<span class="sm">3 دقايق وأكثر</span></td><td class="big"><span class="n">1080×1920</span></td></tr>
+  <tr><td class="shape"><i style="width:79px;height:140px">9:16</i></td><td class="nm">يوتيوب شورتس<span class="sm">لين 3 دقايق</span></td><td class="big"><span class="n">1080×1920</span></td></tr>
+  <tr><td class="shape"><i style="width:79px;height:140px">9:16</i></td><td class="nm">سناب سبوتلايت<span class="sm">من 5 ثواني</span></td><td class="big"><span class="n">1080×1920</span></td></tr>
+  <tr><td class="shape"><i style="width:140px;height:79px">16:9</i></td><td class="nm">يوتيوب عادي</td><td class="big"><span class="n">1920×1080</span></td></tr>
+  <tr><td class="shape"><i style="width:140px;height:79px">16:9</i></td><td class="nm">غلاف يوتيوب<span class="sm">العرض 640 على الأقل</span></td><td class="big"><span class="n">3840×2160</span></td></tr>
+ </table>
+ <p class="note">للطولي احفظ رقم واحد: <span class="n">1080×1920</span></p>
+ <div class="hd" style="color:var(--or)">@jlab.bh</div>
+</section>
+
+<section class="pg or" id="p5">
+ <h1 style="font-size:176px">المقاس<br>صح.</h1>
+ <h1 style="position:absolute;right:76px;top:480px;font-size:236px;color:var(--cream);line-height:.98;z-index:2">ليش<br>الجودة</h1>
+ <canvas id="q" width="1080" height="330" style="left:0;top:925px"></canvas>
+ <div class="hd">@jlab.bh</div>
+</section>
+
+<section class="pg cr" id="p6">
+ <h2 style="font-size:158px;color:var(--navy);white-space:nowrap;line-height:1.1">قبل التصدير</h2>
+ <table id="ex" style="top:275px;height:905px">
+  <tr><td class="nm">الدقة<span class="sm">عدد نقاط الصورة</span></td><td class="big"><span class="n">1080×1920</span></td></tr>
+  <tr><td class="nm">الفريمات<span class="sm">صور في الثانية، نفس التصوير</span></td><td class="big">30 أو 60</td></tr>
+  <tr><td class="nm">البت ريت<span class="sm">8 مع 30 فريم، و12 مع 60</span></td><td class="big"><span class="n">8–12 Mbps</span></td></tr>
+  <tr><td class="nm">الصيغة<span class="sm">نوع الملف وطريقة ضغطه</span></td><td class="big"><span class="n">MP4 / H.264</span></td></tr>
+  <tr><td class="nm">الصوت<span class="sm">ستيريو</span></td><td class="big"><span class="n">AAC 48 kHz</span></td></tr>
+ </table>
+ <p class="note">البت ريت حسب توصية يوتيوب لفيديو 1080</p>
+ <div class="hd">@jlab.bh</div>
+</section>
+
+<section class="pg" id="p7">
+ <div class="top" style="height:560px;display:block;padding-top:34px"><h2 style="font-size:112px;line-height:1.24">انستقرام ينزّل<br>جودة الفيديو إذا<br>قلّت مشاهداته</h2>
+ <p style="font-size:34px;margin-top:14px">كلام آدم موسيري، رئيس انستقرام، أكتوبر 2024</p></div>
+ <table id="fx" style="top:585px;height:640px"><tr><th>الغلط</th><th>الصح</th></tr>
+  <tr><td class="bad">ترسله بالواتساب كفيديو</td><td class="ok">أرسله كملف، أو AirDrop</td></tr>
+  <tr><td class="bad">تصدّر أقل من 1080</td><td class="ok">صدّر <span class="n">1080×1920</span></td></tr>
+  <tr><td class="bad">تغيّر الفريمات</td><td class="ok">خلها نفس التصوير</td></tr>
+  <tr><td class="bad">«أعلى جودة» مطفية بانستقرام</td><td class="ok">شغّلها من الإعدادات</td></tr>
+ </table>
+ <div class="hd" style="color:var(--or)">@jlab.bh</div>
+</section>
+
+<section class="pg or" id="p8" style="break-after:auto">
+ <h1 style="font-size:330px;margin-top:40px;white-space:nowrap">احفظه</h1>
+ <h2 style="font-size:104px;line-height:1.15;margin-top:30px">وارجع له قبل<br>كل فيديو ترفعه</h2>
+ <img src="logo.png" style="position:absolute;right:76px;bottom:80px;width:380px">
+ <div style="position:absolute;left:76px;bottom:215px;font-size:84px;font-weight:800;direction:ltr">@jlab.bh</div>
+</section>
+<style>
+#ex td{border-color:#F3D9B4}#ex .sm{color:#4A5674}#ex .big{color:var(--deep);font-size:88px}#ex .nm{font-size:54px}
+#fx td{font-size:42px;font-weight:700;width:50%}
+.bad{color:#C9D3EC}#fx th{font-size:44px;font-weight:800;text-align:right;color:var(--or);padding-bottom:6px}#fx th:first-child{padding-right:76px}
+.ok{font-weight:800!important}
+</style>
+<script>
+// Text that breaks into bigger and bigger blocks, like over-compressed video
+function crush(id,txt,size,x,y,fg,bg,zone){
+ const c=document.getElementById(id),W=c.width,H=c.height,o=document.createElement('canvas');o.width=W;o.height=H;
+ const g=o.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=fg;g.direction='rtl';g.textAlign='right';g.font=`800 ${size}px B`;g.fillText(txt,x,y);
+ const k=c.getContext('2d');k.drawImage(o,0,0);const d=g.getImageData(0,0,W,H).data;
+ for(const [x0,x1,s] of zone)for(let X=x0;X<x1;X+=s)for(let Y=0;Y<H;Y+=s){let r=0,G=0,b=0,n=0;
+  for(let i=X;i<Math.min(X+s,W);i+=2)for(let j=Y;j<Math.min(Y+s,H);j+=2){const p=(j*W+i)*4;r+=d[p];G+=d[p+1];b+=d[p+2];n++}
+  if(n){k.fillStyle=`rgb(${r/n|0},${G/n|0},${b/n|0})`;k.fillRect(X,Y,s,s)}}
+}
+document.fonts.load('800 100px B','يخرب').then(()=>{
+ crush('px','يخرب',412,1004,320,'#0A1633','#FF7A1A',[[0,384,32],[384,624,24],[624,784,16]]);
+ crush('q','تنزل؟',250,1004,230,'#FFF3E0','#FF7A1A',[[0,560,24],[560,720,16]]);
+ document.body.dataset.ready=1});
+</script></body></html>
