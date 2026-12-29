@@ -59,11 +59,82 @@ def over(im,L,a,mult=False):
 def wipe(L,p): # ink written right->left
     m=ss((xn-(1-p*1.25+.05*0))/.08) if p<1 else np.ones((H,W)); 
     x0,x1=310/W,770/W; e=x1-(x1-x0+.1)*p; M=L.copy().astype(np.float32); M[...,3]*=ss((xn-e)/.06); return M
-D0=2+3+2.95; D1=D0+4.0; END=D1+5.3
+D0=2+3+2.95; D1=D0+4.0; END=D1+9.0
 def tD(u): return float(np.interp(u,[0,1.5,2.15,4.0],[2.0,3.5,5.5,7.33]))
+LT=4.6
+h2=cv2.resize(rd('img/h2.jpg'),(W,H),interpolation=cv2.INTER_LANCZOS4); empty=cv2.resize(rd('img/e1.jpg'),(W,H),interpolation=cv2.INTER_LANCZOS4)
+ha=cv2.imread('hm.png',0)
+V=lambda p:(np.array(p)/1.4+[380,640]).astype(np.int32)
+def pm(p,b=1.5):
+    m=np.zeros((H,W),np.uint8);cv2.fillPoly(m,[V(p)],255);return cv2.GaussianBlur(m,(0,0),b) if b else m
+HULL=[(74,86),(120,75),(240,71),(360,75),(403,87),(388,150),(374,230),(382,310),(398,390),(397,470),(385,515),(378,540),(320,549),(170,549),(105,540),(92,500),(80,470),(84,400),(103,300),(106,230),(92,150)]
+INN=[(84,102),(150,108),(240,109),(330,108),(395,100),(380,160),(366,232),(374,312),(389,390),(385,455),(340,470),(240,475),(140,472),(93,458),(92,400),(111,302),(113,230),(100,160)]
+TH=[(312,205),(316,180),(335,167),(365,168),(395,160),(440,146),(500,150),(500,285),(440,272),(400,276),(355,268),(328,248)]
+hull0=pm(HULL,0); hullm=pm(HULL); innm=pm(INN,2.); thm=np.minimum(pm(TH),255)
+back=pm([(62,185),(110,165),(180,135),(300,108),(420,85),(420,510),(300,480),(62,450)],0)
+ba=cv2.GaussianBlur(np.where(hull0>0,back,ha).astype(np.uint8),(0,0),1.2)
+y0,y1,x0,x1=640,1130,380,900
+hb=h2.copy(); hk=cv2.dilate(hull0,np.ones((9,9)));hk[thm>128]=255
+hb[y0:y1,x0:x1]=cv2.inpaint(cv2.resize(h2[y0:y1,x0:x1],None,fx=.25,fy=.25),(cv2.resize(hk[y0:y1,x0:x1],None,fx=.25,fy=.25)>60).astype(np.uint8),5,cv2.INPAINT_TELEA).repeat(4,0).repeat(4,1)[:y1-y0,:x1-x0] if False else cv2.resize(cv2.inpaint(cv2.resize(h2[y0:y1,x0:x1],None,fx=.25,fy=.25,interpolation=cv2.INTER_AREA),(cv2.resize(hk[y0:y1,x0:x1],None,fx=.25,fy=.25)>60).astype(np.uint8),5,cv2.INPAINT_TELEA),(x1-x0,y1-y0),interpolation=cv2.INTER_CUBIC)
+keep=(hk==0)[...,None]; hb=np.where(keep,h2,hb)
+A3=lambda m:np.float32([[m[0][0],m[0][1],m[0][2]],[m[1][0],m[1][1],m[1][2]],[0,0,1]])
+Tr=lambda x,y:np.float32([[1,0,x],[0,1,y],[0,0,1]])
+def RS(s,a): c,q=math.cos(math.radians(a))*s,math.sin(math.radians(a))*s; return np.float32([[c,-q,0],[q,c,0],[0,0,1]])
+paper_done=None
+def lift(u):
+    global paper_done
+    v=u-LT
+    if paper_done is None:
+        b=plate.astype(np.float32)
+        for L in (T1,T2,T3): b=over(b,L,.92 if L is not T2 else 1.)
+        paper_done=b
+    q=float(ss(v/.95)); z0=1.045; z=math.exp(math.log(z0)*(1-q)+math.log(2.3)*q)
+    up=float(ss((v-1.75)/1.35)); dy=-400*up
+    cx=540*(1-q)+545*q; cy=960*(1-q)+1500*q; cy=cy*(1-up)+(1301-400+95)*up
+    z*=1+.16*up+.05*ss((v-3.1)/1.4)
+    vw,vh=W/z,H/z; cx=np.clip(cx,vw/2,W-vw/2); cy=np.clip(cy,vh/2,H-vh/2)
+    M=np.float32([[z,0,W/2-cx*z],[0,z,H/2-cy*z],[0,0,1]])
+    def wp(im,X,fl=cv2.INTER_CUBIC,bm=cv2.BORDER_CONSTANT): return cv2.warpAffine(im,X[:2],(W,H),flags=fl,borderMode=bm)
+    sw=float(ss((v-.95)/.3)); b=paper_done*(1-sw)+empty.astype(np.float32)*sw if sw<1 else empty.astype(np.float32)
+    out=wp(b,M,bm=cv2.BORDER_REPLICATE).clip(0,255)
+    if up>0: out=cv2.GaussianBlur(out,(0,0),.1+5*up)
+    # group motion about the glass
+    wob=0 if v<1.75 else 3.2*math.sin((v-1.75)*4.2)*math.exp(-(v-1.75)*.9)
+    G0=Tr(541,1301+dy)@RS(1,wob*.8-2.5*up)
+    S=G0@RS(1.03,0)@Tr(-550.5,-862)      # held sprite -> plate
+    D=G0@Tr(-541,-1301)                   # desk glass -> plate
+    sl=1-float(ss((v-.85)/.6)); 
+    HS=M@Tr(620*sl,40*sl)@S
+    def comp(out,im,al): al=al[...,None]; return out*(1-al)+im*al
+    if v>.8:
+        im,al=wp(hb,HS).astype(np.float32),wp(ba,HS,cv2.INTER_LINEAR)/255.
+        if .02<sl<.98:
+            kk=max(3,int(90*math.sin(math.pi*sl)))|1; al2=cv2.blur(al,(kk,1)); im=cv2.blur(im*al[...,None],(kk,1))/np.maximum(al2,1e-3)[...,None]; al=al2
+        out=comp(out,im,al)
+    held=float(ss((v-1.4)/.15))
+    # desk glass
+    if held<1: out=comp(out,wp(plate,M@D).astype(np.float32),wp(DH,M@D,cv2.INTER_LINEAR)/255.)
+    if held>0: out=comp(out,wp(h2,M@S).astype(np.float32),wp(hullm,M@S,cv2.INTER_LINEAR)/255.*held)
+    # world inside, water keeps swaying against the glass
+    a0=6.98+.35*math.cos(u*2.2); a1=7.17+.16*math.cos(u*3.1); w=shotD(a0*(1-ss((v-1.2)/.6))+a1*ss((v-1.2)/.6)).astype(np.float32)
+    w=w*.78+tea(w.astype(np.uint8))*.22; w=w*(1.12+.12*up)
+    s0=216*1.12/W; WM=M@G0@Tr(0,-11)@RS(s0,-wob*1.5)@Tr(-W/2,-H/2)
+    ww=cv2.warpAffine(w,WM[:2],(W,H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE).clip(0,255)
+    gd=wp(gm,M@D,cv2.INTER_LINEAR)/255.; gh=wp(innm,M@S,cv2.INTER_LINEAR)/255.
+    g=gd*(1-held)+gh*held; out=comp(out,ww,g)
+    # glass shine
+    if held>0: out+=wp(SH2,M@S,cv2.INTER_LINEAR)[...,None]*held*.32
+    if v>1.3: out=comp(out,wp(h2,HS).astype(np.float32),wp(thm,HS,cv2.INTER_LINEAR)/255.*float(ss((v-1.3)/.15)))
+    if v>2.75:
+        k=ss((v-2.75)/.35); sh=ss((yn-.70)/.2)[...,None]*.6*k; out=out*(1-sh)+np.float32([30,14,8])*sh
+        out=over(out,np.roll(C,int((1-k)*40)-20,axis=0),float(k))
+    return out.clip(0,255).astype(np.uint8)
+DH=np.zeros((H,W),np.uint8); cv2.fillPoly(DH,[(np.array([(281,753),(300,750),(360,748),(420,750),(441,754),(434,800),(428,835),(432,872),(439,910),(438,945),(428,960),(424,976),(390,984),(330,984),(296,976),(292,960),(283,945),(282,910),(289,872),(293,835),(288,800)])*1.5).astype(np.int32)],255); DH=cv2.GaussianBlur(DH,(0,0),1.5)
+SH2=pm([(118,130),(135,130),(140,230),(132,310),(118,400),(108,400),(122,300),(126,230)],4).astype(np.float32)
 def reveal(u):
+    if u>=LT: return lift(u)
     p=1-(1-np.clip(u/1.9,0,1))**3; q=ss(u/1.9); z=math.exp(math.log(5.0)*(1-q))
-    drift=1+.045*ss((u-1.9)/3.4); 
+    drift=1+.045*ss((u-1.9)/2.7); 
     cx=GC[0]*(1-q)+540*q; cy=GC[1]*(1-q)+960*q; 
     if u>1.9: z=drift; cx,cy=540,960+ (1000-960)*0
     vw,vh=W/z,H/z; cx=np.clip(cx,vw/2,W-vw/2); cy=np.clip(cy,vh/2,H-vh/2)
@@ -87,8 +158,6 @@ def reveal(u):
         g=cv2.warpAffine(gm,M,(W,H))/255.; 
         g=(1-k)+g*k; g=g[...,None]*wa
         out=out*(1-g)+ww*g*(1+.12*k)
-    if u>3.5: 
-        k=ss((u-3.5)/.35); L=np.roll(C,int((1-k)*40),axis=0); out=over(out,L,float(k))
     return out.clip(0,255).astype(np.uint8)
 def frame(n):
     t=n/FPS
