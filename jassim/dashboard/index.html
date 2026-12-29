@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>لوحة المهارات</title>
+<meta name="claude:search" content="لوحة تحكم عربية بخط كبير لمهارات وخدمات كلود. كل أداة لها اسم ووصف بكلمة أو كلمتين وزر تشغيل وزر تبنيد، والخدمات تعرض الكريدت الباقي ومتى يتجدد. فيها بحث وتصفية. Skills dashboard, plugin manager, credits tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1730);--ink:light-dark(#0f1f3d,#fff);--soft:light-dark(#46536b,#c3cde0);--line:light-dark(#d5dbe6,#2c3b5c);--field:light-dark(#eef1f6,#182747);--on:light-dark(#12305f,#dfe9ff);--onink:light-dark(#fff,#0c1730);--ban:light-dark(#c74600,#ff9147);--banink:light-dark(#fff,#1c0d00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 20px/1.5 Cairo,Tahoma,sans-serif;overflow-x:clip}
+header{background:#12305f;color:#fff}
+.in{max-width:860px;margin:auto;padding:22px 16px}
+h1{font-size:38px;line-height:1.2;margin:0 0 14px;font-weight:800}
+.nums{display:flex;gap:32px}.nums b{display:block;font-size:52px;line-height:1.1;font-weight:800}
+.nums .b b{color:#ff9147}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:54px;padding:6px 18px}
+:focus-visible{outline:4px solid #ff9147;outline-offset:2px}
+#q{width:100%;min-height:60px;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:0 16px;font-size:22px}
+#f{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+#f button{background:var(--field)}#f [aria-pressed=true]{background:var(--on);color:var(--onink)}
+h2{font-size:30px;font-weight:800;margin:34px 0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:18px 0;border-bottom:2px solid var(--line)}
+h3{font-size:25px;line-height:1.35;margin:0;font-weight:800;overflow-wrap:anywhere}
+.row p{margin:0;font-size:20px;color:var(--soft)}
+.heavy{color:var(--ban)}
+.off h3{text-decoration:line-through;opacity:.65}
+.sw{display:flex;gap:6px;background:var(--field);padding:5px;border-radius:18px}
+.sw button{background:none;min-width:88px;color:var(--soft)}
+.sw .y[aria-pressed=true]{background:var(--on);color:var(--onink)}
+.sw .n[aria-pressed=true]{background:var(--ban);color:var(--banink)}
+.sw button:disabled{opacity:.5;cursor:default}
+.cr{grid-column:1/-1;background:var(--field);border-radius:14px;padding:12px 16px}
+.cr b{font-size:26px;font-weight:800}.cr.out b{color:var(--ban)}
+.bar{height:14px;border-radius:7px;background:var(--line);margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--on)}
+.out .bar i{background:var(--ban)}
+.cr small{font-size:18px;color:var(--soft);display:block}
+#rf{background:var(--on);color:var(--onink);margin-top:14px;width:100%}
+#msg{font-size:20px;margin:12px 0 0;color:var(--ban)}#msg:empty{display:none}
+#dock{position:sticky;bottom:0;background:#c74600;color:#fff}
+#dock .in{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding-block:14px}
+#dock button{background:#fff;color:#12305f}
+#dock[hidden]{display:none}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}.sw button{flex:1}}
+</style></head><body>
+<header><div class="in"><h1>لوحة المهارات</h1><div class="nums"><div><b id="n1">–</b>شغال</div><div class="b"><b id="n2">–</b>مبنّد</div></div></div></header>
+<main class="in">
+<input id="q" type="search" placeholder="دوّر: فيديو، صوت…" aria-label="بحث">
+<div id="f"></div>
+<button id="rf">حدّث الكريدت</button>
+<p id="msg" role="status">يحمّل اختياراتك…</p>
+<div id="list"></div>
+</main>
+<div id="dock" hidden><div class="in"><span id="dt"></span><button id="cp">انسخ: طبّق اللوحة</button></div></div>
+<script type="module">
+{
+// [id, name, label, heavy, credit key]   id prefix: s- project skill, p- plugin, c- connector
+const G=[
+["كريدت",[
+["c-ElevenLabs","ElevenLabs","صوت",1,"elevenlabs"],["c-magnific","Magnific","صور وفيديو",1,"magnific"],["c-Picsart_Media_Studio","Picsart","فيديو",1,"picsart"],["c-vidIQ","vidIQ","فيديو ويوتيوب",1,"vidiq"],["c-Orshot","Orshot","تصميم",1,"orshot"],["c-Speko","Speko","مكالمات",1,"speko"],["c-Apify","Apify","ترندات",0,"apify"]]],
+["فيديو وموشن",[
+["s-jassim-director","المخرج جاسم","ريلز"],["s-motion-alkaritha","موشن الكارثة","إعلان سينمائي"],["s-kinetic-arabic-words","الكلمات المتحركة","موشن كلام"],["s-ui-cards-motion","الكروت المتحركة","موشن كروت"],["s-lemo-opuscar","Lemo Opuscar","فيلم قصير"],["p-hyperframes-lite","Hyperframes","فيديو بسيط"],["p-animated-video-cover","الكفر المتحرك","غلاف فيديو"]]],
+["صوت",[
+["s-hams","همس","صوت همس"],["p-arabic-voiceover-free","فويس عربي","تعليق صوتي"],["p-khaleeji-voiceover","فويس خليجي","تعليق صوتي"],["p-video-sfx-toolkit","المؤثرات","مؤثرات صوت"]]],
+["شخصيات",[
+["s-mr-j","مستر جي","شخصية"],["s-abu-khalaf","أبو خلف","شخصية"],["s-zatni","الزتني","شخصية"]]],
+["كتابة",[
+["p-reels-rhythm-script","سكربت الريلز","سكربت"],["p-handoff","Handoff","ملخص شغل"],["p-caveman","Caveman","كلام مختصر"]]],
+["تصميم",[
+["p-kookh-roza-instagram-designer","مصمم كوخ روزا","بوستات"],["p-frontend-design","Frontend Design","تصميم مواقع"],["p-magic-ui","Magic UI","حركات مواقع"],["p-design","Design","مراجعة تصميم",1],["p-figma","مهارات Figma","تصميم",1],["c-Figma","خدمة Figma","تصميم"],["c-Canva","Canva","تصميم"],["p-theme-examples","Theme Examples","ألوان الشاشة"]]],
+["نشر وتسويق",[
+["p-insta-me","Insta Me","تحليل حساب"],["c-Metricool_Social_Media_Management","Metricool","نشر"],["c-Buffer","Buffer","نشر"],["c-Ads","إعلانات ميتا","إعلانات",1],["p-marketing","Marketing","تسويق",1]]],
+["إدارة",[
+["s-control","الكنترول","المدير"],["p-control","الكنترول ٢","نسخة مكررة"],["p-small-business","Small Business","إدارة محل",1],["c-Gmail","Gmail","إيميل"],["c-Google_Calendar","Google Calendar","تقويم"],["c-Google_Drive","Google Drive","ملفات"],["c-Zapier","Zapier","ربط تطبيقات"],["c-Zoho_Books","Zoho Books","حسابات"],["c-Zoho_commerce","Zoho Commerce","متجر"],["c-Zoho_CRM","Zoho CRM","زباين"]]],
+["برمجة",[
+["c-Spacefast","Spacefast","نشر مواقع",1],["p-superpowers","Superpowers","برمجة",1],["p-chrome-extension-builder","Chrome Builder","إضافات كروم",1],["p-omniout","Omniout","ربط ذكاء"],["p-grill-me","Grill Me","أسئلة"],["p-find-skills","Find Skills","بحث مهارات"]]]
+];
+const ALL=G.flatMap(g=>g[1]),$=i=>document.getElementById(i);
+const nf=n=>Number(n).toLocaleString("ar-u-nu-arab",{maximumFractionDigits:2});
+const day=t=>new Date(t).toLocaleDateString("ar-BH-u-nu-arab-ca-gregory",{day:"numeric",month:"long"});
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const say=t=>{$("msg").textContent=t};
+let db=null,ready=false,ch={},applied=[],cred={},flt="الكل";
+const on=id=>ch[id]!==false, R={};
+
+for(const [g,items] of G){
+  const s=el("section");s.append(el("h2","",g));
+  for(const [id,name,label,heavy,ck] of items){
+    const r=el("article","row"),t=el("div"),p=el("p","",label);
+    t.append(el("h3","",name),p);
+    if(heavy)p.append(" · ",el("span","heavy","ثقيل"));
+    const sw=el("div","sw"),y=el("button","y","تشغيل"),n=el("button","n","تبنيد");
+    sw.setAttribute("role","group");sw.setAttribute("aria-label",name);
+    y.id="y-"+id;n.id="n-"+id;y.onclick=()=>pick(id,true);n.onclick=()=>pick(id,false);
+    sw.append(y,n);r.append(t,sw);
+    let c=null;if(ck){c=el("div","cr");r.append(c)}
+    R[id]={r,y,n,c,ck,s,heavy,txt:(name+" "+label+" "+g).toLowerCase()};s.append(r);
+  }
+  $("list").append(s);
+}
+for(const x of ["الكل","كريدت","ثقيل","مبنّد"]){const b=el("button","",x);b.onclick=()=>{flt=x;draw()};$("f").append(b)}
+$("q").oninput=()=>draw();
+
+function drawCred(o){
+  const c=cred[o.ck];o.c.replaceChildren();o.c.className="cr";
+  if(!c){o.c.append(el("small","","الكريدت: ما وصل بعد"));return}
+  const past=c.resets&&Date.parse(c.resets)<Date.now(),out=c.left<=0;
+  if(out)o.c.className="cr out";
+  const u=c.unit==="usd"?" دولار":" كريدت";
+  o.c.append(el("b","",out?"خلص الكريدت":"باقي "+nf(c.left)+u));
+  if(c.total){const b=el("div","bar"),i=el("i");i.style.width=Math.max(0,Math.min(100,c.left/c.total*100))+"%";b.append(i);o.c.append(b,el("small","","من "+nf(c.total)+u))}
+  if(c.free!=null)o.c.append(el("small","","صور مجانية اليوم: "+nf(c.free)));
+  if(c.resets)o.c.append(el("small","",past?"تجدّد. اضغط حدّث الكريدت":"يتجدد "+day(c.resets)));
+  if(c.at)o.c.append(el("small","","آخر تحديث "+day(c.at)));
+}
+function draw(){
+  const q=$("q").value.trim().toLowerCase(),vis=new Set();let off=0,diff=0;
+  for(const [id] of ALL){
+    const o=R[id],a=on(id);if(!a)off++;if(a===applied.includes(id))diff++;
+    o.r.classList.toggle("off",!a);
+    o.y.setAttribute("aria-pressed",ready&&a);o.n.setAttribute("aria-pressed",ready&&!a);
+    o.y.disabled=o.n.disabled=!ready;
+    const sh=(!q||o.txt.includes(q))&&(flt==="الكل"||flt==="كريدت"&&o.ck||flt==="ثقيل"&&o.heavy||flt==="مبنّد"&&!a);
+    o.r.hidden=!sh;o.r.style.display=sh?"":"none";if(sh)vis.add(o.s);
+    if(o.c)drawCred(o);
+  }
+  for(const s of $("list").children)s.hidden=!vis.has(s);
+  for(const b of $("f").children)b.setAttribute("aria-pressed",b.textContent===flt);
+  $("n1").textContent=ready?nf(ALL.length-off):"–";$("n2").textContent=ready?nf(off):"–";
+  $("dock").hidden=!ready||!diff;$("dt").textContent="تغييرات ما انطبقت: "+nf(diff);
+}
+const chain={};
+function pick(id,v){
+  if(!ready||on(id)===v)return;
+  const old=on(id);ch[id]=v;say("");draw();
+  chain[id]=(chain[id]||Promise.resolve()).then(()=>db.doc("choices/"+id).set({on:v})).catch(()=>{if(ch[id]===v){ch[id]=old;draw()}say("ما انحفظ. جرّب مرة ثانية.")});
+}
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText("طبّق اللوحة");$("cp").textContent="انتسخ. الصقه لكلود"}catch{$("cp").textContent="اكتب لكلود: طبّق اللوحة"}};
+
+// live balances: read-only calls through the viewer's own connectors
+const now=()=>new Date().toISOString();
+const SRC={
+ elevenlabs:["ElevenLabs","account_get_usage",d=>({left:d.character_limit-d.character_count,total:d.character_limit,resets:new Date(d.next_character_count_reset_unix*1000).toISOString()})],
+ magnific:["magnific","account_balance",d=>({left:d.credits.available,total:d.credits.totalPlan||0,free:d.freeUses?.find(x=>x.option.startsWith("images_generate"))?.usesLeft??null})],
+ picsart:["Picsart Media Studio","picsart_balance",d=>{const b=d.balances[0];return{left:+b.amount,unit:b.unit==="credits"?"credits":"usd",resets:b.resetsAt||null}}],
+ vidiq:["vidIQ","vidiq_balance",d=>({left:d.totalCredits,total:d.maxRenewableCredits+(d.maxAddOnCredits||0),resets:d.renewableResetsAt})],
+ speko:["Speko","credits_balance_get",d=>({left:d.data.balanceUsd,unit:"usd"})],
+ orshot:["Orshot","orshot_get_account",(d,t)=>{const m=t.match(/Render credits:\s*([\d,]+)\s*\/\s*([\d,]+)/),n=x=>+x.replace(/,/g,"");return{left:n(m[2])-n(m[1]),total:n(m[2])}}]
+};
+$("rf").onclick=async()=>{
+  const b=$("rf");b.disabled=true;b.textContent="يحدّث…";say("");
+  const mcp=await claude.use("mcp").catch(()=>null);let bad=[];
+  if(!mcp)bad=["الكل"];
+  else await Promise.all(Object.entries(SRC).map(async([k,[s,t,f]])=>{
+    try{
+      const {result,payload}=await mcp.callTool(s,t,{}).then(r=>({result:r.result??r,payload:r.payload}));
+      const txt=(result.content||[]).filter(x=>x.type==="text").map(x=>x.text);
+      let d=payload&&typeof payload==="object"?payload:null;
+      if(!d)for(const x of txt){try{d=JSON.parse(x);break}catch{}}
+      const c={...f(d,txt.join("\n")||String(payload??"")),at:now()};
+      if(!Number.isFinite(c.left))throw 0;
+      cred[k]=c;if(db)await db.doc("credits/"+k).set(c);
+    }catch{bad.push(s)}
+  }));
+  b.disabled=false;b.textContent="حدّث الكريدت";
+  if(bad.length)say("ما تحدّث: "+bad.join("، "));draw();
+};
+
+draw();
+const slow=setTimeout(()=>say("الحفظ ما فتح. سكّر الصفحة وافتحها مرة ثانية."),12000);
+db=await (globalThis.claude?.use("db")??null);
+if(db){
+  const got={};
+  const done=k=>{got[k]=1;if(got.c&&got.a&&!ready){ready=true;clearTimeout(slow);say("")}draw()};
+  const err=()=>say("ما قدرت أقرأ اختياراتك.");
+  db.collection("choices").onSnapshot(s=>{ch={};s.docs.forEach(d=>{ch[d.id]=d.data().on});done("c")},err);
+  db.collection("state").onSnapshot(s=>{const d=s.docs.find(x=>x.id==="applied");applied=d?d.data().banned||[]:[];done("a")},err);
+  db.collection("credits").onSnapshot(s=>{s.docs.forEach(d=>{cred[d.id]=d.data()});draw()},()=>{});
+}else{clearTimeout(slow);say("الحفظ مو متوفر هني. افتح الصفحة من حسابك في كلود.")}
+}
+</script></body></html>
