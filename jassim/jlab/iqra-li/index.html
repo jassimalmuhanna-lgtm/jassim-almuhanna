@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>JLab يساعدك</title><meta name="description" content="صوّر الورقة أو الفاتورة أو المنتج، وجي لاب يقراها لك."><meta name="apple-mobile-web-app-title" content="JLab يساعدك"><meta name="theme-color" content="#FFF8EC"><link rel="icon" href="img/logo.webp">
+<title>JLab يساعدك</title><meta name="description" content="صوّر الورقة أو الفاتورة أو المنتج، وجي لاب يقراها لك."><meta name="apple-mobile-web-app-title" content="JLab يساعدك"><meta name="theme-color" content="#FFF8EC"><link rel="icon" href="img/logo.webp"><link rel="apple-touch-icon" href="img/icon-180.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 @font-face{font-family:Baloo;src:url(lib/baloo.woff2);font-weight:400 800;font-display:swap}
 :root{--navy:#0A1633;--or:#FF7A1A;--bg:#FFF8EC;--size:34px}
@@ -26,24 +26,33 @@ progress{width:100%;height:20px;accent-color:var(--or)}
 .link{font:700 26px/1.4 Baloo,system-ui;background:none;border:0;color:var(--navy);text-decoration:underline;text-underline-offset:6px;min-height:52px;cursor:pointer}
 #about{display:flex;flex-direction:column;gap:8px}#about h1{font-size:44px}#about h2{font-size:31px;margin:12px 0 0;line-height:1.3}#back{margin-top:18px}
 a{color:inherit}
+.add{font:800 23px/1.3 Baloo,system-ui;min-height:54px;padding:8px 18px;border-radius:99px;border:0;background:var(--navy);color:#fff;align-self:center;cursor:pointer}
+.two{flex-direction:column;gap:0}.two small{font-size:21px;font-weight:600}
+#scan,#how{display:flex;flex-direction:column;gap:16px;text-align:center}#scan h1,#how h1{font-size:42px}
+#lens{position:relative;border-radius:24px;overflow:hidden;background:var(--navy);height:52dvh}#eye{width:100%;height:100%;object-fit:cover}#lens i{position:absolute;inset:30% 8%;border:5px solid var(--or);border-radius:18px}
+#scanMsg{font-weight:700;min-height:2.6em}#steps{text-align:start;font-size:29px;font-weight:700;line-height:1.5;margin:0;padding-inline-start:36px;display:grid;gap:16px}
+#pray{text-align:center;font-size:19px}#prayNow{font:700 21px/1.3 Baloo,system-ui;font-variant-numeric:tabular-nums;background:none;border:2px solid var(--navy);border-radius:99px;color:inherit;min-height:48px;padding:6px 20px;cursor:pointer}
+#prayBox{margin-top:12px;display:flex;flex-direction:column;gap:10px}#prayBox .btn[aria-pressed=true]{background:var(--navy);color:#fff}#prayList div{display:flex;justify-content:space-between;font-size:25px;padding:6px 16px;border-radius:12px}#prayList .on{background:#FFD9B8}
 @media (max-height:720px){#home img{width:54px}h1{font-size:50px}#home{gap:12px}#home .main{min-height:92px}.btn{min-height:70px;padding:10px 14px}}
 </style></head><body><main>
-<section id="home"><img src="img/logo.webp" alt="JLab"><h1><bdi dir="ltr">JLab</bdi> يساعدك</h1><p>صوّر أي ورقة، وأنا أقراها لك.</p>
+<section id="home"><button class="add" id="install">📲 أضفه لجوالك كتطبيق</button><img src="img/logo.webp" alt="JLab"><h1><bdi dir="ltr">JLab</bdi> يساعدك</h1><p>صوّر أي ورقة، وأنا أقراها لك.</p>
 <p id="msg" role="alert" hidden></p>
 <label class="btn main">📷 صوّر الورقة<input id="cam" type="file" accept="image/*" capture="environment"></label>
 <label class="btn">🧾 تحقق من الفاتورة<input id="bill" type="file" accept="image/*"></label>
-<label class="btn">🏷️ معلومات عن المنتج<input id="prod" type="file" accept="image/*"></label>
+<label class="btn" id="pickCode" hidden>🖼️ صورة للباركود<input id="prod" type="file" accept="image/*"></label>
+<button class="btn two" id="scanBtn"><span>🏷️ صوّر الباركود</span><small>معلومات عن المنتج</small></button>
 <label class="btn">🖼️ اختر صورة<input id="pic" type="file" accept="image/*"></label>
-<p class="note">للمنتج، صوّر الباركود (الخطوط السودا).</p>
 <p class="note">🔒 صورتك تبقى في جوالك.</p><button class="link" id="info">عن الموقع</button></section>
+<section id="scan" hidden><h1>صوّر الباركود</h1><div id="lens"><video id="eye" playsinline muted></video><i></i></div><p id="scanMsg" role="status"></p><button class="btn" id="scanStop">رجوع</button></section>
+<section id="how" hidden><h1>أضفه لجوالك</h1><ol id="steps"></ol><p class="note">بعدها يطلع لك مع التطبيقات.</p><button class="btn main" id="howBack">رجوع</button></section>
 <section id="about" hidden><h1>عن الموقع</h1>
 <h2>شنو يسوي؟</h2><p>يقرا لك الورق بصوت وخط كبير، ويتحقق من جمع الفاتورة، ويعطيك معلومات المنتج.</p>
 <h2>شلون تستخدمه؟</h2><p>١. اضغط "صوّر الورقة".<br>٢. خل الضو قوي، والورقة كلها في الصورة.<br>٣. اضغط "اسمع".</p>
 <h2>صورتي وين تروح؟</h2><p>ما تروح مكان، تبقى في جوالك. وإذا طلبت معلومات منتج، ينرسل رقم الباركود بس لموقع Open Food Facts.</p>
 <h2>هل يغلط؟</h2><p>إي، ممكن. المبالغ والمواعيد والأدوية، تأكد منها من الورقة نفسها.</p>
-<h2>منو سواه؟</h2><p>جي لاب، من البحرين.</p><button class="btn main" id="back">رجوع</button></section>
+<h2>منو سواه؟</h2><p>جي لاب، من البحرين.</p><h2>أوقات الصلاة</h2><p>تنحسب في جوالك لمدينة المنامة، وما نعرف موقعك. السني على طريقة أم القرى، والجعفري على طريقة معهد قم. تقريبية.</p><button class="btn main" id="back">رجوع</button></section>
 <section id="wait" role="status" hidden><h1 id="title">أقرا الورقة…</h1><progress id="prog" max="1" value="0"></progress><p id="slow">أول مرة تاخذ وقت أطول شوي.</p></section>
 <section id="done" hidden><div id="verdict" role="status" hidden></div><p id="warn"></p><div id="text"></div><p id="src" class="note" hidden>المصدر: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a> (رخصة ODbL)</p>
 <div id="bar"><button class="btn main" id="play">🔊 اسمع</button>
 <div class="row"><button class="btn" id="big">كبّر الخط</button><button class="btn" id="again">ورقة ثانية</button></div></div></section>
-</main><script src="lib/tesseract.min.js"></script><script src="app.js"></script></body></html>
+<footer id="pray"><button id="prayNow" aria-expanded="false" aria-controls="prayBox"></button><div id="prayBox" hidden><div class="row"><button class="btn" data-pray="sunni" aria-pressed="false">السني</button><button class="btn" data-pray="jafari" aria-pressed="false">الجعفري</button></div><div id="prayList"></div><p>وقت المنامة، حساب تقريبي. اعتمد على أذان مسجدك.</p></div></footer></main><script src="lib/tesseract.min.js"></script><script src="lib/adhan.js"></script><script src="app.js"></script><script src="extras.js"></script></body></html>

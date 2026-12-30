@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s);
-const show = id => { for (const x of ['home', 'wait', 'done', 'about']) $('#' + x).hidden = x !== id; scrollTo(0, 0); };
+const show = id => { for (const x of ['home', 'wait', 'done', 'about', 'scan', 'how']) $('#' + x).hidden = x !== id; $('#pray').hidden = id !== 'home'; scrollTo(0, 0); };
 const base = new URL('lib/', location.href).href;
 let workers = {}, lines = [], lang = 'ar', at = -1, run = 0;
 
@@ -137,7 +137,7 @@ async function open(file, bill) {
     lang = r === ar ? 'ar' : 'en'; lines = r.lines; draw(left); if (bill) verdict(left); show('done');
   } catch (e) { console.error(e); fail('صار خلل. تأكد من النت وجرّب مرة ثانية.'); }
 }
-function fail(t) { $('#msg').textContent = t; $('#msg').hidden = false; show('home'); }
+function fail(t, pick) { $('#pickCode').hidden = !pick; $('#msg').textContent = t; $('#msg').hidden = false; show('home'); }
 
 // ٣. العرض والصوت
 function draw(left) {
@@ -216,17 +216,24 @@ function verdict(left) {
 }
 // ٤. معلومات المنتج: نقرا الباركود داخل الجوال، ونرسل رقمه بس
 const ALLERGY = { milk: 'حليب', nuts: 'مكسرات', peanuts: 'فول سوداني', gluten: 'جلوتين (قمح)', eggs: 'بيض', soybeans: 'صويا', fish: 'سمك', crustaceans: 'ربيان وقشريات', molluscs: 'محار ورخويات', 'sesame-seeds': 'سمسم', mustard: 'خردل', celery: 'كرفس', lupin: 'ترمس', 'sulphur-dioxide-and-sulphites': 'كبريتيت' };
-let zx;
-async function barcode(file) {
+const EAN = ['EAN-13', 'EAN-8', 'UPC-A', 'UPC-E']; let zx;
+async function zxing() {
   zx ||= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'lib/zxing.js'; s.onload = ok; s.onerror = () => { zx = null; no(Error('zxing')); }; document.head.append(s); });
   await zx; ZXingWASM.prepareZXingModule({ overrides: { locateFile: f => base + f } });
+}
+async function barcode(file) {
+  await zxing();
   const c = await load(file), d = c.getContext('2d').getImageData(0, 0, c.width, c.height);
-  return (await ZXingWASM.readBarcodes(d, { formats: ['EAN-13', 'EAN-8', 'UPC-A', 'UPC-E'], tryHarder: true, maxNumberOfSymbols: 1 }))[0]?.text;
+  return (await ZXingWASM.readBarcodes(d, { formats: EAN, tryHarder: true, maxNumberOfSymbols: 1 }))[0]?.text;
 }
 async function product(file) {
   if (!file) return; stop(); at = -1; $('#msg').hidden = true; $('#title').textContent = 'أدوّر المنتج…'; $('#prog').removeAttribute('value'); show('wait');
   let code; try { code = await barcode(file); } catch (e) { console.error(e); return fail('ما قدرت أفتح الصورة. جرّب مرة ثانية.'); }
-  if (!code) return fail('ما لقيت الباركود. قرّب الجوال من الخطوط السودا، وصوّر مرة ثانية.');
+  if (!code) return fail('ما لقيت الباركود. قرّب الجوال من الخطوط السودا، وصوّر مرة ثانية.', true);
+  return lookup(code);
+}
+async function lookup(code) {
+  stop(); at = -1; $('#msg').hidden = true; $('#title').textContent = 'أدوّر المنتج…'; $('#prog').removeAttribute('value'); show('wait');
   let p; try {
     const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,product_name_ar,product_name_en,brands,quantity,ingredients_text_ar,ingredients_text_en,allergens_tags,traces_tags`, { signal: AbortSignal.timeout(15000), credentials: 'omit', referrerPolicy: 'no-referrer' });
     if (r.status !== 404 && !r.ok) throw Error(r.status); p = (await r.json()).product;
