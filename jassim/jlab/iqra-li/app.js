@@ -7,7 +7,7 @@ let workers = {}, lines = [], lang = 'ar', at = -1, run = 0;
 async function load(file) {
   const url = URL.createObjectURL(file), im = new Image(); im.src = url;
   try { await im.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 5000); }
-  const k = Math.min(2, 2200 / Math.max(im.naturalWidth, im.naturalHeight));
+  const k = Math.min(2, 2800 / Math.max(im.naturalWidth, im.naturalHeight));
   const c = canvas(Math.round(im.naturalWidth * k), Math.round(im.naturalHeight * k)), g = c.getContext('2d', { willReadFrequently: true });
   g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); return c;
 }
@@ -29,7 +29,7 @@ function clean(src) {
     let s = 0, c = 0; for (let j = Math.max(0, y - 1); j <= Math.min(H - 1, y + 1); j++) for (let i = Math.max(0, x - 1); i <= Math.min(W - 1, x + 1); i++) { s += a[j * W + i]; c++; }
     const fx = Math.max(0, Math.min(w - 1, x / B - .5)), fy = Math.max(0, Math.min(h - 1, y / B - .5)), x0 = fx | 0, y0 = fy | 0, x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1), u = fx - x0, v = fy - y0;
     const l = (m[y0 * w + x0] * (1 - u) + m[y0 * w + x1] * u) * (1 - v) + (m[y1 * w + x0] * (1 - u) + m[y1 * w + x1] * u) * v;
-    b[y * W + x] = Math.max(0, Math.min(255, (s / c / Math.max(30, l) - .25) / .6 * 255));
+    b[y * W + x] = Math.max(0, Math.min(255, (s / c / Math.max(30, l) - .35) / .57 * 255));
   }
   desk(b, W, H);
   for (let i = 0; i < n; i++) p[i * 4] = p[i * 4 + 1] = p[i * 4 + 2] = b[i];
@@ -70,12 +70,14 @@ async function worker(l) {
   return workers[l] ||= Tesseract.createWorker(l, 1, { workerPath: base + 'worker.min.js', corePath: base, langPath: base, workerBlobURL: false, logger: m => { if (m.status === 'recognizing text') $('#prog').value = (l === 'ara' ? 0 : .5) + m.progress / 2; } })
     .then(async w => { await w.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '0' }); return w; }).catch(e => { delete workers[l]; throw e; });
 }
-async function read(img, l) {
-  const { data } = await (await worker(l)).recognize(img, {}, { blocks: true, text: false }), out = [];
+async function read(img, l, psm) {
+  const wk = await worker(l); if (psm) await wk.setParameters({ tessedit_pageseg_mode: psm });
+  const { data } = await wk.recognize(img, {}, { blocks: true, text: false }), out = [];
+  if (psm) await wk.setParameters({ tessedit_pageseg_mode: '3' });
   for (const b of data.blocks || []) for (const p of b.paragraphs) for (const n of p.lines) {
     const w = n.words.filter(w => w.text.trim() && /[\p{L}\p{N}]/u.test(w.text) && (w.confidence > 25 || /\p{N}/u.test(w.text) || w.text.length > 2));
     const letters = w.map(x => x.text).join('').match(/[\p{L}\p{N}]/gu)?.length || 0;
-    if (letters > 1 && w.some(x => x.confidence > 50)) out.push({ y: n.bbox.y0, y1: n.bbox.y1, words: w.map(x => ({ t: x.text, c: x.confidence, sure: x.confidence >= 75 })), c: w.reduce((s, x) => s + x.confidence * x.text.length, 0), n: w.reduce((s, x) => s + x.text.length, 0) });
+    if (letters > 1 && w.some(x => x.confidence > 50)) out.push({ y: n.bbox.y0, y1: n.bbox.y1, words: w.map(x => ({ t: x.text, y: (x.bbox.y0 + x.bbox.y1) / 2, c: x.confidence, sure: x.confidence >= 75 })), c: w.reduce((s, x) => s + x.confidence * x.text.length, 0), n: w.reduce((s, x) => s + x.text.length, 0) });
   }
   const n = out.reduce((s, x) => s + x.n, 0);
   return { lines: out, conf: n ? out.reduce((s, x) => s + x.c, 0) / n : 0, n };
@@ -110,33 +112,43 @@ async function missed(img, r, l) {
 }
 // الرقم ما ينقال إلا إذا القارئين الاثنين اتفقوا عليه
 const digits = t => t.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').match(/\d[\d.,:/-]*\d|\d/g) || [];
+// فاتورة عربية بأرقام 123: ناخذ أرقام السطر من القارئ الإنجليزي. الأرقام ١٢٣ ما نلمسها
+function swap(ar, en) {
+  if (ar.lines.some(l => l.words.some(w => /[٠-٩]/.test(w.t)))) return;
+  const N = en.lines.flatMap(l => l.words).filter(w => /^\d[\d.,]*%?$/.test(w.t));
+  for (const l of ar.lines) {
+    const mine = l.words.filter(w => /\d/.test(w.t)), got = N.filter(w => w.y > l.y && w.y < l.y1 && (w.c >= 60 || w.t.includes('.')));
+    if (!mine.length || !got.some(w => /\.\d{2,3}$/.test(w.t) && w.c >= 85)) continue;
+    l.words = [...l.words.filter(w => !mine.includes(w)), ...got.map(w => ({ t: w.t, y: w.y, c: w.c, num: true, eng: true, sure: w.c >= 85 }))];
+  }
+}
 function check(win, ...both) {
   const all = both.map(r => new Set(r.lines.flatMap(l => l.words.flatMap(w => digits(w.t)))));
-  both.forEach((r, i) => r.lines.forEach(l => l.words.forEach(w => { const d = digits(w.t); if (d.length) { w.sure = d.every(x => all[1 - i].has(x)) || (i === 1 && win === r && w.c >= 90); w.num = true; } })));
+  both.forEach((r, i) => r.lines.forEach(l => l.words.forEach(w => { const d = digits(w.t); if (d.length && !w.eng) { w.sure = !/[٠-٩]/.test(w.t) && d.every(x => all[1 - i].has(x)) || (i === 1 && win === r && w.c >= 90 && !/[٠-٩]/.test(w.t)); w.num = true; } })));
 }
-async function open(file) {
+async function open(file, bill) {
   if (!file) return; stop(); at = -1; $('#msg').hidden = true; $('#title').textContent = 'أقرا الورقة…'; $('#prog').value = 0; show('wait');
   try {
     let src; try { src = await load(file); } catch { return fail('ما قدرت أفتح الصورة. جرّب صورة ثانية.'); }
-    const img = clean(src), ar = await read(img, 'ara'), en = await read(img, 'eng'), r = ar.conf >= en.conf ? ar : en;
+    const img = clean(src), m = bill ? '6' : 0, ar = await read(img, 'ara', m), en = await read(img, 'eng', m), r = ar.conf >= en.conf ? ar : en;
     
-    const left = r.n < 4 ? 0 : await missed(img, r, r === ar ? 'ara' : 'eng'); check(r, ar, en); window.last = { ar, en, left };
+    const left = r.n < 4 ? 0 : await missed(img, r, r === ar ? 'ara' : 'eng'); if (bill && r === ar) swap(ar, en); check(r, ar, en); window.last = { ar, en, left };
     if (r.n < 4 || r.conf < 60) return fail('الورقة مو واضحة. قرّب الجوال، وخل الضو قوي، وصوّر مرة ثانية.');
-    lang = r === ar ? 'ar' : 'en'; lines = r.lines; draw(left); show('done');
+    lang = r === ar ? 'ar' : 'en'; lines = r.lines; draw(left); if (bill) verdict(left); show('done');
   } catch (e) { console.error(e); fail('صار خلل. تأكد من النت وجرّب مرة ثانية.'); }
 }
 function fail(t) { $('#msg').textContent = t; $('#msg').hidden = false; show('home'); }
 
 // ٣. العرض والصوت
 function draw(left) {
-  $('#src').hidden = true;
+  $('#src').hidden = true; $('#verdict').hidden = true;
   const unsure = lines.some(l => l.words.some(w => !w.sure));
   $('#warn').textContent = left ? '⚠️ في سطر ما قدرت أقراه. شوف الورقة.' : unsure ? '⚠️ اللي تحته خط، مو متأكد منه. شوف الورقة.' : 'للمبالغ والأدوية، تأكد من الورقة.';
   $('#text').dir = lang === 'ar' ? 'rtl' : 'ltr'; $('#text').lang = lang;
   $('#text').replaceChildren(...lines.map((l, i) => {
     const b = document.createElement('button'); b.className = 'line'; if (l.lang) { b.lang = l.lang; b.dir = l.lang === 'en' ? 'ltr' : 'rtl'; }
     l.words.forEach((w, j) => { if (j) b.append(' '); if (w.sure) b.append(w.t); else { const u = document.createElement('u'); u.textContent = w.t; b.append(u); } });
-    b.onclick = () => say(i); return b;
+    b.onclick = () => say(i + lines.filter(l => l.head).length); return b;
   }));
 }
 // الأرقام الطويلة تنقرا رقم رقم، عشان تنفهم
@@ -158,11 +170,50 @@ function say(i) {
   };
   next(i);
 }
-function mark(i) { document.querySelectorAll('.line').forEach((l, j) => l.classList.toggle('on', i === j)); document.querySelectorAll('.line')[i]?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+function mark(i) { i -= lines.filter(l => l.head).length; document.querySelectorAll('.line').forEach((l, j) => l.classList.toggle('on', i === j)); document.querySelectorAll('.line')[i]?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 function stop() { run++; window.speechSynthesis?.cancel(); $('#play').textContent = '🔊 اسمع'; }
 $('#play').onclick = () => { if ($('#play').textContent.includes('وقّف')) stop(); else say(at > 0 && at < lines.length - 1 && document.querySelector('.line.on') ? at : 0); };
-let size = 0; $('#big').onclick = () => { size = (size + 1) % 3; document.documentElement.style.setProperty('--size', [30, 38, 48][size] + 'px'); $('#big').textContent = size === 2 ? 'صغّر الخط' : 'كبّر الخط'; };
+let size = 0; $('#big').onclick = () => { size = (size + 1) % 3; document.documentElement.style.setProperty('--size', [34, 44, 56][size] + 'px'); $('#big').textContent = size === 2 ? 'صغّر الخط' : 'كبّر الخط'; };
 $('#again').onclick = () => { stop(); at = -1; show('home'); };
+// ٣ب. التحقق من الفاتورة: نجمع ونقارن. الشك في أي رقم = ما نحكم
+const money = v => v.toFixed(3) + ' دينار', same = (x, y) => Math.abs(x - y) < .0101;
+function audit(rows) {
+  const all = rows.map(l => {
+    const t = l.words.map(w => w.t).join(' '), n = l.words.flatMap(w => digits(w.t).map(x => ({ x, sure: w.sure })));
+    const val = x => +x.replace(/,(?=\d{3}(\D|$))/g, ''), dec = n.filter(z => /^[\d,]+\.\d{2,3}$/.test(z.x)), int = n.filter(z => /^\d{1,3}$/.test(z.x));
+    const k = /فرعي|قبل الضريبة|sub ?-?total/i.test(t) ? 'sub' : /نقد|كاش|الباقي|المدفوع|cash|change|paid|رقم ضريبي|الرقم الضريبي|vat (no|reg)/i.test(t) ? 'skip' : /[إا]جمالي|المجموع|المستحق|المطلوب|total|amount due/i.test(t) ? 'total' : /ضريبة|المضافة|\bvat\b|\btax\b/i.test(t) ? 'vat' : /خصم|discount/i.test(t) ? 'off' : 'item';
+    return { k, t, dec: dec.map(z => val(z.x)), int: int.map(z => +z.x), 
+      sure: dec.every(z => z.sure) && (dec.length < 2 || int.every(z => z.sure)) && !n.some(z => !z.sure && /[.,]/.test(z.x)), lost: n.length > 0 && !dec.length };
+  }).filter(z => z.k !== 'skip');
+  // سطر إجمالي أو ضريبة أو خصم بدون مبلغ مقروء: ما نحكم
+  if (all.some(z => !z.sure || (z.k !== 'item' && z.lost))) return { ok: null, why: 'في رقم مو واضح. صوّرها مرة ثانية بضو أقوى.' };
+  const R = all.filter(z => z.dec.length);
+  const get = k => R.filter(z => z.k === k), one = z => z.dec[z.dec.length - 1], T = get('total'), items = get('item');
+  if (!T.length) return { ok: null, why: 'ما لقيت الإجمالي في الفاتورة.' };
+  const bad = [], total = Math.max(...T.map(one)); let sum = 0;
+  for (const i of items) {
+    if (i.dec.length === 1) { sum += i.dec[0]; continue; }
+    if (i.dec.length > 2) return { ok: null, why: 'الفاتورة فيها أعمدة وايد، وما قدرت أفهمها.' };
+    const [x, y] = i.dec, hi = Math.max(x, y), lo = Math.min(x, y);
+    if (i.int.length && !i.int.some(c => same(c * lo, hi))) { if (i.int.length > 1) return { ok: null, why: 'ما قدرت أفهم الكميات.' }; bad.push(`${i.int[0]} × ${money(lo)} = ${money(i.int[0] * lo)}، والمكتوب ${money(hi)}.`); }
+    sum += hi;
+  }
+  const sub = get('sub').length ? one(get('sub')[0]) : null, vat = get('vat').reduce((s, z) => s + one(z), 0), off = get('off').reduce((s, z) => s + one(z), 0);
+  if (!items.length && sub === null) return { ok: null, why: 'ما لقيت أسعار أجمعها.' };
+  const base = sub ?? sum; let tried = false;
+  if (items.length && sub !== null) { tried = true; if (!same(sum, sub) && !same(sum - off, sub)) bad.push(`جمعت الأغراض: ${money(sum)}، والمكتوب قبل الضريبة ${money(sub)}.`); }
+  const ways = [base + vat - off, base + vat, base - off, base];   // الضريبة أو الخصم ممكن يكونون داخل السعر
+  if (!ways.some(w => same(w, total))) bad.push(`المفروض الإجمالي ${money(ways[0])}، والمكتوب ${money(total)}.`);
+  return { ok: !bad.length, bad, total, n: items.length };
+}
+function verdict(left) {
+  const v = left ? { ok: null, why: 'في سطر ما قدرت أقراه. صوّرها مرة ثانية.' } : audit(lines), b = $('#verdict'); window.last.v = v;
+  const say = v.ok === null ? ['❓ ما قدرت أتحقق.', v.why] : v.ok ? ['✅ حساب الفاتورة صح.', `الإجمالي ${money(v.total)}.`] : ['⚠️ حساب الفاتورة ما يطابق.', ...v.bad, 'تأكد من الورقة، واسأل المحل.'];
+  b.className = v.ok === null ? '' : v.ok ? 'good' : 'bad'; b.replaceChildren(...say.map(t => { const p = document.createElement('p'); p.textContent = t; return p; })); b.hidden = false;
+  if (v.ok !== null && !left) $('#warn').textContent = 'أتحقق من الجمع بس. ما أعرف إذا الفاتورة أصلية أو السعر مناسب.';
+  lines = [...say.map(t => ({ lang: 'ar', head: true, words: [{ t: t.replace(/^\P{L}+/u, ''), sure: true }] })), ...lines];
+  mark(-1);
+}
 // ٤. معلومات المنتج: نقرا الباركود داخل الجوال، ونرسل رقمه بس
 const ALLERGY = { milk: 'حليب', nuts: 'مكسرات', peanuts: 'فول سوداني', gluten: 'جلوتين (قمح)', eggs: 'بيض', soybeans: 'صويا', fish: 'سمك', crustaceans: 'ربيان وقشريات', molluscs: 'محار ورخويات', 'sesame-seeds': 'سمسم', mustard: 'خردل', celery: 'كرفس', lupin: 'ترمس', 'sulphur-dioxide-and-sulphites': 'كبريتيت' };
 let zx;
@@ -196,4 +247,5 @@ async function product(file) {
 $('#prod').onchange = e => { const f = e.target.files[0]; e.target.value = ''; product(f); };
 $('#info').onclick = () => show('about'); $('#back').onclick = () => show('home');
 for (const s of ['#cam', '#pic']) $(s).onchange = e => { const f = e.target.files[0]; e.target.value = ''; open(f); };
+$('#bill').onchange = e => { const f = e.target.files[0]; e.target.value = ''; open(f, true); };
 addEventListener('pagehide', stop); window.speechSynthesis?.getVoices();
