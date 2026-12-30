@@ -11,7 +11,7 @@
 //   node tools/greeting_video.mjs قالب.html --one "name=عائلة بوعلي" "from=كوخ روزا" -o طلع/
 // القالب: مثل قوالب batch_cards.mjs ({{اسم_العمود}} يتبدل، .fit يصغر الخط الطويل)، وفوقها:
 //   <meta name="video" content="1080x1920,6">           المقاس والمدة بالثواني
-//   <meta name="sfx" content="0.2:chime,1.4:sparkle">   مؤثرات صوت في أوقات معينة (أسماء sfx_gen.py)
+//   <meta name="sfx" content="0.2:chime,1.4:sparkle">   مؤثرات صوت في أوقات معينة (أسماء sfx_gen.py، أو أي صوت من sfx_kit.py مثل writing-chalk-write أو طباشير)
 // قالب جاهز: tools/cards_templates/ramadan_greeting_video.html (أعمدة: name, from, logo اختياري)
 
 import fs from 'fs';
@@ -93,7 +93,11 @@ const sfxFiles = [];
 for (const [k, h] of hits.entries()) {
   const f = path.join(tmpDir, `s${k}.wav`);
   const r = spawnSync('python3', ['-c', `import sys; sys.path.insert(0, ${JSON.stringify(HERE)}); import sfx_gen; sfx_gen.save(sfx_gen.SOUNDS[${JSON.stringify(h.n)}](), ${JSON.stringify(f)})`]);
-  if (r.status === 0) sfxFiles.push({ f, t: h.t }); else console.warn('مؤثر مو موجود: ' + h.n);
+  if (r.status === 0) { sfxFiles.push({ f, t: h.t }); continue; }
+  // مو من sfx_gen؟ نجرب مكتبة SFX Kit الحقيقية (CC0) عن طريق sfx_kit.py، ونبدي الصوت قبل اللحظة بنقطة تزامنه
+  const k2 = spawnSync('python3', [path.join(HERE, 'sfx_kit.py'), 'path', h.n], { encoding: 'utf8' });
+  if (k2.status === 0) { const [kf, sync] = k2.stdout.trim().split('\t'); sfxFiles.push({ f: kf, t: Math.max(0, h.t - (+sync || 0)) }); }
+  else console.warn('مؤثر مو موجود: ' + h.n);
 }
 
 const fitJS = `

@@ -50,6 +50,7 @@ t price_list     bash -c "node '$HERE/price_list.mjs' menu.csv -o menu --name ت
 t imsakiya       bash -c "node '$HERE/imsakiya.mjs' -o ims --name تجربة && ls ims | grep -q png"
 t expo_kit       bash -c "'$HERE/expo_kit.sh' menu.csv -o expo --name تجربة --wa 97300000000 && test -s expo/visit_story.png"
 t greeting_video bash -c "node '$HERE/greeting_video.mjs' '$HERE/cards_templates/teacher_thanks_video.html' --one 'name=أ. فاطمة' 'from=مريم' -o greet && ls greet/*.mp4 >/dev/null"
+t sfx_kit        bash -c "python3 '$HERE/sfx_kit.py' install && python3 '$HERE/sfx_kit.py' add a.mp4 -o kit.mp4 --at 0.3=بوب --at 1=ووش && test -s kit.mp4"
 t slideshow      bash -c "python3 '$HERE/slideshow.py' img0.jpg img1.jpg -o ss.mp4 --per 1.5 --title تجربة && test -s ss.mp4"
 
 echo "النتيجة: $PASS نجحت، $FAIL خربت."
