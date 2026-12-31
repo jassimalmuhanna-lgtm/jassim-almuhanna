@@ -1,0 +1,112 @@
+<!doctype html><html lang=ar><meta charset=utf8><style>
+@font-face{font-family:B;src:url(B.ttf);font-weight:400 800}
+*{box-sizing:border-box;margin:0}html{overflow:hidden}#S{overflow:hidden;direction:rtl;width:1080px;height:1920px}body{width:1080px;height:1920px;background:#0A1633;overflow:hidden;font-family:B;color:#fff;position:relative}
+.a{position:absolute}.full{position:absolute;inset:0}
+.cam{position:absolute;inset:0;overflow:visible}.cam img{position:absolute;left:0;top:0;width:1080px;height:1920px}.cam img.fl{top:-1919px;transform:scaleY(-1)}
+.hl{position:absolute;left:0;right:0;text-align:center;font-weight:800;line-height:1.12;text-shadow:0 8px 34px #000a,0 2px 0 #0008}
+.or{color:#FF8A2E}
+.bar{position:absolute;left:60px;right:60px;top:1470px;height:112px;border-radius:56px;background:#0A1633ee;border:4px solid #FF7A1A;display:flex;align-items:center;justify-content:center;gap:26px;font-size:46px;font-weight:700;white-space:nowrap;box-shadow:0 14px 40px #0009}
+.btn{background:#FF7A1A;color:#0A1633;border-radius:40px;padding:4px 34px;font-weight:800}
+.cap{position:absolute;left:0;right:0;top:1310px;display:flex;flex-direction:column;align-items:center;gap:0}
+.nm{font-size:36px;font-weight:800;border-radius:30px;padding:0 26px;margin-bottom:-14px;z-index:2}
+.tx{background:#0A1633e6;border-radius:28px;padding:20px 34px 14px;font-size:58px;font-weight:700;max-width:940px;text-align:center}
+.tx span{display:inline-block;margin:0 8px}
+.ph{position:absolute;left:210px;top:430px;width:660px;height:1330px;border-radius:92px;background:linear-gradient(135deg,#5b6377,#12151d 22%,#0a0c12 75%,#596074);padding:18px;box-shadow:0 60px 120px #000c,0 0 140px #ff7a1a55}
+.sc{position:relative;width:100%;height:100%;border-radius:76px;overflow:hidden;background:#fff;color:#111b21}
+.isl{position:absolute;top:20px;left:50%;width:170px;height:46px;margin-left:-85px;border-radius:30px;background:#000;z-index:50}
+.pg{position:absolute;inset:0;background:#fff}
+.hd{height:170px;padding:82px 30px 0;display:flex;align-items:center;gap:18px;font-size:42px;font-weight:700}
+.av{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:44px;flex:none}
+.row{display:flex;align-items:center;gap:22px;padding:18px 28px;height:128px;border-bottom:2px solid #eef0f2;font-size:38px;font-weight:700}
+.row small{display:block;font-size:28px;font-weight:400;color:#667781;line-height:1.2}
+.bb{position:absolute;border-radius:26px;padding:14px 26px 8px;font-size:38px;font-weight:500;box-shadow:0 2px 3px #0002;color:#111b21}
+.me{background:#d9fdd3;right:28px}.he{background:#fff;left:28px}
+.tap{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;background:#ff7a1a66;border:6px solid #FF7A1A;z-index:60}
+.kard{position:absolute;width:300px;background:#efeae2;border-radius:28px;padding:16px;box-shadow:0 16px 40px #000a;color:#111b21;font-size:28px}
+.kard div{border-radius:14px;padding:6px 14px;margin:8px 0;background:#fff}.kard div:nth-child(2){background:#d9fdd3}
+.lab{position:absolute;left:0;right:0;top:215px;text-align:center;font-size:104px;font-weight:800;text-shadow:0 8px 30px #000b;white-space:nowrap}
+.dots{position:absolute;left:0;right:0;top:372px;display:flex;justify-content:center;gap:16px}.dots i{height:16px;border-radius:9px;background:#ffffff44}
+.ck{position:absolute;left:130px;width:820px;height:150px;border-radius:40px;background:#13244d;border:4px solid #ffffff22;display:flex;align-items:center;gap:30px;padding:0 40px;font-size:62px;font-weight:800}
+.ck b{width:84px;height:84px;border-radius:50%;background:#FF7A1A;display:grid;place-items:center;margin-right:auto}
+.one{display:inline-grid;place-items:center;border-radius:50%;border:.09em dashed currentColor;width:1.25em;height:1.25em;line-height:1;font-size:.8em;vertical-align:middle;padding-top:.12em}
+.pan{position:absolute;left:0;width:1080px;height:962px;background:#0A1633}
+</style><body>
+<div id=S class=full></div>
+<script>
+const $=(id)=>document.getElementById(id),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),
+p=(t,s,d)=>cl((t-s)/d),eo=x=>1-(1-x)**3,ei=x=>x*x*x,io=x=>x<.5?4*x**3:1-(-2*x+2)**3/2,
+bk=x=>x<=0?0:x>=1?1:1+2.2*(x-1)**3+1.2*(x-1)**2,L=(a,b,x)=>a+(b-a)*x;
+const LOCK=(sz,col,open=0)=>`<svg width=${sz} height=${sz*1.15} viewBox="0 0 100 115" style="vertical-align:middle;overflow:visible"><path d="M26 54V34a24 24 0 0 1 48 0V54" fill=none stroke="${col=='o'?'#ffd2a8':col}" stroke-width=12 transform="translate(0 ${-16*open}) rotate(${-14*open} 74 54)"/><rect x=10 y=50 width=80 height=62 rx=17 fill="${col=='o'?'#FF7A1A':col}"/><circle cx=50 cy=76 r=8 fill="#0A1633"/><rect x=46 y=78 width=8 height=18 rx=4 fill="#0A1633"/></svg>`;
+const cam=(n,i,sty)=>`<div class=cam style="${sty}"><img class=fl src="f/${n}_${String(i).padStart(3,'0')}.jpg"><img src="f/${n}_${String(i).padStart(3,'0')}.jpg"></div>`;
+const cap=(who,txt,ts,te,t,end)=>{if(t<ts||t>end)return'';const w=txt.split(' '),d=(te-ts)/w.length;
+ return `<div class=cap><div class=nm style="background:${who=='m'?'#FF7A1A;color:#0A1633':'#fff;color:#0A1633'}">${who=='m'?'مستر جي':'مس جي'}</div><div class=tx>${w.map((x,i)=>{const q=p(t,ts+i*d,.12),on=t>=ts+i*d&&t<ts+(i+1)*d;return `<span style="opacity:${q};color:${on?'#FF8A2E':'#fff'}">${x}</span>`}).join('')}</div></div>`};
+const pop=(t,s,d=.28)=>`opacity:${p(t,s,.08)};transform:scale(${Math.max(.01,bk(p(t,s,d)))})`;
+const tap=(x,y,t,s)=>{const u=t-s;if(u<-.28||u>.3)return'';return `<div class=tap style="left:${x}px;top:${y}px;opacity:${u<0?p(u,-.28,.12):1-p(u,.05,.25)};transform:translate(${u<0?L(-60,0,eo(p(u,-.28,.25))):0}px,${u<0?L(120,0,eo(p(u,-.28,.25))):0}px) scale(${u<0?1.1:L(.7,1.9,eo(p(u,0,.3)))})"></div>`};
+const bar=(t,s,y=1470)=>`<div class=bar style="top:${y}px;${pop(t,s,.35)}"><span>لحظة محرجة… وحركتها، كل يوم</span><span class=btn>تابعنا</span></div>`;
+const room=(t)=>`<img class=full src=room.jpg style="width:1080px;height:1920px;transform:scale(${1.1+.03*Math.sin(t)})">`;
+const bubs=(k)=>`<div class="bb me" style="top:${k}px">لا تقول لأحد، أمانة 🙈</div><div class="bb he" style="top:${k+105}px">سرّك في بير 🤐</div><div class="bb me" style="top:${k+210}px">فشّلت روحي اليوم 😭</div>`;
+const chathd=(n='محمد')=>`<div class=hd style="background:#f7f5f3;border-bottom:2px solid #e4e0dc"><span style="color:#1DAA61;font-size:50px">›</span><div class=av style="background:#ffd9b8;width:70px;height:70px">🧔🏻</div>${n}</div>`;
+const phone=(inner,tr,extra='')=>`<div class=full style="perspective:2200px"><div class=ph style="${tr}"><div class=sc><div class=isl></div>${inner}</div></div></div>${extra}`;
+const card=()=>`<div style="text-align:center;font-size:22px;background:none;color:#667781;padding:0">↪ مُعاد توجيهها</div><div>أمانة 🙈</div><div>فشّلت روحي 😭</div>`;
+
+function s1(t){let h='';
+ if(t<1.3||t>=1.95){const z=t<1.3?L(1.0,1.07,t/1.3):L(1.26,1.12,eo(p(t,1.95,.25)))+.05*p(t,2.1,1.3),sh=t>1.95?Math.sin(t*70)*7*(1-p(t,1.95,.4)):0;
+  const sx=t>=.6&&t<1.3?Math.sin(t*90)*2.5:0;
+  h+=cam('s',Math.floor(t*30+.001),`transform-origin:${t<1.3?'40% 80%':'30% 70%'};transform:translate(${sh+sx}px,40px) scale(${z})`);
+  if(t>=.6&&t<1.3)for(let i=0;i<3;i++){const u=((t-.6)*2.4+i/3)%1;h+=`<div class=a style="left:${190-u*170}px;top:${1735-u*85}px;width:${120+u*340}px;height:${60+u*170}px;border:7px solid #FF9A45;border-radius:50%;opacity:${1-u}"></div>`}
+ }else{const u=t-1.3;h+=room(t);
+  for(let i=0;i<6;i++){const q=eo(p(u,.15+i*.05,.3)),s=i%2?1:-1;h+=`<div class=kard style="left:${390+s*q*(290+20*(i%3))}px;top:${640+(i-(i%2))*170}px;opacity:${q};transform:rotate(${s*q*(6+i*2)}deg) scale(${.6+.4*q})">${card()}</div>`}
+  h+=phone(`<div class=pg style="background:#efeae2">${chathd('محادثة خاصة 🔒')}${bubs(300)}<div class=a style="left:40px;right:40px;top:690px;background:#ff3b30;color:#fff;border-radius:30px;font-size:46px;font-weight:800;text-align:center;padding:18px 0 10px;${pop(u,.18,.2)}">انتشرت عند الكل</div></div>`,`transform:translateY(60px) rotate(${L(-10,-3,eo(p(u,0,.25)))}deg) scale(${L(.5,.92,bk(p(u,0,.25)))})`)}
+ if(t>=1.95)for(let i=0;i<5;i++){const q=p(t,1.95+i*.03,.38);if(q<1){const a=-.1+i*.62,r=eo(q)*1300;h+=`<div class=kard style="left:${780+Math.cos(a)*r}px;top:${1200+Math.sin(a)*r}px;transform:rotate(${a*60+q*90}deg) scale(${.35+.5*q});opacity:${1-q*.4}">${card()}</div>`}}
+ h+=`<div class=hl style="top:205px;font-size:122px"><div style="${pop(t,.1)}">محادثتك الخاصة</div><div class=or style="${pop(t,.42)}">صارت عند الكل!</div></div>`;
+ h+=cap('m','محادثتي انتشرت!',1.98,3.35,t,3.4);
+ return h+bar(t,.75,1560)}
+function face(n,i,z,ox,oy,ty,x=0,bl=0){return cam(n,i,`transform-origin:${ox}% ${oy}%;transform:translate(${x}px,${ty}px) scale(${z});filter:${bl>.4?`blur(${bl}px)`:'none'}`)}
+function sA(t){const u=t-3.4,k=Math.floor((u+.1)*30+.001),x=L(900,0,eo(p(u,0,.22))),punch=.1*eo(p(u,1.2,.15)),z=L(1.1,1.04,eo(p(u,0,.4)))+punch;
+ const q=ei(p(u,1.68,.22));
+ return face('a',k,z*L(1,3.4,q),49,71,L(70,-150*q+70,1),x,18*(1-p(u,0,.2))+q*8)+`<div class=hl style="top:175px;font-size:112px;opacity:${1-p(u,1.66,.1)};"><div style="${pop(u,.15)}">قفل المحادثة</div></div>`+`<div class=a style="left:445px;top:330px;opacity:0"></div>`+cap('s','اقفل المحادثة برمز',3.62,5.05,t,5.15)}
+const chats=[['🧔🏻','#ffd9b8','محمد','هلا، وينك؟'],['👨‍👩‍👧','#cfe8ff','العايلة','الغدا جاهز'],['⚽','#d9f5d0','الربع','متى اللعب؟'],['☕','#f1dcc7','الدوام','تم'],['📚','#e8dcff','الدراسة','وصل الملف'],['🛒','#ffe9a8','البقالة','تم التوصيل'],['🚗','#dfe6ee','الكراج','السيارة جاهزة'],['🎮','#ffd6e4','القيم','الليلة؟']];
+const list=(hide)=>`<div class=pg><div class=hd style="font-size:54px;font-weight:800">المحادثات</div>${hide}${chats.map(c=>`<div class=row><div class=av style="background:${c[1]}">${c[0]}</div><div>${c[2]}<small>${c[3]}</small></div></div>`).join('')}</div>`;
+const chat=()=>`<div class=pg style="background:#efeae2">${chathd()}${bubs(230)}<div class=a style="left:24px;right:24px;bottom:50px;height:84px;border-radius:42px;background:#fff;color:#8696a0;font-size:36px;padding:14px 36px">مراسلة</div></div>`;
+const info=(on)=>`<div class=pg style="background:#f3f2f0"><div style="padding-top:120px;text-align:center;font-size:56px;font-weight:800"><div class=av style="background:#ffd9b8;width:190px;height:190px;font-size:110px;margin:0 auto 14px">🧔🏻</div>محمد</div>
+ ${[['🔔','الإشعارات'],['🖼️','الوسائط والروابط']].map(r=>`<div class=row style="background:#fff;margin:14px 22px 0;border-radius:26px;height:108px">${r[0]} ${r[1]}</div>`).join('')}
+ <div class=row style="background:${on?'#e2f8e8':'#fff'};margin:14px 22px 0;border-radius:26px;height:136px;border:5px solid #FF7A1A;font-size:46px">${LOCK(46,'#1DAA61')} قفل المحادثة<div style="margin-right:auto;width:104px;height:60px;border-radius:30px;background:${on?'#1DAA61':'#c9ced3'};position:relative"><div class=a style="top:6px;${on?'left':'right'}:6px;width:48px;height:48px;border-radius:50%;background:#fff"></div></div></div>
+ ${[['⭐','الرسائل المميزة'],['🎨','شكل المحادثة']].map(r=>`<div class=row style="background:#fff;margin:14px 22px 0;border-radius:26px;height:108px">${r[0]} ${r[1]}</div>`).join('')}</div>`;
+const FP=(q,ok)=>{let s='';for(let i=0;i<6;i++){const r=16+i*13;s+=`<path d="M${100-r} ${112+i*5}V100a${r} ${r} 0 0 1 ${2*r} 0V${118-i*2}" fill=none stroke="${ok?'#1DAA61':'#FF7A1A'}" stroke-width=7 stroke-linecap=round pathLength=1 stroke-dasharray=1 stroke-dashoffset=${1-cl(q*1.6-i*.1)} opacity=${q*1.6-i*.1>0.01?1:0} />`}return `<svg width=330 height=330 viewBox="0 0 200 190">${[0,1,2,3,4,5].map(i=>{const r=16+i*13;return `<path d="M${100-r} ${112+i*5}V100a${r} ${r} 0 0 1 ${2*r} 0V${118-i*2}" fill=none stroke="#dfe3e6" stroke-width=7 stroke-linecap=round />`}).join('')}${s}</svg>`};
+const bio=(u)=>{const ok=u>=3.95;return `<div class=pg style="background:${ok?'#e9fbef':'#fff'};text-align:center;padding-top:250px"><div style="font-size:54px;font-weight:800">${ok?'المحادثة مقفلة':'حط بصمتك'}</div><div style="margin-top:80px;transform:scale(${ok?1+.12*Math.sin(Math.PI*p(u,3.95,.25)):1})">${ok?LOCK(270,'#1DAA61',1-bk(p(u,3.95,.2))):FP(p(u,3.3,.6),ok)}</div>${ok?'<div style="margin-top:50px;font-size:44px;color:#54656f">ما تنفتح إلا ببصمتك</div>':`<div style="margin-top:50px;font-size:44px;color:#54656f">أو رمزك السري</div>`}</div>`};
+function P1(t){const u=t-5.3,T=[1.0,1.95,3.1],scr=[list(''),chat(),info(u>=2.8),bio(u)];let inn='';
+ scr.forEach((s,i)=>{const inp=i?io(p(u,T[i-1],.22)):1,out=i<3?io(p(u,T[i],.22)):0;if(inp<=0||out>=1)return;inn+=`<div class=full style="z-index:${i};transform:translateX(${-(1-inp)*100+out*30}%)">${s}</div>`});
+ inn+=tap(312,250,u,.78)+tap(330,125,u,1.7)+tap(150,755,u,2.8);
+ const e=eo(p(u,0,.3)),o=ei(p(u,4.55,.25)),i=u<1?0:u<1.95?1:u<3.1?2:3,st=[.1,1.0,1.95,3.1][i],lab=['المحادثة','اسم الشخص','قفل المحادثة','بصمة'][i];
+ const foc=[[0,0,1],[0,0,1],[0,0,1],[0,0,1]][i];const zz=1+.07*eo(p(u,st+.15,.5));
+ return room(t)+(o>0?`<div class=full style="opacity:${cl(o*5)}">${face('a',60,1.04,49,45,70)}</div>`:'')+phone(inn,`transform-origin:50% ${[25,18,58,45][i]}%;transform:translateY(${o*1700}px) rotateY(${L([14,-9,9,-6][i],[4,-3,3,0][i],eo(p(u,st,.6)))}deg) rotateX(4deg) rotate(${o*14}deg) scale(${L(.35,zz,e)});opacity:${p(u,0,.08)}`)
+ +`<div style="opacity:${1-o*2}"><div class=lab style="${pop(u,st)}"><span class=or>${'١٢٣٤'[i]}</span> ${lab}</div><div class=dots>${[0,1,2,3].map(j=>`<i style="width:${j==i?90:44}px;background:${j<=i?'#FF7A1A':'#ffffff55'}"></i>`).join('')}</div></div>`}
+function sB(t){const u=t-10.1,k=Math.min(132,Math.floor((u+2)*30+.001)),z=1.04+.03*p(u,0,1)+.12*eo(p(u,.95,.15));
+ return face('a',k,z,49,45,70)+`<div class=hl style="top:190px;font-size:112px"><div style="${pop(u,.2)}">عرض <span class=or>مرة واحدة</span></div></div>`+cap('s','وفعّل عرض مرة واحدة للصور',10.18,12.0,t,12.2)}
+function P2(t){const u=t-12.2,on=u>=.62,sent=u>=1.15,open=u>=1.6,gone=p(u,2.05,.45);let inn;
+ if(!sent)inn=`<div class=pg style="background:#0b0f14"><img src=photo.jpg style="position:absolute;top:150px;width:100%;height:860px;object-fit:cover;object-position:50% 60%"><div class=a style="left:24px;right:24px;bottom:70px;display:flex;align-items:center;gap:18px"><div style="flex:1;height:100px;border-radius:50px;background:#1f2c34;color:#aebac1;font-size:36px;padding:22px 34px;position:relative">أضف تعليق<div class=a style="left:14px;top:10px;width:80px;height:80px;border-radius:50%;background:${on?'#1DAA61':'#33444e'};color:#fff;display:grid;place-items:center;font-size:44px;font-weight:800;transform:scale(${on?1+.3*Math.sin(Math.PI*p(u,.62,.25)):1})"><span class=one style="font-size:42px">1</span></div></div><div style="width:100px;height:100px;border-radius:50%;background:#1DAA61;display:grid;place-items:center;font-size:52px;color:#fff">➤</div></div></div>`+tap(196,1175,u,.62)+tap(76,1175,u,1.12).replace('#','#');
+ else{const b=(txt,c)=>`<div class="bb me" style="top:560px;font-size:46px;font-weight:700;padding:22px 34px 16px;color:${c};transform-origin:right top;transform:scale(${bk(p(u,1.15,.22))})"><span class=one style="font-size:42px;margin-left:16px">1</span> ${txt}</div>`;
+  inn=`<div class=pg style="background:#efeae2">${chathd()}${bubs(230)}${b(gone>=1?'انفتحت':'صورة',gone>=1?'#8696a0':'#1DAA61')}</div>`;
+  if(open&&gone<1){const N=[10,20];let g='';const cw=624/N[0],ch=1294/N[1],q=eo(p(u,1.6,.2));for(let y=0;y<N[1];y++)for(let x=0;x<N[0];x++){const r=((x*73+y*151+x*y*31)%97)/97,d=cl(gone*1.9-r*.5-(1-y/N[1])*.4);g+=`<div class=a style="direction:ltr;left:${x*cw}px;top:${y*ch}px;width:${cw+1}px;height:${ch+1}px;background:url(photo.jpg) ${-x*cw-60}px ${-y*ch}px/740px 1294px;opacity:${1-d};transform:translate(${d*(r-.3)*260}px,${-d*(120+r*200)}px) scale(${1-d*.8}) rotate(${d*r*90}deg)"></div>`}
+   inn+=`<div class=full style="z-index:20;transform:scale(${q});transform-origin:80% 46%">${g}</div>`}}
+ const e=eo(p(u,0,.35)),lb=u<1.6?'<span class=or>①</span> مرة وحدة بس':gone<.3?'شافها…':'واختفت! 💨',ls=u<1.6?.08:gone<.3?1.6:2.19;
+ return room(t)+phone(inn,`transform:translateY(${L(1500,0,e)}px) rotateY(${L(-75,u<1.6?-4:4,e)}deg) rotateX(4deg) scale(${1+.06*eo(p(u,.4,.5))})`)+`<div class=lab style="${pop(u,ls)}">${lb}</div>`}
+function sM(t){const u=t-15.2,k=Math.min(80,Math.floor(u*30+.001)),r=io(p(u,-.0,.32))*1300;
+ return (r<1300?P2(15.19):'')+`<div class=full style="clip-path:circle(${r}px at 540px 800px)">${face('m',k,1.12-.06*eo(p(u,0,.5))+.05*p(u,.5,2.2),48,60,80)}</div>`+`<div class=hl style="top:180px;font-size:136px"><div style="${pop(u,1.35)}"><span class=or>بأمان</span> ${LOCK(100,'o',1-bk(p(u,1.55,.2)))}</div></div>`+cap('m','الحين محادثتي بأمان',15.5,17.15,t,17.6)}
+function sR(t){const u=t-17.9,c=io(p(u,0,.25)),sh=u>1.55?Math.sin((u-1.55)*60)*16*(1-p(u,1.55,.4)):0;
+ let h=c<1?face('m',80,1.11,48,60,80):'';h+=`<div class=pan style="top:${-962*(1-c)}px;background:linear-gradient(#0A1633,#12234f)"></div><div class=pan style="top:${960+962*(1-c)}px;background:linear-gradient(#12234f,#0A1633)"></div>`;
+ h+=`<div class=full style="opacity:${p(u,.2,.1)};background:radial-gradient(circle at 50% 36%,#ff7a1a88,#ff7a1a00 46%)"></div>`;
+ h+=`<div class=a style="left:0;right:0;top:360px;text-align:center;transform:translateX(${sh}px) scale(${bk(p(u,.18,.25))})">${LOCK(400,'o',1-bk(p(u,.42,.16)))}</div>`;
+ h+=`<div class=ck style="top:940px;transform:translateX(${L(1100,0,eo(p(u,.65,.3)))}px)">قفل المحادثة<b style="${pop(u,.9)}">✓</b></div><div class=ck style="top:1130px;transform:translateX(${L(-1100,0,eo(p(u,1.05,.3)))}px)">عرض مرة واحدة<b style="${pop(u,1.3)}">✓</b></div>`;
+ return h+tap(560,650,u,1.55)}
+function sE(t){const u=t-20.3,k=Math.min(155,Math.floor(u*30+.001)),o=io(p(u,0,.28));
+ let h=face('e',k,1.0+.05*p(u,0,4.7)+.07*eo(p(u,.62,.15)),46,62,150);
+ h+=`<div class=hl style="top:175px;font-size:214px;letter-spacing:-2px"><span style="display:inline-block;${pop(u,.3)}">صارت</span> <span class=or style="display:inline-block;${pop(u,.62)}"><span style="display:inline-block;transform:rotate(${Math.sin(u*5)*3}deg)">لك؟</span></span></div>`;
+ [['🙈',80,760,1.7],['😳',860,700,1.95],['😭',890,1130,2.2]].forEach(b=>{h+=`<div class=a style="left:${b[1]}px;top:${b[2]+Math.sin(u*3+b[1])*14}px;font-size:120px;${pop(u,b[3])}">${b[0]}</div>`});
+ h+=bar(u,2.9,1470)+tap(205,1526,u,3.75);
+ h+=`<div class=hl style="top:1605px;font-size:46px;opacity:${p(u,3.2,.25)}" dir=ltr>@jlab.bh</div>`;
+ if(o<1)h+=`<div class=pan style="top:${-962*o}px;background:linear-gradient(#0A1633,#12234f)"></div><div class=pan style="top:${960+962*o}px;background:linear-gradient(#12234f,#0A1633)"></div>`;return h}
+window.render=async t=>{t+=1e-6;const f=t<3.4?s1:t<5.3?sA:t<10.1?P1:t<12.2?sB:t<15.2?P2:t<17.9?sM:t<20.3?sR:sE;$('S').innerHTML=f(t);
+ await Promise.all([...document.images].map(i=>i.decode().catch(e=>console.log('img',i.src))))};
+window.ready=document.fonts.load('800 50px B').then(()=>{const i=new Image;i.src='photo.jpg';return i.decode()});
+</script>
