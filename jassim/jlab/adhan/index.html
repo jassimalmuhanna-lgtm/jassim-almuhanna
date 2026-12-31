@@ -1,0 +1,46 @@
+<!doctype html><html dir="ltr"><meta charset="utf-8"><style>
+@font-face{font-family:Am;src:url(amiri-arabic-400-normal.woff2)}@font-face{font-family:Am;font-weight:700;src:url(amiri-arabic-700-normal.woff2)}@font-face{font-family:Rq;src:url(aref-ruqaa-arabic-700-normal.woff2)}
+*{margin:0}body{background:#000;width:1080px;height:1920px;overflow:hidden}</style><canvas id="c" width="1080" height="1920"></canvas><script>
+const T=231.9,W=1080,H=1920,G='#e3c27a',X=c.getContext('2d');
+// صور: [من, إلى, ملف, مركز x, مركز y, تكبير, framed]
+const S=[[0,7.8,'kaaba1',.52,.5,1.1],[7.8,14,'kaaba3',.5,.5,1],
+[21.8,30,'nabi2',.62,1,1.4],[30,37.5,'nabi1',.52,.68,1.45],
+[43.6,46.8,'baqi3',.5,.5,1],[46.8,52.9,'baqi2',0,0,1,[.0,.47,.8,.5]],
+[58,63.5,'ali1',.4,.5,1],[63.5,69,'ali3',.5,.5,1],[69,74,'ali2',.5,.5,1],
+[89,96.8,'kar2',0,0,1,[.05,.05,.9,.44]],[96.8,102.8,'abbas',.5,.5,1],[102.8,108.9,'kar3',.5,.5,1],
+[121,127.5,'kad1',.5,.5,1],[127.5,133.2,'kad2',.5,.5,1],[133.2,139,'kad3',.45,.5,1.05],
+[146.5,153,'sam5',0,0,1,[.12,.1,.8,.86]],[153,160.3,'sam5',.5,.45,1.15],
+[177,188.3,'kaaba2',.5,.6,1.05],
+[221.9,223.4,'kaaba3',.5,.5,1.1],[223.4,224.9,'nabi2',.62,1,1.4],[224.9,226.4,'baqi3',.4,.5,1],[226.4,227.9,'ali2',.5,.5,1.1],[227.9,229.3,'kar3',.5,.5,1.1],[229.3,230.5,'kad1',.5,.5,1.1],[230.5,T+2,'sam5',.5,.45,1.3]];
+const M=[[14,21.8],[37.5,43.6],[52.9,58],[74,89],[108.9,121],[139,146.5],[160.3,177],[188.3,221.9]];
+const L=[[0.8,13.6,'مكة المكرمة','الكعبة المشرفة'],[22.6,37,'المدينة المنورة','مسجد الرسول ﷺ'],[44.2,52.5,'جنّة البقيع','أئمة البقيع الأربعة عليهم السلام'],[58.8,73.6,'النجف الأشرف','الإمام علي عليه السلام'],[89.8,96.6,'كربلاء المقدسة','الإمام الحسين عليه السلام'],[97.2,102.6,'كربلاء المقدسة','أبو الفضل العباس عليه السلام'],[103.2,108.5,'كربلاء المقدسة','الإمام الحسين عليه السلام'],[121.8,138.6,'الكاظمية المقدسة','الإمامان الكاظم والجواد عليهما السلام'],[147.3,159.9,'سامراء المقدسة','الإمامان الهادي والعسكري عليهما السلام'],[177.8,187.9,'مكة المكرمة','الكعبة المشرفة']];
+const N=['الإمام الحسن المجتبى','الإمام زين العابدين','الإمام محمد الباقر','الإمام جعفر الصادق'];
+const C=[[.5,7.5,'أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللهُ'],[8,20.8,'أَشْهَدُ أَنْ لَا إِلٰهَ إِلَّا اللهُ'],[22,33.5,'أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللهِ'],[34,53.2,'أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللهِ'],[54.8,68.4,'أَشْهَدُ أَنَّ مَوْلَانَا عَلِيًّا وَلِيُّ اللهِ'],[69.1,88.6,'أَشْهَدُ أَنَّ مَوْلَانَا عَلِيًّا حُجَّةُ اللهِ'],[89.3,96.3,'حَيَّ عَلَى الصَّلَاةِ'],[97,108.8,'حَيَّ عَلَى الصَّلَاةِ'],[110.4,121.3,'حَيَّ عَلَى الْفَلَاحِ'],[122,129.4,'حَيَّ عَلَى الْفَلَاحِ'],[131.9,145.7,'حَيَّ عَلَى خَيْرِ الْعَمَلِ'],[146.9,159.6,'حَيَّ عَلَى خَيْرِ الْعَمَلِ'],[160.6,176.5,'اللهُ أَكْبَرُ  اللهُ أَكْبَرُ'],[177.1,187.6,'لَا إِلٰهَ إِلَّا اللهُ'],[188.8,201.6,'لَا إِلٰهَ إِلَّا اللهُ'],[203,211.4,'حَقًّا أَبَدًا دَائِمًا','لَا إِلٰهَ إِلَّا اللهُ'],[212.2,221.2,'رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ','وَالْمُؤْمِنَاتِ يَوْمَ يَقُومُ الْحِسَابُ'],[221.5,231.7,'وَصَلِّ يَا رَبِّ عَلَى مُحَمَّدٍ','وَآلِهِ الطَّيِّبِينَ الطَّاهِرِينَ']];
+const I={},B={};let nm,pat;const F=1.3;
+const cl=x=>Math.max(0,Math.min(1,x)),e=x=>{x=cl(x);return x*x*(3-2*x)},vis=(t,a,b,f)=>e((t-a)/f)*e((b-t)/f);
+const load=u=>new Promise((r,j)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>j(u);i.src=u});
+function star(x,y,r,g=X){g.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,q=k%2?r*.76:r;g.lineTo(x+q*Math.cos(a),y+q*Math.sin(a))}g.closePath()}
+function mk(w,h){const k=document.createElement('canvas');k.width=w;k.height=h;return k}
+window.init=async()=>{nm=await(await fetch('names.json')).json();for(const n of new Set([...S.map(s=>s[2]),'logo']))I[n]=await load(n+(n=='logo'?'.png':'.jpg'));
+ await Promise.all(['400 40px Am','700 40px Am','40px Rq'].map(f=>document.fonts.load(f,'الله')));
+ for(const s of S)if(s[6]&&!B[s[2]]){const k=mk(W,H),g=k.getContext('2d'),i=I[s[2]],z=H/i.height*1.2;g.filter='blur(38px) brightness(.4)';g.drawImage(i,(W-i.width*z)/2,(H-i.height*z)/2,i.width*z,i.height*z);B[s[2]]=k}
+ pat=mk(W,H);const g=pat.getContext('2d'),r=g.createRadialGradient(540,800,100,540,900,1250);r.addColorStop(0,'#14444a');r.addColorStop(1,'#04161b');g.fillStyle=r;g.fillRect(0,0,W,H);g.strokeStyle='rgba(227,194,122,.13)';g.lineWidth=2;for(let y=0;y<=H+135;y+=135)for(let x=0;x<=W+135;x+=135){star(x,y,66,g);g.stroke();star(x+67.5,y+67.5,28,g);g.stroke()}};
+function photo(s,t,a){const i=I[s[2]],p=(t-s[0]+1)/(Math.min(s[1],T)-s[0]+2),z0=1+.09*p;X.globalAlpha=a;
+ if(s[6]){X.drawImage(B[s[2]],0,0);const[fx,fy,fw,fh]=s[6],w=1000,h=w*(fh*i.height)/(fw*i.width),y=s[2]=='baqi2'?470:560;X.save();X.beginPath();X.roundRect(40,y,w,h,26);X.clip();const zw=w*z0,zh=h*z0;X.drawImage(i,fx*i.width,fy*i.height,fw*i.width,fh*i.height,540-zw/2,y+h/2-zh/2,zw,zh);X.restore();X.strokeStyle=G;X.lineWidth=5;X.beginPath();X.roundRect(40,y,w,h,26);X.stroke();X.lineWidth=1.5;X.beginPath();X.roundRect(26,y-14,w+28,h+28,36);X.stroke()}
+ else{const z=Math.max(W/i.width,H/i.height)*s[5]*z0,w=i.width*z,h=i.height*z;X.drawImage(i,-(w-W)*s[3],-(h-H)*s[4],w,h);let g=X.createLinearGradient(0,0,0,620);g.addColorStop(0,'rgba(3,14,18,.86)');g.addColorStop(.55,'rgba(3,14,18,.55)');g.addColorStop(1,'rgba(3,14,18,0)');X.fillStyle=g;X.fillRect(0,0,W,620);g=X.createLinearGradient(0,1130,0,H);g.addColorStop(0,'rgba(3,14,18,0)');g.addColorStop(.4,'rgba(3,14,18,.72)');g.addColorStop(1,'rgba(3,14,18,.94)');X.fillStyle=g;X.fillRect(0,1130,W,800)}
+ X.globalAlpha=1}
+function arch(x,y,w,h,o){X.beginPath();x-=o;y-=o;w+=2*o;h+=2*o;const s=330;X.moveTo(x,y+h);X.lineTo(x,y+s);X.bezierCurveTo(x,y+130,x+w*.3,y+70,x+w/2,y);X.bezierCurveTo(x+w*.7,y+70,x+w,y+130,x+w,y+s);X.lineTo(x+w,y+h);X.closePath()}
+function muez(i,a){X.globalAlpha=a;X.drawImage(pat,0,0);const x=90,y=150,w=900,h=1230;X.save();arch(x,y,w,h,0);X.clip();const z=1+.2*(1-e((T0-18.6)/1.6));X.drawImage(i,x-(z-1)*200,y,900*z,1280*z);let g=X.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'rgba(4,22,27,.35)');g.addColorStop(.25,'rgba(4,22,27,0)');g.addColorStop(.8,'rgba(4,22,27,0)');g.addColorStop(1,'rgba(4,22,27,.55)');X.fillStyle=g;X.fillRect(x,y,w,h);X.restore();X.strokeStyle=G;X.lineWidth=6;arch(x,y,w,h,3);X.stroke();X.lineWidth=2;arch(x,y,w,h,20);X.stroke();X.fillStyle=G;star(540,y-40,24);X.fill();X.globalAlpha=1}
+function txt(s,x,y,f,col,al='center'){X.font=f;X.fillStyle=col;X.textAlign=al;X.direction='rtl';X.shadowColor='rgba(0,0,0,.75)';X.shadowBlur=18;X.fillText(s,x,y);X.shadowBlur=0}
+let last,lastN=-1;
+let T0=0;window.seek=async t=>{T0=t;X.globalAlpha=1;X.fillStyle='#000';X.fillRect(0,0,W,H);
+ const A=[...S.map(s=>({a:s[0],b:s[1],s})),...M.map(m=>({a:m[0],b:m[1],m}))].sort((p,q)=>p.a-q.a);
+ let nameA=0;for(const o of A){const f=o.a>221?.7:F;if(t<o.a-f/2||t>o.b+F/2)continue;const al=o.a==0?1:e((t-o.a+f/2)/f);
+  if(o.s)photo(o.s,t,al);else{const n=Math.round(t*30);if(n!=lastN){last=await load('m/'+String(n).padStart(5,'0')+'.jpg');lastN=n}muez(last,al);nameA=Math.min(al,e((o.b+F/2-t)/F))}}
+ for(const l of L){const a=vis(t,l[0],l[1],.8);if(!a)continue;X.globalAlpha=a;const y=250;txt(l[2],540,y,'82px Rq',G);txt(l[3],540,y+86,'700 46px Am','#fff');X.strokeStyle=G;X.lineWidth=2;for(const d of[-1,1]){X.beginPath();X.moveTo(540+d*40,y+132);X.lineTo(540+d*300,y+132);X.stroke()}X.fillStyle=G;star(540,y+132,14);X.fill()}
+ X.globalAlpha=1;N.forEach((n,k)=>{const a=vis(t,44.6+k*.9,52.4,.8);if(!a)return;X.globalAlpha=a;const x=k%2?290:790,y=1140+(k>>1)*118+(1-a)*14;X.fillStyle='rgba(4,24,30,.82)';X.strokeStyle=G;X.lineWidth=2;X.beginPath();X.roundRect(x-232,y-62,464,96,48);X.fill();X.stroke();txt(n,x,y+2,'700 44px Am','#fff')});
+ for(const q of C){const a=vis(t,q[0],q[1],.6);if(!a)continue;X.globalAlpha=a;const ls=q.slice(2);X.font='700 76px Am';let sz=ls.length>1?58:78;for(const s of ls){X.font=`700 ${sz}px Am`;const w=X.measureText(s).width;if(w>980)sz*=980/w}ls.forEach((s,k)=>txt(s,540,ls.length>1?1488+k*96:1520,`700 ${sz}px Am`,'#fff8e6'))}
+ X.globalAlpha=nameA;if(nameA){X.strokeStyle=G;X.lineWidth=5;X.beginPath();X.moveTo(1022,1632);X.lineTo(1022,1762);X.stroke();txt(nm.name,1000,1688,'700 54px Am',G,'right');txt(nm.alias,1000,1752,'700 42px Am','#fff','right')}
+ X.globalAlpha=e(t/1);const R=76,cx=136,cy=1694,k=Math.cos(t*2*Math.PI/6);X.save();X.translate(cx,cy);X.scale(Math.max(.03,Math.abs(k)),1);X.beginPath();X.arc(0,0,R,0,7);X.clip();X.drawImage(I.logo,-R,-R,2*R,2*R);X.restore();
+ const o=1-e(t/1)*e((T-t)/1);X.globalAlpha=o;X.fillStyle='#000';X.fillRect(0,0,W,H);X.globalAlpha=1};
+</script></html>
