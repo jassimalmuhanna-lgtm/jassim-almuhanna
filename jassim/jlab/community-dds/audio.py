@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """صوت الريل: مؤثرات على كل حركة + إيقاع خفيف يهدى تحت كلام المتحدث + صوت اللوقو. python3 audio.py مجلد_الأصول out.wav"""
 import sys, wave, numpy as np
-W, OUT = sys.argv[1], sys.argv[2]; SR = 48000; END = 39.2; N = int(SR*END); rng = np.random.default_rng(5)
+W, OUT = sys.argv[1], sys.argv[2]; SR = 48000; END = 39.0; N = int(SR*END); rng = np.random.default_rng(5)
 def rd(f):
     w = wave.open(f); return np.frombuffer(w.readframes(-1), '<i2')/32768
 def band(x, lo, hi):
@@ -34,22 +34,23 @@ def honk():
     for k in (0,.15):
         s = (np.sign(np.sin(2*np.pi*440*t))+np.sign(np.sin(2*np.pi*554*t)))*np.minimum(1,(.1-t)*80); a = int(k*SR); o[a:a+len(s)] += s
     return nm(band(o,250,3500))
-T = [0,2.3,4.95,12.0,13.85,18.6,22.0,25.5,29.25,32.35,36.0]
+T = [0,2.05,4.65,11.3,12.85,17.1,20.5,24.8,28.15,31.2,35.8]
 sfx = np.zeros((N,2)); 
 def put(s, t, g, pan=0):
     a = max(0,int(t*SR)); n = min(len(s), N-a)
     if n > 0: sfx[a:a+n,0] += s[:n]*g*(1-pan); sfx[a:a+n,1] += s[:n]*g*(1+pan)
 put(boom(),0,.8); put(bell(),.12,.42); put(rise(),.45,.22); put(boom(),1.27,.5); put(honk(),1.62,.16)
 for i,t in enumerate(T[1:],1): put(whoosh(),t-.42,.36,.3*(-1)**i); put(scooter(),t-.42,.2,.35*(-1)**i); put(pop(),t+.36,.3)
-for i,a in {1:[.15,.27,.39,.55,.75,1.0],3:[.1,.22,.42,.6],5:[.12,.24,.42,.54,1.25,1.42],6:[.12,.24,.55,.72,.75,.9],8:[.12,.28,.5,.62,.95,1.1,1.25,1.4],9:[.1,.32,.62,.92,1.35],10:[.95,1.12]}.items():
+for i,a in {1:[.1,.4,.5,.72,1.15,1.45],3:[.38,.62,.7],5:[.6,1.0,1.35,2.2,2.6],6:[.35,.75,.8,1.4,1.9],8:[.35,.75,1.05,1.8,2.1,2.4],9:[.5,1.1,1.65,2.55],10:[.95,1.12]}.items():
     for k,x in enumerate(a): put(pop(),T[i]+x,.2+.03*(k%3),(k%3-1)*.25)
 for k in range(12): put(key(),T[1]+.85+k*.0625,.26)
-for t in (T[1]+1.88,T[5]+2.5,T[6]+2.6,T[9]+2.35): put(click(),t,.5); put(ding(),t+.05,.2)
-put(tone(196,.5,5),T[3]+.62,.25); put(tone(185,.7,4),T[3]+.95,.25)
-put(ding(),T[5]+1.3,.28); put(rise(.45),T[6]+1.1,.16); put(ding(),T[6]+2.0,.22)
-for k in range(22): put(key(),14.45+k*.034,.16)
-for k in range(14): put(key(),17.25+k*.04,.16)
-put(ding(),15.15,.16); put(ding(),17.8,.2)
+for t in (T[1]+1.88,T[5]+3.0,T[6]+3.8,T[9]+4.05): put(click(),t,.5); put(ding(),t+.05,.2)
+put(rise(.7),T[3]+.7,.16)
+put(ding(),T[5]+2.2,.28); put(rise(.45),T[6]+1.95,.16); put(ding(),T[6]+3.0,.22)
+for k in range(22): put(key(),13.1+k*.034,.16)
+for k in range(14): put(key(),15.9+k*.04,.16)
+put(ding(),13.85,.16); put(ding(),16.45,.2)
+
 # إيقاع ١٠٥: طبلة وتصفيق وبيس
 bed = np.zeros(N); b = 60/105
 def add(s,t,g):
@@ -62,7 +63,7 @@ def tak():
 def hat():
     t = tt(.05); return nm(band(noise(t),6000,14000)*np.exp(-t*90))
 notes=[110,110,87.31,98]; q = 0
-while q*b < 36.0:
+while q*b < 35.8:
     bar, bt = divmod(q,4); t = q*b
     if bt in (0,1.5,2.5): add(dum(),t,.5)
     if bt in (1,3,3.5): add(tak(),t,.22)
@@ -71,12 +72,18 @@ while q*b < 36.0:
     if bt in (.5,2,3): add(nm(tone(notes[int(bar)%4]*(4 if bt==2 else 6),.3,9)),t,.07)
     q += .5
 t = np.arange(N)/SR; g = np.ones(N)
-g *= np.interp(t,[0,2.0,2.3,35.4,36.05],[.55,.6,1,1,0])
+g *= np.interp(t,[0,1.8,2.1,35.2,35.8],[.55,.6,1,1,0])
 voice = np.zeros(N); duck = np.ones(N)
-for f,a in (('q1',5.35),('q2',14.2),('q3',25.85)):
-    x = rd(f'{W}/{f}.wav'); k = int(a*SR); voice[k:k+len(x)] += x; e = a+len(x)/SR
-    duck = np.minimum(duck, np.interp(t,[a-.25,a,e,e+.3],[1,.26,.26,1]))
-lg = rd(W+'/logo.wav'); k = int(36.1*SR); n = min(len(lg),N-k); voice[k:k+n] += lg[:n]*.8
+def say(x, a, lo):
+    global duck
+    k = int(a*SR); x = x.copy(); r = 480; x[:r] *= np.linspace(0,1,r); x[-r:] *= np.linspace(1,0,r)
+    voice[k:k+len(x)] += x; e = a+len(x)/SR; duck = np.minimum(duck, np.interp(t,[a-.12,a,e,e+.2],[1,lo,lo,1]))
+q = {i: rd(f'{W}/q{i}.wav') for i in (1,2,3)}
+# كلام المتحدث كامل بدون قطع، وصوت جي لاب يفتح له قبله ويكمّل بعده
+say(q[1],4.75,.26); say(q[2],12.85,.26); say(q[3],24.8,.26)
+for f,a in (('v1',.12),('v2',2.1),('n1',11.27),('n2',17.12),('n3',20.52),('v6',28.12),('v7',31.2)):
+    say(rd(f'{W}/vo_{f}.wav')*1.35,a,.4)
+lg = rd(W+'/logo.wav'); k = int(35.9*SR); n = min(len(lg),N-k); voice[k:k+n] += lg[:n]*.8
 m = sfx*(.35+.65*duck)[:,None]*.85 + (bed*g*duck*.62)[:,None] + voice[:,None]*1.05
 m *= np.interp(t,[0,END-.25,END],[1,1,0])[:,None]
 m = np.tanh(m*1.05); m *= .9/np.abs(m).max()

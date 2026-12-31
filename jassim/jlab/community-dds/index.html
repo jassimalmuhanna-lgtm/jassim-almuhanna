@@ -22,16 +22,16 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0A1633;directio
 <div class=sc id=s1><div class="a t" style="top:290px;font-size:150px"><div><span class=w>منشن</span> <span class=w>واحد</span> <span class=w>منك</span></div><div style="font-size:176px"><span class="w o">يفتح</span> <span class=w>باب رزق</span></div></div>
  <div class=a style="top:890px"><div class=box id=cm style="width:860px;height:170px;display:inline-flex;align-items:center;justify-content:space-between;padding:0 30px 0 26px"><span id=ty style="font-size:64px;white-space:nowrap"></span><span class=pill id=pb style="font-size:50px;padding:10px 40px">نشر</span></div></div></div>
 <div class="sc q" id=s2></div>
-<div class=sc id=s3><div class="a t" style="top:330px;font-size:170px"><div><span class=w>بس</span> <span class=w>شنو</span></div><div style="font-size:220px"><span class="w o">ناقصهم؟</span></div></div>
+<div class=sc id=s3><div class="a t" style="top:330px;font-size:170px"><div><span class=w>وعشان</span> <span class="w o">تكبر</span></div><div style="font-size:220px;line-height:1.25"><span class=w>الفكرة…</span></div></div>
  <div class=a id=em style="top:960px"><div class=tile><b>؟</b><span>&nbsp;</span></div><div class=tile><b>؟</b><span>&nbsp;</span></div></div></div>
 <div class="sc q" id=s4></div>
-<div class=sc id=s5><div class="a t" style="top:250px;font-size:112px"><span class=w>شاب</span> <span class=w>بحريني</span><br><span class=w>وتدوّر</span> <span class=w>دخل؟</span></div>
+<div class=sc id=s5><div class="a t" style="top:250px;font-size:112px"><span class=w>تعرف شاب</span> <span class=w>بحريني</span><br><span class=w>يدوّر</span> <span class=w>دخل؟</span></div>
  <div class=a id=ppl style="top:610px;direction:ltr"></div>
- <div class="a t" style="top:810px;font-size:190px"><span class="w o">مكانك</span> <span class=w>ويانا</span></div><div class=a style="top:1115px"><span class=pill id=b5 style="font-size:84px">انضم مندوب</span></div></div>
-<div class=sc id=s6><div class="a t" style="top:220px;font-size:150px"><span class=w>صاحب</span> <span class=w>مطعم؟</span></div>
- <div class="a t" style="top:470px;font-size:104px"><span class=w>تعبت من نسب</span><br><span class=w>التوصيل</span> <span class="w o" id=hi>العالية؟</span></div>
+ <div class="a t" style="top:810px;font-size:190px"><span class="w o">خبّره</span> <span class=w>ينضم</span></div><div class=a style="top:1115px"><span class=pill id=b5 style="font-size:84px">أرسل له الريل</span></div></div>
+<div class=sc id=s6><div class="a t" style="top:220px;font-size:150px"><span class=w>تعرف</span> <span class="w o">مطعم</span></div>
+ <div class="a t" style="top:470px;font-size:104px"><span class=w>تعبان من نسب</span><br><span class=w>التوصيل</span> <span class="w o" id=hi>العالية؟</span></div>
  <svg id=shop style="position:absolute;left:330px;top:810px" width=420 height=300 viewBox="0 0 420 300"><rect x=40 y=90 width=340 height=200 rx=14 fill="#12265a" stroke="#fff" stroke-width=8 /><rect class=lt x=70 y=150 width=140 height=90 rx=10 /><rect class=lt x=250 y=140 width=90 height=150 rx=10 /><g id=aw></g></svg>
- <div class=a style="top:1140px"><span class=pill id=b6 style="font-size:84px">انضم لهم</span></div></div>
+ <div class=a style="top:1140px"><span class=pill id=b6 style="font-size:84px">وصّل له هالكلام</span></div></div>
 <div class="sc q" id=s7></div>
 <div class=sc id=s8><div class="a t" style="top:270px;font-size:176px"><span class="w o">منشن</span> <span class=w>مطعم</span></div><div class="a t" style="top:520px;font-size:120px"><span class=w>لازم</span> <span class=w>ينضم</span></div>
  <div class="a t" style="top:740px;font-size:120px"><span class=w>أو شاب</span> <span class=w>يدوّر</span> <span class="w o">شغل</span></div>
@@ -51,8 +51,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0A1633;directio
 <script>
 const $=i=>document.getElementById(i),C=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),P=(t,a,d)=>C((t-a)/d);
 const io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out=x=>1-Math.pow(1-x,3),back=x=>1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2);
-const T=[0,2.3,4.95,12.0,13.85,18.6,22.0,25.5,29.25,32.35,36.0],END=39.2,TR=.8;
-const Q={2:{n:1,a:5.35,d:6.47},4:{n:2,a:14.2,d:4.16},7:{n:3,a:25.85,d:3.17}};
+const T=[0,2.05,4.65,11.3,12.85,17.1,20.5,24.8,28.15,31.2,35.8],END=39,TR=.8;
+const Q={2:{n:1,a:4.75},4:{n:2,a:12.85},7:{n:3,a:24.8}};
 const MY=i=>Q[i]?1665:i==10?1500:1530;          // مكان الدراجة على الشاشة
 const M=T.map((_,i)=>[i%2?1300:0,-i*1900]);
 const seg=i=>{const[a,b]=M[i],[c,d]=M[i+1],m=(a+c)/2;return[[a,b],[m,b],[m,d+560],[c,d+560],[c,d]]};
@@ -81,7 +81,7 @@ function map(t,c,w){
  const[cx,cy]=pr(c,M[0][0],M[0][1]);
  if(t<3)for(let k=0;k<46;k++){const a=rnd(k)*6.28,d=1500+rnd(k+90)*700,u=Math.pow(P(t,.35+rnd(k+40)*.9,.85),1.7);if(u<=0||u>=1)continue;const rr=d*(1-u),x=cx+Math.cos(a)*rr,y=cy+Math.sin(a)*rr;const x2=cx+Math.cos(a)*(rr+90),y2=cy+Math.sin(a)*(rr+90);g.lineCap='round';line([[x,y],[x2,y2]],7,'#FF7A1A',.55);dot(x,y,11,k%3?'#FF7A1A':'#fff',1)}
  // ٥٠٠ مندوب و١٠٠ مطعم يولعون على الخريطة
- if(t>13&&t<19.2){for(let k=0;k<150;k++){const on=k<110?14.45+rnd(k)*1.2:17.25+rnd(k)*.7,u=P(t,on,.25);if(!u)continue;const p=pr(c,M[4][0]+(rnd(k+7)-.5)*1300,M[4][1]-1500+rnd(k+33)*2000);dot(p[0],p[1],(k<110?8:14)*back(u),k<110?'#fff':'#FF7A1A',.9)}}
+ if(t>12.5&&t<17.7){for(let k=0;k<150;k++){const on=k<110?13.1+rnd(k)*1.2:15.9+rnd(k)*.7,u=P(t,on,.25);if(!u)continue;const p=pr(c,M[4][0]+(rnd(k+7)-.5)*1300,M[4][1]-1500+rnd(k+33)*2000);dot(p[0],p[1],(k<110?8:14)*back(u),k<110?'#fff':'#FF7A1A',.9)}}
  // نبضة الوصول
  const at=w.i?T[w.i]+TR/2-.1:.1,m=pr(c,...M[w.i]);for(let k=0;k<2;k++){const u=P(t,at+k*.22,.8);if(u>0&&u<1){g.globalAlpha=1-u;g.strokeStyle='#FF7A1A';g.lineWidth=12*(1-u)+2;g.beginPath();g.arc(m[0],m[1],50+230*out(u),0,7);g.stroke();g.globalAlpha=1}}
 }
@@ -105,16 +105,16 @@ async function seek(t){
  for(let i=0;i<=10;i++){const e=$('s'+i),p=pr({...c},M[i][0],M[i][1]),dx=p[0]-540,dy=p[1]-MY(i),on=Math.abs(dy)<2100&&Math.abs(dx)<1500&&Math.abs(i-w.i)<2;e.style.display=on?'block':'none';if(!on)continue;
   const far=Math.hypot(dx,dy);st(e,{transform:`translate(${dx}px,${dy}px) scale(${c.z})`,transformOrigin:`540px ${MY(i)}px`,opacity:C(1.25-far/1500)});const s=t-T[i];
   if(i==0){const u=P(t,0,.28);$('h1').style.transform=`scale(${1.05-.05*out(u)})`;const k=1.28-.28*out(u)+.07*Math.sin(Math.PI*P(t,1.25,.35));$('h2').style.transform=`scale(${k})`}
-  if(i==1){words('s1',s,[.15,.27,.39,.75,1.0]);pop($('cm'),s,.55);const tx='@مطعمك المفضل',n=Math.round(P(s,.85,.75)*tx.length);$('ty').innerHTML='<span class=o>'+tx.slice(0,n)+'</span>'+(Math.floor(t*4)%2?'|':'&nbsp;');const k=Math.sin(Math.PI*P(s,1.8,.25));st($('pb'),{transform:`scale(${1-.16*k})`,background:k>.2?'#fff':'#FF7A1A'});}
-  if(Q[i]){const q=Q[i],a=t-q.a,cv=e.querySelector('canvas'),f=C(Math.round((a+1)*30)+1,1,LEN[q.n]),m=await ld(`q/${q.n}-${String(f).padStart(4,'0')}.jpg`);if(m)cv.getContext('2d').drawImage(m,0,0,540,960);
+  if(i==1){words('s1',s,[.1,.4,.72,1.15,1.45]);pop($('cm'),s,.5);const tx='@مطعمك المفضل',n=Math.round(P(s,.85,.75)*tx.length);$('ty').innerHTML='<span class=o>'+tx.slice(0,n)+'</span>'+(Math.floor(t*4)%2?'|':'&nbsp;');const k=Math.sin(Math.PI*P(s,1.8,.25));st($('pb'),{transform:`scale(${1-.16*k})`,background:k>.2?'#fff':'#FF7A1A'});}
+  if(Q[i]){const q=Q[i],a=t-q.a,cv=e.querySelector('canvas'),f=C(Math.round((t-q.a+.8)*30)+1,1,LEN[q.n]),m=await ld(`q/${q.n}-${String(f).padStart(4,'0')}.jpg`);if(m)cv.getContext('2d').drawImage(m,0,0,540,960);
    e.querySelectorAll('.bars i').forEach((b,k)=>{const v=ENV[q.n][Math.floor(a*30)-Math.abs(k-3)]||0;b.style.height=8+v*42*(1-.13*Math.abs(k-3))+'px'});
    if(i==4){const n1=P(a,.25,.7),n2=P(a,3.05,.55);const A=e.querySelectorAll('.tile');A[0].querySelector('b').textContent=a<.2?'؟':ar(Math.round(500*out(n1)));A[1].querySelector('b').textContent=a<3?'؟':ar(Math.round(100*out(n2)));[[A[0],.95],[A[1],3.6]].forEach(([x,z])=>x.style.transform=`scale(${1+.1*Math.sin(Math.PI*P(a,z,.3))})`)}
    else e.querySelectorAll('.pg').forEach((g,k)=>{const p=CAP[i][k];g.style.display=a>=p[0]&&a<p[1]||(k==0&&a<0)?'block':'none';g.querySelectorAll('.w').forEach(x=>{const u=P(a,+x.dataset.t,.14);x.style.opacity=.22+.78*u;x.style.transform=`scale(${1+.12*Math.sin(Math.PI*P(a,+x.dataset.t,.25))})`})})}
-  if(i==3){words('s3',s,[.1,.22,.42]);const u=P(s,.6,.3);st($('em'),{opacity:u,transform:`scale(${.7+.3*back(u)}) rotate(${Math.sin(s*22)*1.6*C(1.5-s)}deg)`})}
-  if(i==5){words('s5',s,[.12,.24,.42,.54,1.25,1.42]);document.querySelectorAll('.pp').forEach((e,k)=>{const u=P(s,.7+Math.abs(k-2)*.07,.3),f=k==2?P(s,1.3,.25):0;st(e,{opacity:C(u*3),transform:`scale(${.5+.5*back(u)+.25*Math.sin(Math.PI*P(s,1.3,.35))*(k==2)})`,fill:k!=2?'#fff':f>.4?'#FF7A1A':'none',stroke:k==2?'#FF7A1A':'none',strokeWidth:6,strokeDasharray:f>.4?'none':'14 10'})});press($('b5'),s,1.85,2.45)}
-  if(i==6){words('s6',s,[.12,.24,.55,.72,.9]);const u=P(s,1.15,.45);$('hi').style.transform+=` translateY(${-44*back(u)*(u>0)*(1-P(s,2.0,.25))}px) scale(${1+.14*Math.sin(Math.PI*u)})`;pop($('shop'),s,.75);const l=P(s,2.0,.2);document.querySelectorAll('.lt').forEach(e=>e.setAttribute('fill',l>.5?'#FFC46B':'#0A1633'));press($('b6'),s,2.0,2.55)}
-  if(i==8){words('s8',s,[.12,.28,.5,.62,.95,1.1,1.25]);$('arr').style.transform=`translateY(${Math.abs(Math.sin(s*5))*26}px)`;$('arr').style.opacity=P(s,1.5,.2);pop(e.querySelector('.box'),s,1.4)}
-  if(i==9){words('s9',s,[.1,.32,.62,.92,1.35]);press($('at'),s,1.55,2.3)}
+  if(i==3){words('s3',s,[-.05,.38,.62]);const u=P(s,.7,.3);st($('em'),{opacity:u,transform:`scale(${.7+.3*back(u)}) rotate(${Math.sin(s*22)*1.6*C(1.5-s)}deg)`})}
+  if(i==5){words('s5',s,[.05,.6,1.0,1.35,2.2,2.6]);document.querySelectorAll('.pp').forEach((e,k)=>{const u=P(s,.7+Math.abs(k-2)*.07,.3),f=k==2?P(s,2.2,.25):0;st(e,{opacity:C(u*3),transform:`scale(${.5+.5*back(u)+.25*Math.sin(Math.PI*P(s,2.2,.35))*(k==2)})`,fill:k!=2?'#fff':f>.4?'#FF7A1A':'none',stroke:k==2?'#FF7A1A':'none',strokeWidth:6,strokeDasharray:f>.4?'none':'14 10'})});press($('b5'),s,2.65,2.95)}
+  if(i==6){words('s6',s,[.05,.35,.8,1.4,1.9]);const u=P(s,2.0,.4);$('hi').style.transform+=` translateY(${-44*back(u)*(u>0)*(1-P(s,3.0,.25))}px) scale(${1+.14*Math.sin(Math.PI*u)})`;pop($('shop'),s,.75);const l=P(s,3.0,.2);document.querySelectorAll('.lt').forEach(e=>e.setAttribute('fill',l>.5?'#FFC46B':'#0A1633'));press($('b6'),s,3.0,3.75)}
+  if(i==8){words('s8',s,[.05,.35,.75,1.05,1.8,2.1,2.4]);$('arr').style.transform=`translateY(${Math.abs(Math.sin(s*5))*26}px)`;$('arr').style.opacity=P(s,2.5,.2);pop(e.querySelector('.box'),s,2.45)}
+  if(i==9){words('s9',s,[.05,.5,1.1,1.65,2.55]);press($('at'),s,3.2,4.0)}
   if(i==10){const m=await ld(`l/${String(C(Math.round((t-T[10]-.1)*30),1,90)).padStart(3,'0')}.jpg`);if(m)$('lg').getContext('2d').drawImage(m,0,0,720,720);words('s10',s,[.95,1.12,1.45])}}
  const b=pr(c,...w.p);const dir=w.i%2||!w.i?1:-1;
  const mv=w.i&&w.u<1,by=mv?Math.sin(t*70)*5:Math.sin(t*5)*3,k=t<.5?.7+.3*back(P(t,0,.3)):1;

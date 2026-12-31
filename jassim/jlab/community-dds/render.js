@@ -1,6 +1,6 @@
 // node render.js مجلد_الأصول out.mp4 [--stills 1,2,3]
 const {chromium}=require('playwright'),fs=require('fs'),{spawn}=require('child_process');
-const [,,W,OUT,flag,list]=process.argv,FPS=30,END=39.2,N=4;
+const [,,W,OUT,flag,list]=process.argv,FPS=30,END=39,N=4;
 (async()=>{const nm=JSON.parse(fs.readFileSync(W+'/names.json'));fs.writeFileSync(W+'/index.html',fs.readFileSync(__dirname+'/index.html','utf8').replace(/{{(\w+)}}/g,(_,k)=>nm[k]));const b=await chromium.launch({args:['--allow-file-access-from-files']});
 const open=async()=>{const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));await p.goto('file://'+W+'/index.html');await p.evaluate(e=>{ENV=e;return document.fonts.load('800 50px B','ا')},JSON.parse(fs.readFileSync(W+'/env.json')));await p.evaluate(()=>seek(0));return p};
 const go=async(p,t,path)=>{await p.evaluate(t=>seek(t),t);await p.screenshot({path,type:'jpeg',quality:94})};
