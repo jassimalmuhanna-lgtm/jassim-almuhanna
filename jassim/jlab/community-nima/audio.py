@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """صوت ريل النعمة: يرتب الفويس ويطلع التوقيت + جو حزين يتحول لدافي + صدى النهاية. python3 audio.py مجلد out.wav"""
-import sys, wave, json, numpy as np
+import sys, os, wave, json, numpy as np
 W, OUT = sys.argv[1], sys.argv[2]; SR = 48000; rng = np.random.default_rng(3)
 def rd(f):
     w = wave.open(f'{W}/{f}.wav'); r = w.getframerate(); x = np.frombuffer(w.readframes(-1), '<i2')/32768
@@ -68,6 +68,11 @@ put(key(880,1.6),e0[14],.09); put(key(1174,1.8),e0[14]+.12,.08)
 put(key(587),s0[17],.10); put(whoosh(.4),s0[18]+.25,.16)
 put(tick(),s0[19]+.25,.28); put(key(880,2),s0[19]+.3,.10)
 put(whoosh(1.4),s0[22]-1.1,.2); put(boom(2.2),s0[22],.5); put(pad([73.4,146.8,185,220,293.7],END-s0[22]+.6),s0[22]-.5,.15); put(key(293.7,4),s0[23],.12); put(key(440,4),s0[23]+.15,.09)
+def punch():
+    t = tt(.55); return nm(np.sin(2*np.pi*(48*t+5*(1-np.exp(-t*26))))*np.exp(-t*9)+band(noise(t),300,3500)*np.exp(-t*45)*.55)
+BT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'beats.json')))
+for h,v in BT['hits']: put(whoosh(.3),h-.2,.12); put(punch(),h+.1,.42*v)
+for k,h in enumerate(BT['pops']): put(tick(),h,.09,.25*(-1)**k)
 m = bus*(duck*.9+.1)[:,None]*1.9 + vo[:,None]*1.5
 m *= np.interp(T,[0,END-.9,END],[1,1,0])[:,None]; m = np.tanh(m); m *= .85/np.abs(m).max()
 with wave.open(OUT,'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((m*32767).astype('<i2').tobytes())
