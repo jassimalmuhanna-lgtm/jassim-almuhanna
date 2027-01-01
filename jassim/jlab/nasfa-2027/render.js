@@ -18,16 +18,12 @@ const open = async () => { const b = await chromium.launch({ args: ['--use-angle
   await p.goto(url); await p.waitForFunction('window.ready', null, { timeout: 120000 }); return [b, p]; };
 const grab = (p, f, fn, a) => p.evaluate(`${fn}(${a}); document.getElementById('out').toDataURL('image/jpeg',.95)`).then(d => fs.writeFileSync(f, Buffer.from(d.split(',')[1], 'base64')));
 const t0 = Date.now();
-if (stills) {
-  fs.mkdirSync(out, { recursive: true }); const [b, p] = await open();
-  for (const L of opt('--levels', '0,1,2,3,4,5,6').split(',')) { await grab(p, path.join(out, `level${L}.jpg`), 'still', `1.2,${L}`); console.log(L, ((Date.now() - t0) / 1000).toFixed(1) + 's'); }
-  await b.close();
-} else {
-  const tmp = fs.mkdtempSync(out + '.frames-'), W = +opt('--workers', 2), pages = await Promise.all(Array.from({ length: W }, open));
-  const { total, fps, wipes } = await pages[0][1].evaluate('window.info'), n = Math.round(total * fps); let next = 0;
-  await Promise.all(pages.map(async ([b, p]) => { while (next < n) { const i = next++; await grab(p, path.join(tmp, String(i).padStart(5, '0') + '.jpg'), 'seek', i / fps); if (i % 30 === 0) console.log(`${i}/${n}`, ((Date.now() - t0) / 1000).toFixed(0) + 's'); } await b.close(); }));
-  execFileSync('python3', [path.join(dir, 'sfx.py'), path.join(tmp, 'a.wav'), String(total), ...wipes.map(String)], { stdio: 'inherit' });
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-i', path.join(tmp, '%05d.jpg'), '-i', path.join(tmp, 'a.wav'), '-vf', 'scale=1080:1920:flags=lanczos', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out]);
-  fs.rmSync(tmp, { recursive: true }); console.log('✅', out);
+if (stills) { // --stills --times 0,1.5,3
+  fs.mkdirSync(out, { recursive: true }); const ts = opt('--times').split(',').map(Number), W = +opt('--workers', 1); let next = 0;
+  await Promise.all(Array.from({ length: W }, async () => { const [b, p] = await open(); while (next < ts.length) { const t = ts[next++]; await grab(p, path.join(out, t.toFixed(2).padStart(5, '0') + '.jpg'), 'seek', t); } await b.close(); })); console.log(((Date.now() - t0) / 1000).toFixed(1) + 's');
+} else { // فريمات فقط، وإعادة التشغيل تكمّل من وين وقف. --from --to بالثواني
+  fs.mkdirSync(out, { recursive: true }); const W = +opt('--workers', 3), pages = await Promise.all(Array.from({ length: W }, open)), info = await pages[0][1].evaluate('window.info'); fs.writeFileSync(path.join(out, 'info.json'), JSON.stringify(info));
+  const n = Math.round(+opt('--to', info.total) * info.fps); let next = Math.round(+opt('--from', 0) * info.fps);
+  await Promise.all(pages.map(async ([b, p]) => { while (next < n) { const i = next++, f = path.join(out, String(i).padStart(5, '0') + '.jpg'); if (!fs.existsSync(f)) await grab(p, f, 'seek', i / info.fps); if (i % 30 === 0) console.log(`${i}/${n}`, ((Date.now() - t0) / 1000).toFixed(0) + 's'); } await b.close(); }));
 }
 srv.close(); process.exit(0);
