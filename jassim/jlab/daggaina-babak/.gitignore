@@ -3,3 +3,4 @@ package-lock.json
 base/
 out/
 names*.txt
+__pycache__/
