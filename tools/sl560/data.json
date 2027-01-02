@@ -1,12 +1,12 @@
 {
- "updated": "2027-01-01 19:31",
+ "updated": "2027-01-02 17:41",
  "start": "2027-01-01",
  "rates": {
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "USD": 2.65957447,
-  "EUR": 2.52297835,
+  "EUR": 2.52285391,
   "SAR": 9.97340426,
-  "KWD": 0.82876438,
+  "KWD": 0.82202555,
   "AED": 9.76728723
  },
  "status": {
@@ -38,7 +38,7 @@
    "place": "البحرين",
    "rank": 1,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 12500
   },
@@ -53,7 +53,7 @@
     "+966544347763"
    ],
    "wa": "966544347763",
-   "note": "وقت الفحص، البائع محدّث إعلانه قبل ٣٥ دقيقة. البائع يبي رسايل بس، بدون اتصال.",
+   "note": "وقت الفحص، البائع محدّث إعلانه قبل ٢٣ ساعة. البائع يبي رسايل بس، بدون اتصال.",
    "near": "",
    "id": "haraj:11174154640",
    "url": "https://haraj.com.sa/11174154640/",
@@ -62,7 +62,7 @@
    "place": "جدة",
    "rank": 13,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 25050
   },
@@ -84,7 +84,7 @@
    "place": "جدة",
    "rank": 13,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 25050
   },
@@ -106,7 +106,7 @@
    "place": "الرياض",
    "rank": 11,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": null
   },
@@ -128,9 +128,57 @@
    "place": "الرفاع الشرقي",
    "rank": 2,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 6200
+  },
+  "as:7e919905-ac08-46b1-9e23-acfa043e7357": {
+   "year": 1989,
+   "price": 44900,
+   "cur": "EUR",
+   "km": 52441,
+   "color": "أحمر",
+   "seller": "Kröpfl GmbH",
+   "phones": [
+    "+43720117001864"
+   ],
+   "wa": "",
+   "note": "",
+   "near": "",
+   "id": "as:7e919905-ac08-46b1-9e23-acfa043e7357",
+   "url": "https://www.autoscout24.com/offers/mercedes-benz-sl-560-560-sl-aut-gasoline-red-cat_ma47mo16485-7e919905-ac08-46b1-9e23-acfa043e7357",
+   "src": "AutoScout24",
+   "region": "أوروبا",
+   "place": "Hartberg، النمسا",
+   "rank": 31,
+   "first": "2027-01-01",
+   "seen": "2027-01-02",
+   "was": null,
+   "bhd": 17800
+  },
+  "as:9ade2a69-c56b-421c-bc32-71184fc817f6": {
+   "year": 1989,
+   "price": 34900,
+   "cur": "EUR",
+   "km": 120450,
+   "color": "رمادي",
+   "seller": "Analog Automobile",
+   "phones": [
+    "+33666250269"
+   ],
+   "wa": "",
+   "note": "",
+   "near": "",
+   "id": "as:9ade2a69-c56b-421c-bc32-71184fc817f6",
+   "url": "https://www.autoscout24.com/offers/mercedes-benz-sl-560-560sl-w107-smoke-silver-gasoline-grey-cat_ma47mo16485-9ade2a69-c56b-421c-bc32-71184fc817f6",
+   "src": "AutoScout24",
+   "region": "أوروبا",
+   "place": "Paris، فرنسا",
+   "rank": 33,
+   "first": "2027-01-01",
+   "seen": "2027-01-02",
+   "was": null,
+   "bhd": 13850
   },
   "as:96e30b34-12ef-4f59-b642-f63f9a678208": {
    "year": 1989,
@@ -152,7 +200,7 @@
    "place": "Lübeck، ألمانيا",
    "rank": 32,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 7900
   },
@@ -177,33 +225,9 @@
    "place": "Lauenburg/Elbe، ألمانيا",
    "rank": 32,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 10700
-  },
-  "as:9ade2a69-c56b-421c-bc32-71184fc817f6": {
-   "year": 1989,
-   "price": 34900,
-   "cur": "EUR",
-   "km": 120450,
-   "color": "رمادي",
-   "seller": "Analog Automobile",
-   "phones": [
-    "+33666250269"
-   ],
-   "wa": "",
-   "note": "",
-   "near": "",
-   "id": "as:9ade2a69-c56b-421c-bc32-71184fc817f6",
-   "url": "https://www.autoscout24.com/offers/mercedes-benz-sl-560-560sl-w107-smoke-silver-gasoline-grey-cat_ma47mo16485-9ade2a69-c56b-421c-bc32-71184fc817f6",
-   "src": "AutoScout24",
-   "region": "أوروبا",
-   "place": "Paris، فرنسا",
-   "rank": 33,
-   "first": "2027-01-01",
-   "seen": "2027-01-01",
-   "was": null,
-   "bhd": 13850
   },
   "as:c57bec15-12e1-4049-a7e5-6341a176bada": {
    "year": 1989,
@@ -226,7 +250,7 @@
    "place": "Dordrecht، هولندا",
    "rank": 35,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 7500
   },
@@ -250,7 +274,7 @@
    "place": "Schiphorst، ألمانيا",
    "rank": 32,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 10500
   },
@@ -275,7 +299,7 @@
    "place": "Passau، ألمانيا",
    "rank": 32,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 23700
   },
@@ -300,7 +324,7 @@
    "place": "Beverwijk، هولندا",
    "rank": 35,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 7500
   },
@@ -325,7 +349,7 @@
    "place": "Nave، إيطاليا",
    "rank": 30,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 11900
   },
@@ -350,7 +374,7 @@
    "place": "Mainz-Kastel، ألمانيا",
    "rank": 32,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 27700
   },
@@ -372,33 +396,9 @@
    "place": "Tulln An Der Donau، النمسا",
    "rank": 31,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 14850
-  },
-  "as:7e919905-ac08-46b1-9e23-acfa043e7357": {
-   "year": 1989,
-   "price": 44900,
-   "cur": "EUR",
-   "km": 52441,
-   "color": "أحمر",
-   "seller": "Kröpfl GmbH",
-   "phones": [
-    "+43720117001864"
-   ],
-   "wa": "",
-   "note": "",
-   "near": "",
-   "id": "as:7e919905-ac08-46b1-9e23-acfa043e7357",
-   "url": "https://www.autoscout24.com/offers/mercedes-benz-sl-560-560-sl-aut-gasoline-red-cat_ma47mo16485-7e919905-ac08-46b1-9e23-acfa043e7357",
-   "src": "AutoScout24",
-   "region": "أوروبا",
-   "place": "Hartberg، النمسا",
-   "rank": 31,
-   "first": "2027-01-01",
-   "seen": "2027-01-01",
-   "was": null,
-   "bhd": 17800
   },
   "as:3a8efd31-ca28-43f8-8bd0-1aded9f32d9b": {
    "year": 1989,
@@ -421,34 +421,9 @@
    "place": "Dornbirn، النمسا",
    "rank": 31,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 16650
-  },
-  "as:9e0b874f-834f-4484-a03a-642223adeeb5": {
-   "year": 1989,
-   "price": 54900,
-   "cur": "EUR",
-   "km": 118938,
-   "color": "فضي",
-   "seller": "Auto Zitzmann GmbH",
-   "phones": [
-    "+499114773722200",
-    "+499112799110"
-   ],
-   "wa": "",
-   "note": "",
-   "near": "",
-   "id": "as:9e0b874f-834f-4484-a03a-642223adeeb5",
-   "url": "https://www.autoscout24.com/offers/mercedes-benz-sl-560-db-560-sl-original-h-kennzeichen-edelholz-gasoline-silver-cat_ma47mo16485-9e0b874f-834f-4484-a03a-642223adeeb5",
-   "src": "AutoScout24",
-   "region": "أوروبا",
-   "place": "Nürnberg، ألمانيا",
-   "rank": 32,
-   "first": "2027-01-01",
-   "seen": "2027-01-01",
-   "was": null,
-   "bhd": 21750
   },
   "as:7f04c6d7-68d1-4490-94ed-cdce8a8afd36": {
    "year": 1989,
@@ -471,9 +446,34 @@
    "place": "Beverwijk، هولندا",
    "rank": 35,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 9900
+  },
+  "as:9e0b874f-834f-4484-a03a-642223adeeb5": {
+   "year": 1989,
+   "price": 54900,
+   "cur": "EUR",
+   "km": 118938,
+   "color": "فضي",
+   "seller": "Auto Zitzmann GmbH",
+   "phones": [
+    "+499114773722200",
+    "+499112799110"
+   ],
+   "wa": "",
+   "note": "",
+   "near": "",
+   "id": "as:9e0b874f-834f-4484-a03a-642223adeeb5",
+   "url": "https://www.autoscout24.com/offers/mercedes-benz-sl-560-db-560-sl-original-h-kennzeichen-edelholz-gasoline-silver-cat_ma47mo16485-9e0b874f-834f-4484-a03a-642223adeeb5",
+   "src": "AutoScout24",
+   "region": "أوروبا",
+   "place": "Nürnberg، ألمانيا",
+   "rank": 32,
+   "first": "2027-01-01",
+   "seen": "2027-01-02",
+   "was": null,
+   "bhd": 21750
   },
   "as:129bc1c2-f09f-4558-97a6-3b4a78e06ee9": {
    "year": 1989,
@@ -495,7 +495,7 @@
    "place": "Anthering، النمسا",
    "rank": 31,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 17800
   },
@@ -517,7 +517,7 @@
    "place": "Seattle، واشنطن",
    "rank": 50,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 16750
   },
@@ -541,7 +541,7 @@
    "place": "Morgantown، بنسلفانيا",
    "rank": 41,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 6000
   },
@@ -563,7 +563,7 @@
    "place": "Henderson، نيفادا",
    "rank": 49,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 16050
   },
@@ -585,7 +585,7 @@
    "place": "Nokesville، فرجينيا",
    "rank": 42,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 7350
   },
@@ -609,7 +609,7 @@
    "place": "Lavergne، تينيسي",
    "rank": 45,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 5850
   },
@@ -634,7 +634,7 @@
    "place": "Boca Raton، فلوريدا",
    "rank": 44,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 21000
   },
@@ -658,7 +658,7 @@
    "place": "Henderson، نيفادا",
    "rank": 49,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 8900
   },
@@ -680,7 +680,7 @@
    "place": "Scottsdale، أريزونا",
    "rank": 48,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": null
   },
@@ -702,7 +702,7 @@
    "place": "Homer City، بنسلفانيا",
    "rank": 41,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 9750
   },
@@ -724,7 +724,7 @@
    "place": "Lithia Springs، جورجيا",
    "rank": 43,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 19750
   },
@@ -746,7 +746,7 @@
    "place": "Southampton، نيويورك",
    "rank": 40,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 18800
   },
@@ -768,7 +768,7 @@
    "place": "Addison، إلينوي",
    "rank": 46,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 14650
   },
@@ -792,7 +792,7 @@
    "place": "Farmingdale، نيويورك",
    "rank": 40,
    "first": "2027-01-01",
-   "seen": "2027-01-01",
+   "seen": "2027-01-02",
    "was": null,
    "bhd": 46950
   }
